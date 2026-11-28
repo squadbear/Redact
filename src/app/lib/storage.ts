@@ -17,7 +17,6 @@ export const MODEL_KIND_LABEL: Record<ModelFileGroup["kind"], string> = {
   fp16: "GPU model (fp16)",
   q8: "CPU model (q8)",
   q4f16: "Low-memory GPU model (q4f16)",
-  fp32: "Full-precision model (fp32)",
   tokenizer: "Tokenizer and config",
   other: "Other files",
 };

@@ -11,7 +11,7 @@ numbers marked *provisional* must be re-measured with the full app (`tests/e2e`)
 
 | Area | Decision | Evidence |
 |---|---|---|
-| Inference backend | **WebGPU fp16** (external-data `model_ext_fp16.onnx` + `_data`), batch 8, 512/128 windows. Fallback **WASM q8** (`model_ext_quantized.onnx` + `_data`, else `model_quantized.onnx`), 8 threads, batch 1. Optional low-memory **q4f16** on WebGPU. | fp16 ≈ 5,460 positions/s at batch 8 vs fp32 3,570, WASM q8 ≈ 700. fp16 spans == fp32 on the 241-mention quality set; q4f16 changes spans. External data cuts load peak (fp16 renderer 4.2 → 3.1 GB; q8 2.55 → 1.7 GB). 2 WASM workers × 4 threads = 590/s, worse than 1 × 8. |
+| Inference backend | **WebGPU fp16** (external-data `model_ext_fp16.onnx` + `_data`), batch 8, 512/128 windows. Fallback **WASM q8** (`model_ext_quantized.onnx` + `_data`, else `model_quantized.onnx`), 8 threads, batch 1. Optional low-memory **q4f16** on WebGPU. The full-precision model (fp32) is not offered: an adapter without `shader-f16` uses WASM q8. | fp16 ≈ 5,460 positions/s at batch 8 vs fp32 3,570, WASM q8 ≈ 700. fp16 spans == fp32 on the 241-mention quality set; q4f16 changes spans. External data cuts load peak (fp16 renderer 4.2 → 3.1 GB; q8 2.55 → 1.7 GB). 2 WASM workers × 4 threads = 590/s, worse than 1 × 8. |
 | Decoder | `src/core/detect/decoder.ts` (port of the official `pii.js`), batched across segments; padding to equal length is safe. | Parity 40/40 docs, 1,488/1,488 spans identical to `pii.js`. Padded batch vs batch 1: identical spans, max logit diff 9e-5. |
 | Detection pipeline | model → `detectRules` → `mergeSpans(model, rules, {suppress: findNonPersonalRanges})` per segment (page / paragraph chunk), then project-wide **propagation** with Polish stem matching. | Core recall: model 69.7% → +rules 90.7% → +propagation 94.8% → +PL stems 97.5%, precision 99.8% (synthetic corpus; rules were tuned on it — expect lower on real docs). Page vs whole-doc decoding: no difference. |
 | Default labels | All on except `DATE_TIME`, `FINANCIAL_AMOUNT`, `PERSON_ROLE_OR_TITLE` (kept). `HEALTH_DATA` / `CRIMINAL_OFFENCE_DATA`: keyword hits become **suggested** mentions (review), not auto-masked. | Disabling dates/amounts costs 0.1–0.2 pts core recall. Model touches 0/36 health/criminal phrases; its predictions there are noise. |
@@ -104,7 +104,10 @@ The viewer maps them through `pageTransform` (rotation in 90° steps keeps them 
 - All IndexedDB / localStorage access wrapped in try/catch where failure is possible; the app must work in a
   private window (storage may be ephemeral).
 - Tests: Vitest for `src/core` + services (fake-indexeddb), Playwright for e2e (`tests/e2e`).
-- Formatting and lint: Biome (`biome.jsonc`; `npm run lint`, `npm run format`), checked in CI. Rules switched off
+- Formatting and lint: Biome (`biome.jsonc`; `pnpm run lint`, `pnpm run format`), checked in CI. Rules switched off
   there carry their reason. ESLint is not used: its TypeScript plugin does not support TypeScript 7 yet.
+- Dependencies: pnpm, version pinned in `package.json`. `pnpm-workspace.yaml` sets the install policy: no dependency
+  runs install scripts, a version must have been public for a day, and a release published with weaker guarantees
+  than earlier ones is refused. Import only packages that `package.json` declares; pnpm does not expose the others.
 - `pseudoano` is the project's original codename. It survives in identifiers (database names, storage keys, the
   key-file format, environment variables); the product name lives in `src/config/brand.ts`.

@@ -82,7 +82,7 @@ export async function clearInferenceCache(): Promise<void> {
 
 // ------------------------------------------------------------------------------------------------ model files
 
-const KIND_ORDER: ModelFileKind[] = ["fp16", "q8", "q4f16", "fp32", "tokenizer", "other"];
+const KIND_ORDER: ModelFileKind[] = ["fp16", "q8", "q4f16", "tokenizer", "other"];
 
 /** Cache Storage caches holding model files that exist now (never creates one: caches.open only on listed names). */
 async function modelCacheNames(): Promise<string[]> {
@@ -128,24 +128,24 @@ function cachedModelFiles(): Promise<CachedFile[]> {
   });
 }
 
-let gpuProbe: Promise<"f16" | "gpu" | "none"> | undefined;
-/** WebGPU availability on this device (memoized): decides what "auto" would load. */
-function probeGpu(): Promise<"f16" | "gpu" | "none"> {
+let gpuProbe: Promise<boolean> | undefined;
+/** Whether this device has WebGPU with shader-f16 (memoized): decides what "auto" would load. */
+function probeGpu(): Promise<boolean> {
   gpuProbe ??= (async () => {
     type Adapter = { features: { has(f: string): boolean } } | null;
     const gpu =
       typeof navigator === "undefined"
         ? undefined
         : (navigator as Navigator & { gpu?: { requestAdapter(o?: object): Promise<Adapter> } }).gpu;
-    if (!gpu) return "none";
+    if (!gpu) return false;
     try {
       const a = await Promise.race([
         gpu.requestAdapter({ powerPreference: "high-performance" }),
         new Promise<null>((r) => setTimeout(() => r(null), 1500)),
       ]);
-      return !a ? "none" : a.features.has("shader-f16") ? "f16" : "gpu";
+      return !!a && a.features.has("shader-f16");
     } catch {
-      return "none";
+      return false;
     }
   })();
   return gpuProbe;
@@ -160,8 +160,7 @@ export async function currentModelVariant(): Promise<ModelVariant> {
   if (last && satisfies(last, d)) return last.variant;
   if (d.variant && d.variant !== "auto") return d.variant;
   if (d.backend === "wasm") return "q8";
-  const gpu = await probeGpu();
-  return gpu === "f16" ? "fp16" : gpu === "gpu" ? "fp32" : "q8";
+  return (await probeGpu()) ? "fp16" : "q8";
 }
 
 export async function modelFilesBreakdown(): Promise<StorageBreakdown["model"]> {

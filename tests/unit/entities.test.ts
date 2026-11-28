@@ -17,7 +17,7 @@ import { PseudoanoDB } from "../../src/services/db.ts";
 import { createEntityService, type EntityService, normalizeForm } from "../../src/services/entities.ts";
 
 const OUT = resolve(import.meta.dirname, "../corpus/out");
-// The generated corpus (`npm run corpus`) is not in the repository: every suite here reads it and skips when it is missing.
+// The generated corpus (`pnpm run corpus`) is not in the repository: every suite here reads it and skips when it is missing.
 const hasCorpus = existsSync(resolve(OUT, "manifest.json"));
 interface GtMention {
   entityId: string;

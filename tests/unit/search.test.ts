@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { compileQuery, inflectedForms, SearchQueryError, searchText, type TextQuery } from "../../src/core/search.ts";
 
 const OUT = resolve(import.meta.dirname, "../corpus/out");
-// The generated corpus (`npm run corpus`) is not in the repository: suites that read it skip when it is missing.
+// The generated corpus (`pnpm run corpus`) is not in the repository: suites that read it skip when it is missing.
 const hasCorpus = existsSync(resolve(OUT, "manifest.json"));
 interface Gt {
   plainText: string;

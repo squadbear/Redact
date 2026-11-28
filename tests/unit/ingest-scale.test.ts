@@ -1,5 +1,5 @@
 // Scale timings (Node, not a browser): ingest + export + self-check for the scale collection, 1..500 pages.
-// Opt-in: PSEUDOANO_SCALE=1 npx vitest run tests/unit/ingest-scale.test.ts   (writes PSEUDOANO_SCALE_OUT if set)
+// Opt-in: PSEUDOANO_SCALE=1 pnpm exec vitest run tests/unit/ingest-scale.test.ts   (writes PSEUDOANO_SCALE_OUT if set)
 
 import { writeFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";

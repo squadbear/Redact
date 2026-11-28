@@ -3,8 +3,8 @@
 //
 // Backend selection (research: ARCHITECTURE.md "Inference backend"):
 //   WebGPU + shader-f16  -> fp16  (model_ext_fp16.onnx + _data, else model_fp16.onnx), batch 8
-//   WebGPU without f16   -> fp32  (model.onnx)
-//   no WebGPU / failure  -> WASM q8 (model_ext_quantized.onnx + _data, else model_quantized.onnx), batch 1
+//   otherwise            -> WASM q8 (model_ext_quantized.onnx + _data, else model_quantized.onnx), batch 1:
+//                           no WebGPU, no shader-f16, the fp16 files are not deployed, or WebGPU failed
 //   variant "q4f16"      -> WebGPU model_q4f16.onnx (low memory; changes some spans)
 // External-data files cut the load peak (fp16 renderer 4.2 -> 3.1 GB; q8 2.55 -> 1.7 GB).
 // WASM must run batch 1: q8 uses dynamic activation quantization, so padded batches change spans (F1 0.89).
@@ -300,9 +300,7 @@ async function doInit(
   const tok = await loadTokenizer();
 
   let l: Loaded | null = null;
-  let skipGpu = false;
   for (const c of list) {
-    if (c.backend === "webgpu" && skipGpu) continue;
     const files = await resolveFiles(c.variant, dtypeOf(c.variant));
     if (!files) {
       const why = `${c.backend} ${c.variant} model files are not deployed`;
@@ -351,8 +349,6 @@ async function doInit(
       if (model) await model.dispose().catch(() => undefined);
       const why = `${c.backend} ${c.variant} failed: ${errMsg(e)}`;
       fallbackReason = fallbackReason ? `${fallbackReason}; ${why}` : why;
-      // A WebGPU failure (device lost, out of memory, unsupported op) will not be fixed by a bigger GPU variant.
-      if (c.backend === "webgpu") skipGpu = true;
     } finally {
       onDownloadBytes = null;
     }

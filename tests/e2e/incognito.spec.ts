@@ -8,7 +8,7 @@
 //   Scan: edge-02 (page 2 is an image): blacked out by default; switched off, the button asks first; "Download as is"
 //         keeps the image and says so; "Black out page 2 and download" removes it (checked with PDFium in Node).
 //
-//   node scripts/with-lock.mjs npx playwright test tests/e2e/incognito.spec.ts
+//   node scripts/with-lock.mjs pnpm exec playwright test tests/e2e/incognito.spec.ts
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Download, Page } from "@playwright/test";

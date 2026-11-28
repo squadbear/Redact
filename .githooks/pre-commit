@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs the lint step of CI (.github/workflows/ci.yml) on the staged files, so a formatting or lint error is caught
+# before it is pushed. `pnpm install` enables this folder as the hooks path (the "prepare" script in package.json).
+node_modules/.bin/biome check --staged --no-errors-on-unmatched || {
+  echo "pre-commit: fix the errors above (\`pnpm run format\` fixes formatting), stage the result and commit again." >&2
+  exit 1
+}

@@ -1,30 +1,27 @@
 // Cloudflare Workers deployment, one of the options in docs/deployment.md. The app is the static build in dist/;
 // the Worker only serves the files that are too large to be static assets.
 {
-	"name": "redact",
-	"main": "deploy/cloudflare/worker.js",
-	"compatibility_date": "2026-10-01",
-	// Runs before every `wrangler deploy`, after `npm run build`.
-	"build": {
-		"command": "node deploy/cloudflare/prepare.mjs"
-	},
-	"assets": {
-		"directory": "./dist",
-		"binding": "ASSETS",
-		"run_worker_first": [
-			"/models/*",
-			"/ort/*"
-		]
-	},
-	// The model files, uploaded once: the key is the path below /models/.
-	"r2_buckets": [
-		{
-			"binding": "MODELS",
-			"bucket_name": "redact-models"
-		},
-		{
-			"bucket_name": "redact-models",
-			"binding": "redact_models"
-		}
-	]
+  "name": "redact",
+  "main": "deploy/cloudflare/worker.js",
+  "compatibility_date": "2026-10-01",
+  // Runs before every `wrangler deploy`, after `pnpm run build`.
+  "build": {
+    "command": "node deploy/cloudflare/prepare.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/models/*", "/ort/*"]
+  },
+  // The model files, uploaded once: the key is the path below /models/.
+  "r2_buckets": [
+    {
+      "binding": "MODELS",
+      "bucket_name": "redact-models"
+    },
+    {
+      "bucket_name": "redact-models",
+      "binding": "redact_models"
+    }
+  ]
 }

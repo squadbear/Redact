@@ -1,9 +1,9 @@
 // Browser end-to-end tests (tests/e2e). The app runs on the Vite dev server (the specs import /src modules in the
 // page to read IndexedDB state), with the real model files from /models/.
 //
-//   npm run test:e2e                                    # both projects (WebGPU, then WASM)
-//   npx playwright test --project=chromium-webgpu       # one backend
-//   node scripts/with-lock.mjs npx playwright test      # when other benchmarks may be running
+//   pnpm run test:e2e                                    # both projects (WebGPU, then WASM)
+//   pnpm exec playwright test --project=chromium-webgpu       # one backend
+//   node scripts/with-lock.mjs pnpm exec playwright test      # when other benchmarks may be running
 //
 // PSEUDOANO_E2E_PORT (default 5410) picks the dev-server port. `--use-angle=metal` is the macOS GPU path; on Linux
 // use e.g. `--use-angle=vulkan --enable-features=Vulkan` (and expect the WASM project to be the reliable one in CI).
@@ -37,7 +37,7 @@ export default defineConfig<AppOptions>({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    command: `pnpm exec vite --port ${PORT} --strictPort`,
     url: `${BASE}/`,
     reuseExistingServer: false,
     timeout: 120_000,

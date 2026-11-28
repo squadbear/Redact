@@ -6,7 +6,7 @@ code conventions are in [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Ground rules
 
 - **No real personal data, anywhere.** Do not commit, attach or paste real documents, names or identifiers: not in
-  issues, pull requests, fixtures or screenshots. Reproduce problems with the synthetic corpus (`npm run corpus`) or
+  issues, pull requests, fixtures or screenshots. Reproduce problems with the synthetic corpus (`pnpm run corpus`) or
   with a made-up snippet.
 - **Nothing leaves the browser.** A change must not add a network request that carries document content, and must
   not load code or models from a third-party host at run time.
@@ -16,26 +16,28 @@ code conventions are in [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Before you open a pull request
 
 ```bash
-npm run lint             # formatting and lint (Biome); `npm run format` fixes what it can
-npm run typecheck
-npm test                 # unit tests; corpus-based suites are skipped when tests/corpus/out is missing
-npm run test:e2e         # when you touch the pipeline, export or UI; needs the model files and the corpus
+pnpm run lint            # formatting and lint (Biome); `pnpm run format` fixes what it can
+pnpm run typecheck
+pnpm test                # unit tests; corpus-based suites are skipped when tests/corpus/out is missing
+pnpm run test:e2e        # when you touch the pipeline, export or UI; needs the model files and the corpus
 ```
+
+`pnpm install` also enables a pre-commit hook (`.githooks/pre-commit`) that runs the lint on the files you commit.
 
 Tests that select UI text live in `tests/e2e`. If you change a label, update them in the same pull request.
 
 ## Test suite
 
 ```bash
-npm run typecheck                 # tsc, strict, whole repo incl. tests
-npm test                          # vitest: tests/unit (core, workers' logic, services on fake-indexeddb, UI models)
-npm run test:e2e                  # Playwright: both projects (chromium-webgpu, chromium-wasm) against the Vite dev server
-npm run test:e2e:webgpu           # one project; test:e2e:wasm likewise
-node scripts/with-lock.mjs npx playwright test   # serialize with other GPU/CPU-heavy runs
-PSEUDOANO_E2E_SHOTS=/tmp/shots npm run test:e2e  # also save step screenshots there (always attached to the report)
-npm run corpus                    # regenerate the synthetic corpus in tests/corpus/out (needs Playwright Chromium)
-npm run corpus:verify             # corpus self-check: GT integrity and extraction coverage
-npm run bench:scale               # ingest/export timings 1–500 pages (Node, PDFium)
+pnpm run typecheck                # tsc, strict, whole repo incl. tests
+pnpm test                         # vitest: tests/unit (core, workers' logic, services on fake-indexeddb, UI models)
+pnpm run test:e2e                 # Playwright: both projects (chromium-webgpu, chromium-wasm) against the Vite dev server
+pnpm run test:e2e:webgpu          # one project; test:e2e:wasm likewise
+node scripts/with-lock.mjs pnpm exec playwright test  # serialize with other GPU/CPU-heavy runs
+PSEUDOANO_E2E_SHOTS=/tmp/shots pnpm run test:e2e  # also save step screenshots there (always attached to the report)
+pnpm run corpus                   # regenerate the synthetic corpus in tests/corpus/out (needs Playwright Chromium)
+pnpm run corpus:verify            # corpus self-check: GT integrity and extraction coverage
+pnpm run bench:scale              # ingest/export timings 1–500 pages (Node, PDFium)
 ```
 
 The e2e suite needs the model files in `models/` and the corpus in `tests/corpus/out`. It runs the Vite dev server on

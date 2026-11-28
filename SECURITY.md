@@ -13,7 +13,7 @@ report, in private:
 Use **Security → Report a vulnerability** on this repository (GitHub's private reporting). Do not open a public
 issue for a suspected leak.
 
-Do not send real documents. A synthetic file that shows the problem is enough: `npm run corpus` generates them, and
+Do not send real documents. A synthetic file that shows the problem is enough: `pnpm run corpus` generates them, and
 the report can say which generated document and which mention is affected.
 
 ## Not a vulnerability

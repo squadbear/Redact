@@ -35,7 +35,7 @@ export interface LayoutPrefs {
 /** App-level model preferences (passed to services.loadModel). */
 export interface InferencePrefs {
   backend: "auto" | "webgpu" | "wasm";
-  variant: "auto" | "fp16" | "q4f16" | "fp32" | "q8";
+  variant: "auto" | "fp16" | "q4f16" | "q8";
   /** Windows per forward pass; undefined = backend default. */
   batchSize?: number;
   /** Unload the model after this many idle minutes (0 = never). */
@@ -43,6 +43,11 @@ export interface InferencePrefs {
 }
 export const DEFAULT_LAYOUT: LayoutPrefs = { leftOpen: true, rightOpen: true, leftWidth: 288, rightWidth: 384 };
 export const DEFAULT_INFERENCE_PREFS: InferencePrefs = { backend: "auto", variant: "auto", idleUnloadMinutes: 10 };
+/** Saved model preferences over the defaults. A saved fp32 (a variant earlier versions offered) becomes automatic. */
+export function restoreInferencePrefs(saved?: Partial<InferencePrefs>): InferencePrefs {
+  const prefs = { ...DEFAULT_INFERENCE_PREFS, ...saved };
+  return (prefs.variant as string) === "fp32" ? { ...prefs, variant: "auto" } : prefs;
+}
 // ---- end added ----
 
 /** A request for the viewer to scroll to (and flash) a text range. `nonce` makes repeated requests distinct. */
@@ -174,7 +179,7 @@ export const useUi = create<UiState>((set, get) => ({
   focusArea: (id) => set({ selectedAreaId: id, areaFocus: { id, nonce: ++nonce } }),
   layout: { ...DEFAULT_LAYOUT, ...saved.layout },
   settingsTab: "detection",
-  inference: { ...DEFAULT_INFERENCE_PREFS, ...saved.inference },
+  inference: restoreInferencePrefs(saved.inference),
   setLayout: (patch) => {
     set((s) => ({ layout: { ...s.layout, ...patch } }));
     save(get());

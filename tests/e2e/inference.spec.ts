@@ -1,8 +1,8 @@
 // End-to-end test of the inference worker + services client in headless Chromium, on WebGPU and on the WASM fallback.
 // Uses the harness page tests/e2e/fixtures/inference.html (real worker, real model files under /models/).
 //
-//   npx playwright test tests/e2e/inference.spec.ts            # starts Vite on $PSEUDOANO_E2E_PORT (default 5401)
-//   PSEUDOANO_E2E_URL=http://localhost:5173 npx playwright test tests/e2e/inference.spec.ts   # use a running server
+//   pnpm exec playwright test tests/e2e/inference.spec.ts            # starts Vite on $PSEUDOANO_E2E_PORT (default 5401)
+//   PSEUDOANO_E2E_URL=http://localhost:5173 pnpm exec playwright test tests/e2e/inference.spec.ts   # use a running server
 //
 // Model inference is heavy: run it under `node scripts/with-lock.mjs` when other benchmarks may be running.
 import { type ChildProcess, spawn } from "node:child_process";
@@ -40,7 +40,7 @@ if (process.env.VITEST) {
   // Picked up by `vitest run` (default include pattern) until the vitest config excludes tests/e2e: register a
   // skipped placeholder instead of calling Playwright's test() outside its runner.
   const { it } = await import("vitest");
-  it.skip("browser e2e: run with `npx playwright test tests/e2e/inference.spec.ts`", () => undefined);
+  it.skip("browser e2e: run with `pnpm exec playwright test tests/e2e/inference.spec.ts`", () => undefined);
 } else {
   definePlaywrightTests();
 }
@@ -117,13 +117,13 @@ function definePlaywrightTests(): void {
     const { ctx, page, dir } = await open(WEBGPU_ARGS);
     try {
       const gpu = await page.evaluate(() => window.harness.gpu());
-      test.skip(!gpu.available, "no WebGPU adapter in this environment");
+      test.skip(!gpu.available || !gpu.f16, "no WebGPU adapter with shader-f16 in this environment");
       expect(await page.evaluate(() => window.harness.crossOriginIsolated)).toBe(true);
 
       const init = await page.evaluate(() => window.harness.init({}));
       const info: InferenceInfo = init.info;
       expect(info.backend).toBe("webgpu");
-      expect(info.variant).toBe(gpu.f16 ? "fp16" : "fp32");
+      expect(info.variant).toBe("fp16");
       expect(info.batchSize).toBe(8);
       expect(info.labels).toContain("PERSON_NAME");
       expect(new Set(init.progress.map((p) => p.phase))).toEqual(new Set(["download", "init", "warmup"]));

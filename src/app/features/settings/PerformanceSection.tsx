@@ -14,7 +14,6 @@ const VARIANTS: Array<{ value: InferencePrefs["variant"]; label: string; descrip
   { value: "fp16", label: "fp16", description: "WebGPU. Same results as full precision, ~3 GB peak while loading." },
   { value: "q4f16", label: "q4f16 (low memory)", description: "WebGPU. Smallest download; some spans differ." },
   { value: "q8", label: "q8", description: "CPU (WASM) default. ~0.5 pages/s." },
-  { value: "fp32", label: "fp32", description: "Full precision. Largest and slowest." },
 ];
 
 export function PerformanceSection() {

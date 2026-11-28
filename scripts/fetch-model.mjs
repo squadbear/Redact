@@ -3,16 +3,19 @@ import { spawnSync } from "node:child_process";
 // Downloads bardsai/eu-pii-anonimization-multilang-v3 from the Hugging Face Hub into models/ (served at /models/ by
 // Vite; deploy the same tree next to the built app), and optionally builds the browser-optimized variants.
 //
-//   node scripts/fetch-model.mjs                 # config + tokenizer + onnx/model_quantized.onnx (WASM q8, 309 MB)
-//   node scripts/fetch-model.mjs --fp32          # + onnx/model.onnx (1.2 GB; needed for --convert)
-//   node scripts/fetch-model.mjs --fp32 --convert          # + fp16 / external-data variants (needs `uv`)
-//   node scripts/fetch-model.mjs --fp32 --convert --q4f16  # + q4f16 (low-memory WebGPU option)
-//   node scripts/fetch-model.mjs --check         # print what is deployed and what the Hub has; download nothing
+//   node scripts/fetch-model.mjs                    # config + tokenizer + onnx/model_quantized.onnx (WASM q8, 309 MB)
+//   node scripts/fetch-model.mjs --convert          # + WebGPU fp16 and the external-data variants (needs `uv`)
+//   node scripts/fetch-model.mjs --convert --q4f16  # + q4f16 (low-memory WebGPU option)
+//   node scripts/fetch-model.mjs --check            # print what is deployed and what the Hub has; download nothing
 //   options: --out=<dir> (default <repo>/models), --revision=<git rev> (default main), --no-verify (skip sha256),
 //            --only=<file,file> (e.g. --only=config.json,tokenizer.json)
 //
 // Downloads resume from `<file>.part` (HTTP Range) and are skipped when the local file already has the Hub's size.
 // LFS files are verified against the Hub's sha256 (x-linked-etag).
+//
+// The app does not load the full-precision model (onnx/model.onnx, 1.2 GB). It is only the source of the fp16
+// conversion: --convert downloads it when onnx/model_fp16.onnx has to be built and removes it again afterwards.
+// (The benchmarks in bench/infer compare against it: --only=onnx/model.onnx fetches it for them.)
 //
 // --convert runs the converters in bench/infer/tools with uv (pinned versions as used for the research numbers):
 //   uv run --no-project --python 3.12 --with onnx==1.23.2 --with onnxconverter-common==1.16.0 \
@@ -31,6 +34,7 @@ import {
   mkdirSync,
   readdirSync,
   renameSync,
+  rmSync,
   statSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -45,7 +49,7 @@ const args = Object.fromEntries(
 );
 if (args.help || args.h) {
   console.log(
-    "usage: node scripts/fetch-model.mjs [--fp32] [--convert] [--q4f16] [--check] [--out=dir] [--revision=main] [--no-verify]",
+    "usage: node scripts/fetch-model.mjs [--convert] [--q4f16] [--check] [--out=dir] [--revision=main] [--no-verify]",
   );
   process.exit(0);
 }
@@ -56,7 +60,6 @@ const BASE = `https://huggingface.co/${REPO}/resolve/${REV}/`;
 const MB = (n) => `${(n / 2 ** 20).toFixed(1)} MB`;
 
 let FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "onnx/model_quantized.onnx"];
-if (args.fp32 || args.convert) FILES.push("onnx/model.onnx");
 if (typeof args.only === "string") FILES = args.only.split(",");
 
 /** Size and sha256 the Hub advertises for a file (HEAD without following the LFS redirect). */
@@ -124,9 +127,8 @@ async function download(file, expectedSize) {
   renameSync(part, dest);
 }
 
-async function fetchAll() {
-  console.log(`Model: ${REPO}@${REV} -> ${OUT}`);
-  for (const file of FILES) {
+async function fetchAll(files) {
+  for (const file of files) {
     const dest = join(OUT, file);
     const remote = await remoteInfo(file);
     if (!remote) {
@@ -176,12 +178,16 @@ function uv(script, ...scriptArgs) {
   if (r.status !== 0) throw new Error(`${script} failed with exit code ${r.status}`);
 }
 
-function convert() {
+async function convert() {
   const p = (f) => join(OUT, "onnx", f);
   console.log("Converting (needs ~6 GB RAM for the fp16 step)...");
   if (!existsSync(p("model_fp16.onnx"))) {
-    if (!existsSync(p("model.onnx"))) throw new Error("onnx/model.onnx is needed for the fp16 conversion (use --fp32)");
+    // fp16 is built from the full-precision model. A copy downloaded for this step is removed once it has been used.
+    const downloaded = !existsSync(p("model.onnx"));
+    if (downloaded) await fetchAll(["onnx/model.onnx"]);
+    if (!existsSync(p("model.onnx"))) throw new Error("onnx/model.onnx is needed for the fp16 conversion");
     uv("convert_fp16.py", p("model.onnx"), p("model_fp16.onnx"));
+    if (downloaded) rmSync(p("model.onnx"));
   }
   if (!existsSync(p("model_ext_fp16.onnx")) || !existsSync(p("model_ext_fp16.onnx_data")))
     uv("to_external_data.py", p("model_fp16.onnx"), p("model_ext_fp16.onnx"));
@@ -208,7 +214,6 @@ function summary() {
     ["WebGPU fp16 (default)", "onnx/model_ext_fp16.onnx", "onnx/model_ext_fp16.onnx_data"],
     ["WebGPU fp16 (single file)", "onnx/model_fp16.onnx"],
     ["WebGPU q4f16 (low memory)", "onnx/model_q4f16.onnx"],
-    ["fp32 (WebGPU without shader-f16)", "onnx/model.onnx"],
     ["WASM q8 (default fallback)", "onnx/model_ext_quantized.onnx", "onnx/model_ext_quantized.onnx_data"],
     ["WASM q8 (single file)", "onnx/model_quantized.onnx"],
   ];
@@ -216,15 +221,19 @@ function summary() {
   for (const [name, ...files] of variants) {
     const ok = base && files.every(has);
     console.log(
-      `  ${ok ? "yes" : " no"}  ${name.padEnd(34)} ${ok ? MB(files.reduce((a, f) => a + size(f), 0)) : files.filter((f) => !has(f)).join(", ") + " missing"}`,
+      `  ${ok ? "yes" : " no"}  ${name.padEnd(27)} ${ok ? MB(files.reduce((a, f) => a + size(f), 0)) : files.filter((f) => !has(f)).join(", ") + " missing"}`,
     );
   }
-  const gpuOk = base && (files2(has, "fp16") || has("onnx/model.onnx"));
+  const gpuOk = base && files2(has, "fp16");
   const wasmOk = base && files2(has, "quantized");
   console.log(
-    `\nWebGPU: ${gpuOk ? "ready" : "not available (run with --fp32 --convert)"}; WASM fallback: ${wasmOk ? "ready" : "not available"}.`,
+    `\nWebGPU: ${gpuOk ? "ready" : "not available (run with --convert)"}; WASM fallback: ${wasmOk ? "ready" : "not available"}.`,
   );
   console.log("The app picks external-data files first, then single files (src/workers/inference-plan.ts).");
+  if (has("onnx/model.onnx"))
+    console.log(
+      `onnx/model.onnx (${MB(size("onnx/model.onnx"))}) is the full-precision model: the app does not load it, so it need not be deployed.`,
+    );
 }
 function files2(has, suffix) {
   return (
@@ -234,8 +243,9 @@ function files2(has, suffix) {
 }
 
 try {
-  await fetchAll();
-  if (args.convert && !args.check) convert();
+  console.log(`Model: ${REPO}@${REV} -> ${OUT}`);
+  await fetchAll(FILES);
+  if (args.convert && !args.check) await convert();
   summary();
 } catch (e) {
   console.error(`\nerror: ${e.message}`);

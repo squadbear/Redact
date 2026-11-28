@@ -1,0 +1,21 @@
+# pnpm settings for this repository (a single package; pnpm reads project settings from this file).
+
+# Install scripts of dependencies do not run unless listed here as true. Every package that ships one works without
+# it (esbuild and workerd, used by wrangler, get their binaries from platform packages).
+allowBuilds:
+  esbuild: false
+  onnxruntime-node: false
+  protobufjs: false
+  workerd: false
+
+# Only versions that have been public for at least a day are installed (in minutes). Most malicious releases are
+# taken down within hours. For an urgent fix, add the package to minimumReleaseAgeExclude.
+minimumReleaseAge: 1440
+
+# Refuse a version that was published with weaker guarantees (no provenance, no trusted publisher) than earlier ones.
+trustPolicy: no-downgrade
+
+# The pnpm version is pinned by "packageManager" in package.json, which CI and the hosting build read. pnpm is told
+# not to record it in the lockfile as well: that adds a second YAML document to pnpm-lock.yaml, which GitHub cannot
+# read, so the repository would get no dependency graph and no Dependabot alerts.
+pmOnFail: ignore

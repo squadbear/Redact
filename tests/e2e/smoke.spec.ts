@@ -3,7 +3,7 @@
 // -> inflected search + mark more -> export ZIP (pseudonyms, true redaction) -> re-extract the exported files in
 // Node and check them against the corpus ground truth.
 //
-//   node scripts/with-lock.mjs npx playwright test tests/e2e/smoke.spec.ts
+//   node scripts/with-lock.mjs pnpm exec playwright test tests/e2e/smoke.spec.ts
 //   PSEUDOANO_E2E_SHOTS=/some/dir ...   # also write the step screenshots there (always attached to the report)
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

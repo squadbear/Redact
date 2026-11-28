@@ -17,12 +17,12 @@ import type { DocFormat, Entity, Mention, MentionSource, OutputMode, PiiLabel, S
 
 export type Backend = "webgpu" | "wasm";
 /**
- * fp16  = WebGPU default (external-data model_ext_fp16.onnx; spans identical to fp32 on the quality set)
- * q4f16 = WebGPU low-memory option (174 MB, ~3 GB peak; changes some spans vs fp32)
- * fp32  = WebGPU fallback when no fp16 file is deployed
+ * fp16  = WebGPU default (external-data model_ext_fp16.onnx; spans identical to full precision on the quality set)
+ * q4f16 = WebGPU low-memory option (174 MB, ~3 GB peak; changes some spans)
  * q8    = WASM default (external-data model_ext_quantized.onnx, else model_quantized.onnx)
+ * The full-precision model (fp32, 1.2 GB) is not offered: fp16 gives the same spans, faster, at half the size.
  */
-export type ModelVariant = "fp16" | "q4f16" | "fp32" | "q8";
+export type ModelVariant = "fp16" | "q4f16" | "q8";
 
 export interface InferenceInitOptions {
   backend?: "auto" | Backend;

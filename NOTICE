@@ -28,7 +28,7 @@ PII detection model
   Licensed under the Apache License, Version 2.0.
 
   The model is not part of this repository. A deployment serves it from /models/, either as published or as ONNX
-  variants converted with `npm run fetch-model -- --convert` (fp16, quantized, external data). The conversion
+  variants converted with `pnpm run fetch-model --convert` (fp16, quantized, external data). The conversion
   changes the number format and file layout only; the model is not retrained or otherwise altered.
 
 

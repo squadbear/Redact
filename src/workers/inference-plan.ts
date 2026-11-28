@@ -1,8 +1,8 @@
 // Model variant / backend planning for the inference worker (pure; unit-tested in tests/unit/inference-plan.test.ts).
 import type { Backend, InferenceInfo, InferenceInitOptions, ModelVariant } from "../services/contracts";
 
-export type Dtype = "fp16" | "fp32" | "q8" | "q4f16";
-export const SUFFIX: Record<Dtype, string> = { fp16: "_fp16", fp32: "", q8: "_quantized", q4f16: "_q4f16" };
+export type Dtype = "fp16" | "q8" | "q4f16";
+export const SUFFIX: Record<Dtype, string> = { fp16: "_fp16", q8: "_quantized", q4f16: "_q4f16" };
 /** File layouts per variant, preferred first. */
 export const LAYOUTS: Record<ModelVariant, Array<{ fileName: string; external: boolean }>> = {
   fp16: [
@@ -14,7 +14,6 @@ export const LAYOUTS: Record<ModelVariant, Array<{ fileName: string; external: b
     { fileName: "model", external: false },
   ],
   q4f16: [{ fileName: "model", external: false }],
-  fp32: [{ fileName: "model", external: false }],
 };
 
 export interface Candidate {
@@ -39,27 +38,17 @@ export interface GpuProbe {
 export function planCandidates(opts: InferenceInitOptions, gpu: GpuProbe): { list: Candidate[]; note?: string } {
   const backend = opts.backend ?? "auto";
   const variant = opts.variant ?? "auto";
+  // On WebGPU: fp16 unless another variant is asked for. fp16 and q4f16 need shader-f16; q8 runs there only when the
+  // WebGPU backend is asked for as well. WASM always runs q8.
+  const gpuVariant: ModelVariant = variant === "auto" ? "fp16" : variant;
   const gpuVariants: ModelVariant[] =
-    variant === "auto"
-      ? gpu.f16
-        ? ["fp16", "fp32"]
-        : ["fp32"]
-      : variant === "fp16" || variant === "q4f16"
-        ? gpu.f16
-          ? [variant]
-          : []
-        : variant === "q8"
-          ? backend === "webgpu"
-            ? ["q8"]
-            : []
-          : [variant];
-  const wasmVariants: ModelVariant[] = variant === "fp32" ? ["fp32"] : ["q8"];
+    gpuVariant === "q8" ? (backend === "webgpu" ? ["q8"] : []) : gpu.f16 ? [gpuVariant] : [];
   const gpuList = gpu.available ? gpuVariants.map((v) => ({ backend: "webgpu" as const, variant: v })) : [];
-  const wasmList = wasmVariants.map((v) => ({ backend: "wasm" as const, variant: v }));
+  const wasmList: Candidate[] = [{ backend: "wasm", variant: "q8" }];
   let note: string | undefined;
   if (!gpu.available) note = gpu.reason;
-  else if (!gpuVariants.length && variant !== "q8")
-    note = `WebGPU adapter has no shader-f16 support (needed for ${variant})`;
+  else if (!gpuVariants.length && gpuVariant !== "q8")
+    note = `WebGPU adapter has no shader-f16 support (needed for ${gpuVariant})`;
   if (backend === "webgpu") {
     if (!gpuList.length) throw new Error(note ?? "WebGPU cannot run the requested variant");
     return { list: gpuList };
@@ -105,7 +94,6 @@ export function modelFileKind(urlOrPath: string): ModelFileKind {
     if (stem.endsWith(SUFFIX.q4f16)) return "q4f16";
     if (stem.endsWith(SUFFIX.fp16)) return "fp16";
     if (stem.endsWith(SUFFIX.q8)) return "q8";
-    if (/^model(_ext)?$/.test(stem)) return "fp32";
     return "other";
   }
   if (/\.json$/.test(name) || /^(vocab\.txt|merges\.txt|.*\.model)$/.test(name)) return "tokenizer";

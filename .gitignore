@@ -2,7 +2,7 @@
 node_modules/
 dist/
 
-# Model files: downloaded by `npm run fetch-model`, never committed
+# Model files: downloaded by `pnpm run fetch-model`, never committed
 models/
 
 # Generated test corpus and test output

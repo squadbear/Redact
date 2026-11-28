@@ -61,17 +61,18 @@ cannot be mapped back.
 
 ## Run locally
 
-Needs Node 22+ and a Chromium-based browser for WebGPU; other browsers fall back to WASM.
+Needs Node 22+, [pnpm](https://pnpm.io/installation) 12 and a Chromium-based browser for WebGPU; other browsers
+fall back to WASM.
 
 ```bash
-npm install
-npm run fetch-model     # downloads the model (309 MB) into models/
-npm run dev             # http://localhost:5173
+pnpm install
+pnpm run fetch-model    # downloads the model (309 MB) into models/
+pnpm run dev            # http://localhost:5173
 ```
 
 ## Deploy
 
-`npm run build` writes a static site to `dist/`. The server has to send cross-origin isolation headers and serve
+`pnpm run build` writes a static site to `dist/`. The server has to send cross-origin isolation headers and serve
 the model files under `/models/`. [`docs/deployment.md`](docs/deployment.md) has the requirements and nginx,
 Caddy and Cloudflare Workers examples. Each `v*` tag gets a GitHub release with the built site attached.
 
@@ -87,10 +88,10 @@ Details are in [`docs/privacy.md`](docs/privacy.md).
 ## Development
 
 ```bash
-npm run lint            # formatting and lint
-npm run typecheck
-npm test                # unit tests
-npm run test:e2e        # needs the model files and `npm run corpus`
+pnpm run lint           # formatting and lint
+pnpm run typecheck
+pnpm test               # unit tests
+pnpm run test:e2e       # needs the model files and `pnpm run corpus`
 ```
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md) explains the design and the measurements behind it.
@@ -100,7 +101,7 @@ privacy or security problem. Never attach real documents to an issue.
 ## Credits and licence
 
 - **Model:** [`bardsai/eu-pii-anonimization-multilang-v3`](https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3)
-  by **[bards.ai](https://bards.ai)**, Apache-2.0. It is downloaded by `npm run fetch-model`, not stored here. The
+  by **[bards.ai](https://bards.ai)**, Apache-2.0. It is downloaded by `pnpm run fetch-model`, not stored here. The
   decoder in `src/core/detect/decoder.ts` is a port of their reference decoder.
 - **Code:** Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
 - **PDF engine:** [PDFium](https://pdfium.googlesource.com/pdfium/) (BSD-3-Clause and Apache-2.0) in the WebAssembly

@@ -9,7 +9,6 @@
       "!research", // raw benchmark results
       "!tests/unit/fixtures/*.json", // generated reference data
       "!bench/infer/ref", // bards.ai's reference decoder, kept verbatim
-      "!package-lock.json",
       "!src/styles.css", // Tailwind 4 directives
       "!**/*.html", // index.html carries an inline script whose hash a strict CSP pins
       "!**/*.md" // prose is wrapped by hand; aligned tables would pad every row to the widest cell

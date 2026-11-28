@@ -3,7 +3,7 @@
 // the photo's pixels are gone, the box region renders black, and the text outside the box is still there.
 // The PDF is built here; the name in it is invented.
 //
-//   node scripts/with-lock.mjs npx playwright test tests/e2e/area.spec.ts
+//   node scripts/with-lock.mjs pnpm exec playwright test tests/e2e/area.spec.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { PDFDocument, StandardFonts } from "pdf-lib";

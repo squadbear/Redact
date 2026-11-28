@@ -135,7 +135,7 @@ describe("findSensitivePhrases: span shape", () => {
     expect(/\s$/.test(s.text)).toBe(false);
   });
 
-  // The generated corpus (`npm run corpus`) is not in the repository: this test skips when it is missing.
+  // The generated corpus (`pnpm run corpus`) is not in the repository: this test skips when it is missing.
   const dir = resolve(import.meta.dirname, "../corpus/out/gt");
   it.skipIf(!existsSync(dir))(
     "recalls every annotated health / criminal phrase of the corpus with few extra spans",

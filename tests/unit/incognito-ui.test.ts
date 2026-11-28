@@ -92,6 +92,19 @@ describe("UI store persistence", () => {
     expect(JSON.parse(ls.data.get("pseudoano.ui.v1")!).theme).toBe("light");
     reset();
   });
+
+  it("restores a saved fp32 variant, which earlier versions offered, as automatic", async () => {
+    const saved = { ...SAVED, inference: { ...SAVED.inference, variant: "fp32", batchSize: 4 } };
+    vi.stubGlobal("localStorage", fakeLocalStorage({ "pseudoano.ui.v1": JSON.stringify(saved) }));
+    const { useUi, reset } = await freshUiStore(false);
+    expect(useUi.getState().inference).toEqual({
+      backend: "wasm",
+      variant: "auto",
+      batchSize: 4,
+      idleUnloadMinutes: 10,
+    });
+    reset();
+  });
 });
 
 // ------------------------------------------------------------------------------------------------ quick download

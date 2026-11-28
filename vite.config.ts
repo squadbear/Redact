@@ -1,8 +1,18 @@
 /// <reference types="vitest/config" />
 
 import { execFileSync } from "node:child_process";
-import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import {
+  cpSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { basename, dirname, extname, join, normalize, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { type Connect, defineConfig, type Plugin } from "vite";
@@ -10,13 +20,32 @@ import { type Connect, defineConfig, type Plugin } from "vite";
 const ROOT = import.meta.dirname;
 // Model weights live outside /public so they are not duplicated into dist/ (1.5 GB). Served at /models/.
 const MODELS_DIR = resolve(ROOT, "models");
-// transformers.js pins its own onnxruntime-web build; its WASM must match exactly. Served at /ort/.
-const ORT_DIR = existsSync(resolve(ROOT, "node_modules/@huggingface/transformers/node_modules/onnxruntime-web/dist"))
-  ? resolve(ROOT, "node_modules/@huggingface/transformers/node_modules/onnxruntime-web/dist")
-  : resolve(ROOT, "node_modules/onnxruntime-web/dist");
+
+/**
+ * Where Node finds package `name` when it is imported from a file in `from`: the nearest node_modules that has it,
+ * walking up. A dependency of a dependency is therefore looked up from that dependency's own (real) directory, which
+ * is the only place pnpm puts it.
+ */
+function packageDir(name: string, from: string): string | null {
+  for (let dir = from; ; dir = dirname(dir)) {
+    const candidate = basename(dir) === "node_modules" ? join(dir, name) : join(dir, "node_modules", name);
+    if (existsSync(join(candidate, "package.json"))) return realpathSync(candidate);
+    if (dirname(dir) === dir) return null;
+  }
+}
+
+function installedDir(name: string, from: string): string {
+  const dir = packageDir(name, from);
+  if (!dir) throw new Error(`${name} is not installed: run \`pnpm install\`.`);
+  return dir;
+}
+
+// transformers.js pins its own onnxruntime-web build; its WASM must match exactly, so it is the copy transformers.js
+// itself resolves, not the one in package.json. Served at /ort/.
+const ORT_DIR = join(installedDir("onnxruntime-web", installedDir("@huggingface/transformers", ROOT)), "dist");
 
 // pdf.js static assets (standard fonts, CMaps, ICC profiles, image-decoder WASM). Served at /pdfjs/.
-const PDFJS_DIR = resolve(ROOT, "node_modules/pdfjs-dist");
+const PDFJS_DIR = installedDir("pdfjs-dist", ROOT);
 const PDFJS_ASSET_DIRS = ["standard_fonts", "cmaps", "iccs", "wasm"];
 
 const ISOLATION_HEADERS = {
@@ -65,6 +94,7 @@ function staticMount(prefix: string, dir: string): (server: Mountable) => void {
 const PKG = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
   version: string;
   repository?: string | { url?: string };
+  dependencies?: Record<string, string>;
 };
 
 /** Public repository of this build: VITE_SOURCE_URL, else `repository` in package.json. */
@@ -92,20 +122,37 @@ function sourceCommit(): string {
 const NOTICES_FILE = "THIRD-PARTY-LICENSES.txt";
 const RULE = "=".repeat(100);
 
-/** Licence texts of every package `npm ci --omit=dev` installs (platform-specific optional binaries excluded). */
+/**
+ * Licence texts of every package a production install brings in: `dependencies` in package.json and everything they
+ * depend on. Optional dependencies (platform-specific binaries) and optional peers are left out. The packages are
+ * read from node_modules, so this does not depend on the lockfile format.
+ */
 function thirdPartyNotices(): string {
-  type LockEntry = { version?: string; license?: string; dev?: boolean; devOptional?: boolean; optional?: boolean };
-  const lock = JSON.parse(readFileSync(resolve(ROOT, "package-lock.json"), "utf8")) as {
-    packages: Record<string, LockEntry>;
+  type Manifest = {
+    name: string;
+    version: string;
+    license?: unknown;
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   };
+  const installed = new Map<string, { dir: string; license: string }>();
+  const visit = (name: string, from: string): void => {
+    const dir = packageDir(name, from);
+    if (!dir) return;
+    const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as Manifest;
+    const id = `${manifest.name} ${manifest.version}`;
+    if (installed.has(id)) return;
+    installed.set(id, { dir, license: typeof manifest.license === "string" ? manifest.license : "see package" });
+    const peers = Object.keys(manifest.peerDependencies ?? {}).filter(
+      (peer) => !manifest.peerDependenciesMeta?.[peer]?.optional,
+    );
+    for (const dependency of [...Object.keys(manifest.dependencies ?? {}), ...peers]) visit(dependency, dir);
+  };
+  for (const name of Object.keys(PKG.dependencies ?? {})) visit(name, ROOT);
+
   const groups = new Map<string, { license: string; names: string[] }>();
-  for (const [path, entry] of Object.entries(lock.packages)) {
-    if (!path || entry.dev || entry.devOptional || entry.optional) continue;
-    const dir = resolve(ROOT, path);
-    if (!existsSync(dir)) continue;
-    const name =
-      `${path.slice(path.lastIndexOf("node_modules/") + "node_modules/".length)} ${entry.version ?? ""}`.trim();
-    const license = entry.license ?? "see package";
+  for (const [name, { dir, license }] of [...installed].sort((x, y) => x[0].localeCompare(y[0]))) {
     // every licence file: @embedpdf/pdfium ships LICENSE (its wrapper, MIT) and LICENSE.pdfium (PDFium itself)
     const files = readdirSync(dir)
       .filter((f) => /^(licen[cs]e|copying)([.-]|$)/i.test(f))

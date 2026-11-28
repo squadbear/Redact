@@ -26,8 +26,11 @@ import type { DocContentRecord, ModelVariant } from "./contracts";
 import { db } from "./db";
 import { isIncognito } from "./workspace";
 
-/** Every variant that can have written cache rows (the key includes the variant). */
-export const CACHE_VARIANTS: readonly ModelVariant[] = ["fp16", "q4f16", "fp32", "q8"];
+/**
+ * Every variant that can have written cache rows (the key includes the variant). fp32 is no longer offered, but rows
+ * an earlier version wrote for it must still be found when their document is deleted.
+ */
+export const CACHE_VARIANTS: readonly (ModelVariant | "fp32")[] = ["fp16", "q4f16", "q8", "fp32"];
 
 export interface DetectionSegment {
   index: number;

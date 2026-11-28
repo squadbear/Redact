@@ -1,5 +1,5 @@
 // Fits the build in dist/ to Cloudflare Workers static assets. wrangler.jsonc runs it before every deploy, after
-// `npm run build`. Running it twice is harmless.
+// `pnpm run build`. Running it twice is harmless.
 //  - gzips the ONNX runtime WASM (over the 25 MiB asset limit as it is); worker.js serves the compressed file
 //  - writes dist/_headers: cross-origin isolation for every static asset, long caching for the hashed ones
 //  - fails if any file is still over the limit
@@ -13,7 +13,7 @@ const ASSET_LIMIT = 25 * 1024 * 1024;
 const mib = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
 
 if (!existsSync(join(DIST, "index.html"))) {
-  console.error("dist/index.html not found: run `npm run build` first.");
+  console.error("dist/index.html not found: run `pnpm run build` first.");
   process.exit(1);
 }
 

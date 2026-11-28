@@ -10,7 +10,7 @@
 // Runs in a persistent profile: Playwright's default (ephemeral) context does not keep the ~300-600 MB model weights in
 // Cache Storage, a normal browser profile does.
 //
-//   node scripts/with-lock.mjs npx playwright test tests/e2e/storage.spec.ts
+//   node scripts/with-lock.mjs pnpm exec playwright test tests/e2e/storage.spec.ts
 import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
@@ -245,7 +245,7 @@ async function run(
     expect(modelBytes).toBeGreaterThan(100 * 1024 ** 2);
     const inUse = model.locator("[data-model-kind]", { hasText: "In use" });
     await expect(inUse).toHaveCount(1);
-    await expect(inUse).toHaveAttribute("data-model-kind", backend === "wasm" ? "q8" : /fp16|fp32/);
+    await expect(inUse).toHaveAttribute("data-model-kind", backend === "wasm" ? "q8" : /^(fp16|q8)$/);
     await expect(model.locator('[data-model-kind="tokenizer"]')).toBeVisible();
     // Chromium reports IndexedDB usage itself: documents and results is the browser's figure, not an estimate
     const documents = settings.locator('[data-storage-part="documents"]');

@@ -14,14 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Installs the pnpm version pinned in package.json and Node, then runs `pnpm install` from the lockfile.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx biome ci . # formatting and lint
-      - run: npm run build # type check + production build
-      - run: npm test # unit tests; suites that need the generated corpus skip themselves
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - run: pnpm exec biome ci . # formatting and lint
+      - run: pnpm run build # type check + production build
+      - run: pnpm test # unit tests; suites that need the generated corpus skip themselves
 
   # A tag such as v0.1.0 publishes the built site as a release asset. The model is not part of it: docs/deployment.md.
   release:
@@ -32,12 +33,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Installs the pnpm version pinned in package.json and Node, then runs `pnpm install` from the lockfile.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - run: pnpm run build
       - run: tar -czf "redact-$GITHUB_REF_NAME.tar.gz" -C dist .
       - run: gh release create "$GITHUB_REF_NAME" "redact-$GITHUB_REF_NAME.tar.gz" --generate-notes
         env:

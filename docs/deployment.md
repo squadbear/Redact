@@ -3,21 +3,23 @@
 ## Model files
 
 ```bash
-npm run fetch-model                  # config + tokenizer + WASM q8 model (309 MB) into models/
-npm run fetch-model -- --convert     # recommended: + fp32 source, WebGPU fp16 and external-data variants (needs `uv`)
+pnpm run fetch-model                 # config + tokenizer + WASM q8 model (309 MB) into models/
+pnpm run fetch-model --convert       # recommended: + WebGPU fp16 and external-data variants (needs `uv`)
 ```
 
-`fetch-model` resumes interrupted downloads and checks the Hub's sha256. Run `npm run fetch-model -- --check` to
-see what is deployed. Other flags: `--q4f16` (low-memory WebGPU variant) and `--fp32` (fp32 only, 1.2 GB, which
-also works on WebGPU). See the header of `scripts/fetch-model.mjs`.
+`fetch-model` resumes interrupted downloads and checks the Hub's sha256. Run `pnpm run fetch-model --check` to
+see what is deployed. `--convert` builds fp16 from the full-precision model (1.2 GB): it downloads that file and
+removes it again afterwards, because the app does not use it. Add `--q4f16` for the low-memory WebGPU variant. See
+the header of `scripts/fetch-model.mjs`.
 
-The worker picks the best deployed variant itself: on **WebGPU** `model_ext_fp16` → `model_fp16` → fp32, on
-**WASM** `model_ext_quantized` → `model_quantized`. If WebGPU cannot load or run the model, it falls back to WASM.
+The worker picks the best deployed variant itself: on **WebGPU** `model_ext_fp16` → `model_fp16`, on **WASM**
+`model_ext_quantized` → `model_quantized`. WebGPU needs an adapter with `shader-f16`; without one, or if WebGPU
+cannot load or run the model, the worker falls back to WASM.
 You can override the backend, variant, batch size and idle unload in *Settings → Performance*.
 
 ## Serving the build
 
-`npm run build` produces a static site in `dist/` (app, workers, `ort/` runtime, `pdfjs/` assets). The model is
+`pnpm run build` produces a static site in `dist/` (app, workers, `ort/` runtime, `pdfjs/` assets). The model is
 **not** part of the build: deploy `models/bardsai/eu-pii-anonimization-multilang-v3/` so that it is served at
 `/models/bardsai/eu-pii-anonimization-multilang-v3/`. Only `config.json`, `tokenizer*.json` and the `onnx/` variants
 you want to offer are needed. The recommended set is `model_ext_fp16.onnx(+_data)` and
@@ -112,21 +114,33 @@ plain assets. [`wrangler.jsonc`](../wrangler.jsonc) and [`deploy/cloudflare/`](.
 it: a small Worker serves the model from an R2 bucket at `/models/` and the runtime from a gzipped copy, and
 `dist/_headers` gives every other file the headers from the table above.
 
-1. Enable R2 on the account and create the bucket once (its name is set in `wrangler.jsonc`):
-   `npx wrangler r2 bucket create redact-models`
-2. Upload the model files. The object key is the path below `/models/`:
+1. Enable R2 on the account, sign in, and create the bucket once (its name is set in `wrangler.jsonc`):
 
    ```bash
-   M=bardsai/eu-pii-anonimization-multilang-v3
-   for f in config.json tokenizer.json tokenizer_config.json onnx/model_ext_quantized.onnx onnx/model_ext_quantized.onnx_data; do
-     npx wrangler r2 object put "redact-models/$M/$f" --file "models/$M/$f" --remote
-   done
+   pnpm wrangler login
+   pnpm wrangler r2 bucket create redact-models
    ```
 
-   Wrangler uploads files up to 315 MB. The WebGPU variant (`onnx/model_ext_fp16.onnx` and its 587 MiB `_data`
-   file) is larger: upload it with [rclone](https://developers.cloudflare.com/r2/examples/rclone/) or another S3
-   client. Until then every browser uses the WASM variant.
-3. Deploy with `npm run build && npx wrangler deploy`. For Workers Builds (deploys from Git) set the build command
-   to `npm run build` and the deploy command to `npx wrangler deploy`.
+2. Upload the model files from `models/` (see [Model files](#model-files)):
 
-`npm run preview` serves `dist/` locally with the right headers and the local `models/`.
+   ```bash
+   pnpm run upload-model                         # recommended set: config, tokenizer, WASM q8 and WebGPU fp16 (0.9 GB)
+   pnpm run upload-model onnx/model_q4f16.onnx   # more files, as paths below models/bardsai/eu-pii-anonimization-multilang-v3/
+   ```
+
+   [`upload-model`](../deploy/cloudflare/upload-model.mjs) uses the Wrangler login, so it needs no R2 API token, and
+   it handles files of any size. That matters because `wrangler r2 object put` stops at 300 MiB, below the 587 MiB
+   `_data` file of the WebGPU variant: the script goes through Wrangler's remote bindings instead and sends files over
+   50 MiB as multipart uploads. The object key is the path below `/models/`. A file whose object already has the same
+   size is skipped, so an interrupted run can simply be repeated; to replace a file, delete its object first with
+   `pnpm wrangler r2 object delete "redact-models/<key>" --remote`. With several Cloudflare accounts, set
+   `CLOUDFLARE_ACCOUNT_ID`. An S3 client such as [rclone](https://developers.cloudflare.com/r2/examples/rclone/)
+   with an R2 API token works as well.
+
+   A variant that is not in the bucket is not offered: the app falls back and its model status says so, e.g.
+   *Fell back: webgpu fp16 model files are not deployed*. To check a file, `curl -I` its URL under `/models/` on your
+   host; it must answer `200` with a `Content-Length`.
+3. Deploy with `pnpm run build && pnpm wrangler deploy`. For Workers Builds (deploys from Git) set the build command
+   to `pnpm run build` and the deploy command to `pnpm wrangler deploy`.
+
+`pnpm run preview` serves `dist/` locally with the right headers and the local `models/`.

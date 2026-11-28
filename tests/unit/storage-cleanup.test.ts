@@ -300,8 +300,8 @@ describe("storage breakdown", () => {
     expect(modelFileKind("/models/x/onnx/model_ext_quantized.onnx_data")).toBe("q8");
     expect(modelFileKind("/models/x/onnx/model_quantized.onnx")).toBe("q8");
     expect(modelFileKind("/models/x/onnx/model_q4f16.onnx")).toBe("q4f16");
-    expect(modelFileKind("/models/x/onnx/model.onnx")).toBe("fp32");
-    expect(modelFileKind("/models/x/onnx/model_ext.onnx_data_1")).toBe("fp32");
+    // the full-precision model is not a variant of the app: a copy cached by an earlier version is "other"
+    expect(modelFileKind("/models/x/onnx/model.onnx")).toBe("other");
     expect(modelFileKind("/models/x/tokenizer.json?download=1")).toBe("tokenizer");
     expect(modelFileKind("/models/x/config.json")).toBe("tokenizer");
     expect(modelFileKind("/models/x/tokenizer_config.json")).toBe("tokenizer");

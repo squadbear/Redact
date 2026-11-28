@@ -87,9 +87,11 @@ describe("planCandidates", () => {
   const none = { available: false, f16: false, reason: "WebGPU adapter unavailable" };
   const list = (r: ReturnType<typeof planCandidates>) => r.list.map((c) => `${c.backend}:${c.variant}`);
 
-  it("auto: WebGPU fp16 first, fp32 without shader-f16, WASM q8 as the fallback", () => {
-    expect(list(planCandidates({}, gpu))).toEqual(["webgpu:fp16", "webgpu:fp32", "wasm:q8"]);
-    expect(list(planCandidates({}, noF16))).toEqual(["webgpu:fp32", "wasm:q8"]);
+  it("auto: WebGPU fp16 first, WASM q8 as the fallback and without shader-f16", () => {
+    expect(list(planCandidates({}, gpu))).toEqual(["webgpu:fp16", "wasm:q8"]);
+    const r16 = planCandidates({}, noF16);
+    expect(list(r16)).toEqual(["wasm:q8"]);
+    expect(r16.note).toBe("WebGPU adapter has no shader-f16 support (needed for fp16)");
     const r = planCandidates({}, none);
     expect(list(r)).toEqual(["wasm:q8"]);
     expect(r.note).toBe("WebGPU adapter unavailable");
@@ -99,10 +101,12 @@ describe("planCandidates", () => {
     expect(list(planCandidates({ variant: "q4f16" }, gpu))).toEqual(["webgpu:q4f16", "wasm:q8"]);
     expect(planCandidates({ variant: "q4f16" }, noF16).note).toMatch(/shader-f16/);
     expect(list(planCandidates({ backend: "wasm" }, gpu))).toEqual(["wasm:q8"]);
-    expect(list(planCandidates({ backend: "wasm", variant: "fp32" }, gpu))).toEqual(["wasm:fp32"]);
-    expect(list(planCandidates({ backend: "webgpu" }, gpu))).toEqual(["webgpu:fp16", "webgpu:fp32"]);
+    expect(list(planCandidates({ backend: "wasm", variant: "fp16" }, gpu))).toEqual(["wasm:q8"]);
+    expect(list(planCandidates({ backend: "webgpu" }, gpu))).toEqual(["webgpu:fp16"]);
     expect(list(planCandidates({ variant: "q8" }, gpu))).toEqual(["wasm:q8"]);
+    expect(list(planCandidates({ backend: "webgpu", variant: "q8" }, noF16))).toEqual(["webgpu:q8"]);
     expect(() => planCandidates({ backend: "webgpu" }, none)).toThrow("WebGPU adapter unavailable");
+    expect(() => planCandidates({ backend: "webgpu" }, noF16)).toThrow(/shader-f16/);
   });
 
   it("satisfies: auto matches any loaded model, explicit options must match", () => {
