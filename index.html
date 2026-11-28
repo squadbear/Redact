@@ -4,9 +4,55 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Remove personal data from PDF and Word documents in your browser. Nothing is uploaded. Open source by SquadBear; detection model by bards.ai." />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Crect x='7' y='10' width='10' height='4' rx='1.5' fill='white'/%3E%3Crect x='7' y='18' width='18' height='4' rx='1.5' fill='white' fill-opacity='.55'/%3E%3C/svg%3E" />
-    <title>SquadBear Redact · remove personal data from documents</title>
+    <meta name="description" content="Anonymize PDF, Word and Markdown files before ChatGPT or Claude sees them. PII redaction and GDPR pseudonymization in your browser. Nothing is uploaded." />
+    <link rel="icon" type="image/png" sizes="96x96" href="/src/assets/brand/squadbear-icon.png" />
+    <title>Redact PII from PDF & Word files | SquadBear Redact</title>
+    <link rel="canonical" href="https://redact.squadbear.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SquadBear Redact" />
+    <meta property="og:url" content="https://redact.squadbear.com/" />
+    <meta property="og:title" content="Redact PII from PDF & Word files before you use AI" />
+    <meta property="og:description" content="Open-source PII redaction for PDF, Word and Markdown, in your browser. Consistent placeholders for ChatGPT, Claude and coding agents; nothing is uploaded." />
+    <meta property="og:image" content="https://redact.squadbear.com/og-image.png" />
+    <meta property="og:image:width" content="1224" />
+    <meta property="og:image:height" content="682" />
+    <meta property="og:image:alt" content="A sample invoice with the sender's details highlighted and the recipient's details masked" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Redact PII from PDF & Word files before you use AI" />
+    <meta name="twitter:description" content="Open-source PII redaction for PDF, Word and Markdown, in your browser. Consistent placeholders for ChatGPT, Claude and coding agents; nothing is uploaded." />
+    <meta name="twitter:image" content="https://redact.squadbear.com/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SquadBear Redact",
+        "url": "https://redact.squadbear.com/",
+        "description": "Open-source PII redaction, anonymization and pseudonymization of PDF, Word, text and Markdown files, in the browser. Nothing is uploaded.",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript. WebGPU recommended.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sameAs": "https://github.com/squadbear/Redact",
+        "publisher": {
+          "@type": "Organization",
+          "name": "SquadBear",
+          "url": "https://squadbear.com"
+        },
+        "featureList": [
+          "Redact personal data (PII) in PDF, DOCX, TXT and Markdown files",
+          "Consistent placeholders across a collection, with a key file to map them back",
+          "True PDF redaction: the text is removed, not covered",
+          "Runs entirely in the browser; documents are never uploaded",
+          "24 official EU languages, Polish first"
+        ]
+      }
+    </script>
     <script>
       // Apply the theme before first paint (same key/shape as src/app/state/ui.ts) to avoid a light flash.
       (function () {
@@ -19,7 +65,15 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>SquadBear Redact needs JavaScript: documents are processed locally in your browser.</noscript>
+    <noscript>
+      <h1>SquadBear Redact: redact personal data from PDF and Word documents</h1>
+      <p>
+        Anonymize PDF, Word, text and Markdown files before you give them to ChatGPT, Claude or another AI assistant.
+        Names, IDs, addresses and contact details (PII) are replaced with consistent placeholders, and a key file maps
+        them back. The app needs JavaScript: documents are processed locally in your browser and never uploaded.
+      </p>
+      <p>Open source (Apache-2.0): <a href="https://github.com/squadbear/Redact">github.com/squadbear/Redact</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

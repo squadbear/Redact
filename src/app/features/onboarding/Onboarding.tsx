@@ -64,11 +64,11 @@ export function Onboarding() {
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-6 px-6 py-8">
         <header className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance">
-            Remove personal data from documents
+            Redact personal data from PDF and Word documents
           </h1>
           <p className="text-[14px] leading-relaxed text-muted text-pretty">
-            Names, IDs, addresses and contact details are replaced with consistent placeholders before you share files
-            or give them to an AI assistant.
+            Names, IDs, addresses and contact details (PII) are replaced with consistent placeholders before you share
+            files or give them to ChatGPT, Claude or another AI assistant.
           </p>
         </header>
 

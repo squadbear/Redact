@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/squadbear/Redact/actions/workflows/ci.yml/badge.svg)](https://github.com/squadbear/Redact/actions/workflows/ci.yml)
 
-**Anonymize PDF and Word documents before you give them to ChatGPT, Claude, Codex or any other LLM.** SquadBear
+**Anonymize PDF, Word and Markdown documents before you give them to ChatGPT, Claude, Codex or any other LLM.** SquadBear
 Redact finds names, IDs, addresses and contact details and replaces them with consistent placeholders. It runs
 entirely in your browser: nothing is uploaded.
 

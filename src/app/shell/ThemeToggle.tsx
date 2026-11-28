@@ -13,7 +13,6 @@ import {
 
 export function ThemeToggle() {
   const theme = useUi((s) => s.theme);
-  const setTheme = useUi((s) => s.setTheme);
   const resolved = useResolvedTheme();
   return (
     <DropdownMenu>
@@ -25,13 +24,21 @@ export function ThemeToggle() {
         </DropdownMenuTrigger>
       </Tooltip>
       <DropdownMenuContent align="end" className="min-w-36">
-        <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
-          <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
+        <ThemeMenuItems />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+export function ThemeMenuItems() {
+  const theme = useUi((s) => s.theme);
+  const setTheme = useUi((s) => s.setTheme);
+  return (
+    <DropdownMenuRadioGroup aria-label="Theme" value={theme} onValueChange={(v) => setTheme(v as Theme)}>
+      <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
   );
 }
 

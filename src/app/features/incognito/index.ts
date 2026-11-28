@@ -1,5 +1,5 @@
 // Incognito (one-off) sessions: "/?incognito" in a new tab, everything in memory, quick redact + download.
-export { EndSessionButton, IncognitoButton, IncognitoPill, LeakAlert } from "./IncognitoChrome";
+export { EndSessionButton, EndSessionControl, IncognitoButton, IncognitoPill, LeakAlert } from "./IncognitoChrome";
 export { QuickDownloadButton, triggerQuickDownload } from "./QuickDownload";
 export {
   type QuickDownloadPlan,

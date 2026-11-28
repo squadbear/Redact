@@ -1,7 +1,7 @@
 // Incognito top-bar parts: the "Incognito" pill, "End session", the leak alert strip, and the entry button
 // shown in the normal app.
 import { LogOut, TriangleAlert, VenetianMask, X } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { plural } from "@/app/lib/format";
 import { INCOGNITO_TOOLTIP, openIncognito } from "@/app/lib/incognito";
 import { useUi } from "@/app/state/ui";
@@ -27,15 +27,29 @@ export function IncognitoPill() {
         data-testid="incognito-pill"
         className="focus-ring inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 pl-2 pr-2.5 text-xs font-medium text-text"
       >
-        <VenetianMask className="size-4" />
+        <VenetianMask className="size-4 max-[360px]:hidden" />
         <span>Incognito</span>
       </span>
     </Tooltip>
   );
 }
 
-/** "End session" (confirms when documents exist) + the beforeunload guard while the session holds documents. */
 export function EndSessionButton() {
+  return (
+    <EndSessionControl>
+      {(end) => (
+        <Tooltip content="Discard everything and leave this tab">
+          <Button variant="outline" size="sm" className="h-7" aria-label="End session" onClick={end}>
+            <LogOut /> <span className="max-md:hidden">End session</span>
+          </Button>
+        </Tooltip>
+      )}
+    </EndSessionControl>
+  );
+}
+
+/** Keeps the confirmation and leave guard mounted independently of the desktop button or mobile menu. */
+export function EndSessionControl({ children }: { children: (end: () => void) => ReactNode }) {
   const projectId = useUi((s) => s.projectId);
   const docs = useDocuments(projectId);
   const [confirm, setConfirm] = useState(false);
@@ -44,16 +58,7 @@ export function EndSessionButton() {
   useLeaveGuard(n > 0);
   return (
     <>
-      <Tooltip content="Discard everything and leave this tab">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-7"
-          onClick={() => (n > 0 ? setConfirm(true) : endIncognitoSession())}
-        >
-          <LogOut /> <span className="max-md:hidden">End session</span>
-        </Button>
-      </Tooltip>
+      {children(() => (n > 0 ? setConfirm(true) : endIncognitoSession()))}
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}

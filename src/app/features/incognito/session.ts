@@ -2,10 +2,7 @@
 // The session's data lives in this page's memory only (src/services/db.ts), so ending it = leaving the page.
 import { useEffect } from "react";
 import { INCOGNITO_TITLE } from "@/app/lib/incognito";
-
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23272040'/%3E" +
-  "%3Crect x='7' y='10' width='10' height='4' rx='1.5' fill='white'/%3E%3Crect x='7' y='18' width='18' height='4' rx='1.5' fill='white' fill-opacity='.55'/%3E%3C/svg%3E";
+import incognitoIcon from "@/assets/brand/squadbear-incognito.png";
 
 let ending = false;
 
@@ -14,7 +11,7 @@ export function bootIncognitoPage(): void {
   document.title = INCOGNITO_TITLE;
   document.documentElement.dataset.workspace = "incognito";
   const icon = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-  if (icon) icon.href = FAVICON;
+  if (icon) icon.href = incognitoIcon;
 }
 
 /**

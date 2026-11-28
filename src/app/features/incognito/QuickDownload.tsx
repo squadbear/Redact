@@ -33,7 +33,7 @@ const CHUNK = 50;
  * When a one-click result would silently keep personal data (scanned pages, suggested sensitive phrases) or redact
  * nothing, the click asks first (state "attention").
  */
-export function QuickDownloadButton() {
+export function QuickDownloadButton({ compact = false }: { compact?: boolean }) {
   const projectId = useUi((s) => s.projectId);
   const project = useProject(projectId);
   const docs = useDocuments(projectId);
@@ -93,6 +93,7 @@ export function QuickDownloadButton() {
         <Button
           size="sm"
           onClick={onClick}
+          aria-label={plan.label}
           aria-disabled={!enabled || undefined}
           aria-busy={busy || processing || undefined}
           aria-haspopup={attention ? "dialog" : undefined}
@@ -100,6 +101,7 @@ export function QuickDownloadButton() {
           data-state={plan.state}
           className={cn(
             "h-7 border-0 bg-text font-semibold text-bg shadow-raised hover:bg-text/90 active:bg-text/85",
+            compact && "h-11 min-w-11",
             !enabled && "cursor-not-allowed opacity-55 hover:bg-text",
           )}
         >
@@ -113,7 +115,7 @@ export function QuickDownloadButton() {
           ) : (
             <Download />
           )}
-          {plan.label}
+          <span className="max-sm:sr-only">{plan.label}</span>
           {attention && !busy && (
             <span
               aria-hidden
@@ -123,14 +125,16 @@ export function QuickDownloadButton() {
           )}
         </Button>
       </Tooltip>
-      <IconButton
-        size="icon-sm"
-        label="More export options…"
-        icon={<SlidersHorizontal />}
-        onClick={() => useUi.getState().openDialog("export")}
-        aria-disabled={!docs?.length || undefined}
-        className="aria-disabled:opacity-45"
-      />
+      {!compact && (
+        <IconButton
+          size="icon-sm"
+          label="More export options…"
+          icon={<SlidersHorizontal />}
+          onClick={() => useUi.getState().openDialog("export")}
+          aria-disabled={!docs?.length || undefined}
+          className="aria-disabled:opacity-45"
+        />
+      )}
       {asking && projectId && (
         <AttentionDialog
           plan={plan}

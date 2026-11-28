@@ -57,7 +57,10 @@ export function SettingsDialog() {
           opener.current = null;
           const usable = (el: HTMLElement | null | undefined): el is HTMLElement =>
             !!el?.isConnected && !el.closest("[inert]") && !(el as HTMLButtonElement).disabled;
-          (usable(o) ? o : document.querySelector<HTMLElement>('header button[aria-label="Settings"]'))?.focus();
+          const fallback = document.querySelector<HTMLElement>(
+            'header button[aria-label="More actions"], header button[aria-label="Settings"]',
+          );
+          (usable(o) ? o : fallback)?.focus();
         }}
       >
         <Tabs

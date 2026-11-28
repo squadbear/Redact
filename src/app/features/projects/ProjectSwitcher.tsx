@@ -22,7 +22,7 @@ type DialogState =
   | undefined;
 
 /** Top-bar collection switcher: list, create, rename, delete. */
-export function ProjectSwitcher() {
+export function ProjectSwitcher({ compact }: { compact: boolean }) {
   const projects = useProjects();
   const projectId = useUi((s) => s.projectId);
   const setProject = useUi((s) => s.setProject);
@@ -36,8 +36,8 @@ export function ProjectSwitcher() {
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
-            "focus-ring group flex h-8 min-w-0 max-w-[260px] items-center gap-1.5 rounded-md px-2 text-[13px] font-medium",
-            "text-text hover:bg-subtle data-[state=open]:bg-subtle",
+            "focus-ring group flex min-w-0 max-w-[260px] items-center gap-1.5 rounded-md px-2 font-medium text-text hover:bg-subtle data-[state=open]:bg-subtle",
+            compact ? "h-11 text-sm" : "h-8 text-[13px]",
           )}
           aria-label="Switch collection"
         >
@@ -46,18 +46,24 @@ export function ProjectSwitcher() {
           ) : projects === undefined ? (
             <Skeleton className="h-3.5 w-28" />
           ) : (
-            <span className="text-muted">No collection</span>
+            <span className="truncate text-muted">No collection</span>
           )}
           <ChevronsUpDown className="size-3.5 shrink-0 text-muted group-hover:text-text" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-64">
+        <DropdownMenuContent
+          className={cn(
+            "max-w-[calc(100vw-1rem)] overscroll-contain",
+            compact ? "w-80 text-sm [&_[role=menuitem]]:min-h-11" : "w-64",
+          )}
+        >
           <DropdownMenuLabel>Collections</DropdownMenuLabel>
           {sorted.length === 0 && <div className="px-2 py-1.5 text-[13px] text-muted">None yet</div>}
-          <div className="max-h-72 overflow-y-auto">
+          <div className={compact ? undefined : "max-h-72 overflow-y-auto"}>
             {sorted.map((p) => (
               <DropdownMenuItem
                 key={p.id}
                 onSelect={() => setProject(p.id)}
+                className={compact ? "h-auto py-2 [&>span]:whitespace-normal [&>span]:wrap-anywhere" : undefined}
                 icon={<Check className={cn("!text-accent", p.id === projectId ? "opacity-100" : "opacity-0")} />}
               >
                 {p.name}
