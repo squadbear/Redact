@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DOCX bench</title>
+  <style>
+    body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f3f4f6; color: #111; }
+    #viewer { height: 860px; }
+    .scroller { height: 860px; overflow: auto; contain: strict; }
+    .page { max-width: 820px; margin: 0 auto; background: #fff; padding: 48px 64px; box-shadow: 0 1px 4px #0002; }
+    .para { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .a-center { text-align: center; } .a-right { text-align: right; } .a-both { text-align: justify; }
+    .li { padding-left: 1.5em; } .tbx { border-left: 3px solid #93c5fd; padding-left: 8px; }
+    .b { font-weight: 600; } .i { font-style: italic; } .u { text-decoration: underline; } .s { text-decoration: line-through; }
+    .del { text-decoration: line-through; color: #b91c1c; } .ins { text-decoration: underline; color: #15803d; }
+    .sup { vertical-align: super; font-size: .75em; } .sub { vertical-align: sub; font-size: .75em; } .hid { opacity: .5; }
+    .tbl { border-collapse: collapse; width: 100%; margin: 6px 0; } .tbl td { border: 1px solid #d1d5db; padding: 2px 6px; vertical-align: top; }
+    .pb { border: 0; border-top: 1px dashed #9ca3af; margin: 18px 0; }
+    .story-h { margin: 24px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+    mark.pii { background: #fde68a; border-radius: 2px; padding: 0 1px; }
+  </style>
+</head>
+<body>
+  <div id="viewer"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>

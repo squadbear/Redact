@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "files": [
+    "../../src/core/pdf/geometry.ts",
+    "../../src/core/pdf/pagetext.ts",
+    "../../src/core/pdf/ink-snap.ts",
+    "../../tests/unit/pdf-geometry.test.ts"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "needles": [
+    { "text": "Zenon Wiśniewski", "label": "PERSON_NAME", "count": 16 },
+    { "text": "Żaneta Brzęczyszczykiewicz-Nowak", "label": "PERSON_NAME", "count": 12 },
+    { "text": "Rafał Szafirski", "label": "PERSON_NAME", "count": 13 },
+    { "text": "Stefania Efflandt", "label": "PERSON_NAME", "count": 13 },
+    { "text": "44051401359", "label": "PERSON_IDENTIFIER", "count": 7 },
+    { "text": "02070803628", "label": "PERSON_IDENTIFIER", "count": 7 },
+    { "text": "PL61 1090 1014 0000 0712 1981 2874", "label": "FINANCIAL_ACCOUNT", "count": 7 },
+    { "text": "zenon.wisniewski@example.com", "label": "EMAIL_ADDRESS", "count": 8 },
+    { "text": "+48 601 234 567", "label": "PHONE_NUMBER", "count": 7 },
+    { "text": "ul. Świętokrzyska 12/4, 00-916 Warszawa", "label": "POSTAL_ADDRESS", "count": 6 },
+    { "text": "Przedsiębiorstwo Żeglugi Śródlądowej Sp. z o.o.", "label": "ORGANIZATION_NAME", "count": 13 },
+    { "text": "XVII GC 1234/23", "label": "DOCUMENT_REFERENCE", "count": 10 }
+  ],
+  "metadata": []
+}

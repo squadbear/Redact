@@ -1,0 +1,287 @@
+/* Viewer highlight styles. Driven by data attributes so thousands of marks share a few rules (no inline styles):
+ *   data-g  = label group (sets --pii)       data-s = status (auto | accepted | suggested | rejected)
+ *   data-sel = selected mention              .pii-box = absolutely positioned PDF overlay box
+ *   .pii-mark = inline <mark> in the text view
+ */
+.pii-mark,
+.pii-box,
+.pii-swatch {
+  --pii: var(--color-pii-other);
+}
+[data-g="person"] {
+  --pii: var(--color-pii-person);
+}
+[data-g="contact"] {
+  --pii: var(--color-pii-contact);
+}
+[data-g="address"] {
+  --pii: var(--color-pii-address);
+}
+[data-g="id"] {
+  --pii: var(--color-pii-id);
+}
+[data-g="financial"] {
+  --pii: var(--color-pii-financial);
+}
+[data-g="org"] {
+  --pii: var(--color-pii-org);
+}
+[data-g="secret"] {
+  --pii: var(--color-pii-secret);
+}
+[data-g="sensitive"] {
+  --pii: var(--color-pii-sensitive);
+}
+[data-g="datetime"] {
+  --pii: var(--color-pii-datetime);
+}
+[data-g="other"] {
+  --pii: var(--color-pii-other);
+}
+
+/* ------------------------------------------------------------------ inline marks (text view) */
+.pii-mark {
+  color: inherit;
+  background: color-mix(in oklab, var(--pii) 22%, transparent);
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: background-color 80ms ease-out;
+}
+.pii-mark:hover {
+  background: color-mix(in oklab, var(--pii) 38%, transparent);
+}
+.pii-mark[data-s="accepted"] {
+  box-shadow: inset 0 -2px 0 var(--pii);
+}
+.pii-mark[data-s="suggested"] {
+  background: color-mix(in oklab, var(--pii) 7%, transparent);
+  outline: 1.5px dashed var(--pii);
+  outline-offset: -1px;
+}
+.pii-mark[data-s="rejected"] {
+  background: transparent;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--pii) 70%, transparent);
+  opacity: 0.6;
+}
+.pii-mark[data-sel] {
+  outline: 2px solid var(--pii);
+  outline-offset: 1px;
+}
+.pii-mark.pii-repl {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: color-mix(in oklab, var(--pii) 16%, var(--color-panel));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pii) 45%, transparent);
+  padding: 0 2px;
+}
+.pii-mark.pii-repl[data-s="suggested"] {
+  box-shadow: none;
+}
+.pii-mark.pii-keep {
+  background: transparent;
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--pii) 50%, transparent);
+}
+
+/* ------------------------------------------------------------------ PDF overlay boxes */
+.pii-box {
+  position: absolute;
+  transform-origin: 0 0;
+  border-radius: 1.5px;
+  background: color-mix(in oklab, var(--pii) 26%, transparent);
+  mix-blend-mode: multiply;
+  cursor: pointer;
+}
+.dark .pii-box {
+  mix-blend-mode: normal;
+  background: color-mix(in oklab, var(--pii) 34%, transparent);
+}
+.pii-box:hover {
+  background: color-mix(in oklab, var(--pii) 42%, transparent);
+}
+.pii-box[data-s="accepted"] {
+  box-shadow: inset 0 -2px 0 var(--pii);
+}
+.pii-box[data-s="suggested"] {
+  background: color-mix(in oklab, var(--pii) 6%, transparent);
+  outline: 1.5px dashed var(--pii);
+  outline-offset: 0;
+}
+.pii-box[data-s="rejected"] {
+  background: linear-gradient(
+    transparent calc(50% - 0.75px),
+    color-mix(in oklab, var(--pii) 80%, transparent) calc(50% - 0.75px),
+    color-mix(in oklab, var(--pii) 80%, transparent) calc(50% + 0.75px),
+    transparent calc(50% + 0.75px)
+  );
+  opacity: 0.7;
+}
+.pii-box[data-sel] {
+  outline: 2px solid var(--pii);
+  outline-offset: 1px;
+}
+
+/* Preview: what the export draws. Opaque, text fitted into the box. */
+.pii-box.pii-prev {
+  mix-blend-mode: normal;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1;
+  font-family: Helvetica, Arial, sans-serif;
+  border-radius: 0;
+  padding: 0 1px;
+}
+.pii-box.pii-prev > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.pii-box.pii-prev[data-mode="pseudonym"] {
+  background: #fff;
+  color: #111;
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--pii) 80%, transparent);
+}
+.pii-box.pii-prev[data-mode="label"],
+.pii-box.pii-prev[data-mode="indexed"] {
+  background: #1d1d22;
+  color: #fff;
+}
+.pii-box.pii-prev[data-mode="redact"] {
+  background: #000;
+  color: transparent;
+}
+.pii-box.pii-prev[data-mode="keep"] {
+  background: transparent;
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--pii) 60%, transparent);
+}
+.pii-box.pii-prev[data-s="suggested"] {
+  background: transparent;
+  color: transparent;
+  outline: 1.5px dashed var(--pii);
+}
+.pii-box.pii-prev[data-s="rejected"] {
+  display: none;
+}
+
+.pii-selection {
+  position: absolute;
+  transform-origin: 0 0;
+  background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+  pointer-events: none;
+}
+.pii-flash {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+  border-radius: 2px;
+  animation: pii-flash 1.4s ease-out forwards;
+}
+@keyframes pii-flash {
+  0%,
+  30% {
+    box-shadow: 0 0 0 3px var(--color-accent);
+    background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ area boxes (added for area redaction)
+ * .pii-area = a box the user drew (hatched + solid border; data-preview: solid black like the export)
+ * .pii-area-draft = the box being drawn      .pii-area-text = text under a box in the text view
+ */
+.pii-area {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1.5px solid oklch(0.2 0 0);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(135deg, oklch(0 0 0 / 0.42) 0 1.5px, transparent 1.5px 7px), oklch(0 0 0 / 0.07);
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}
+.pii-area[data-preview] {
+  background: #000;
+  border-color: #000;
+}
+.pii-area:focus {
+  outline: none;
+}
+.pii-area[data-sel],
+.pii-area:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.pii-area-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
+  background: #fff;
+}
+.pii-area-handle[data-handle="nw"] {
+  left: -6px;
+  top: -6px;
+  cursor: nwse-resize;
+}
+.pii-area-handle[data-handle="ne"] {
+  right: -6px;
+  top: -6px;
+  cursor: nesw-resize;
+}
+.pii-area-handle[data-handle="sw"] {
+  left: -6px;
+  bottom: -6px;
+  cursor: nesw-resize;
+}
+.pii-area-handle[data-handle="se"] {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
+}
+.pii-area-draft {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+}
+.pii-area-text {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, currentColor 30%, transparent) 0 1.5px,
+    transparent 1.5px 6px
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.pii-area-text[data-preview] {
+  background: #000;
+  color: transparent;
+}
+
+/* Text view: flash via the CSS Custom Highlight API (no DOM changes). */
+::highlight(pii-flash) {
+  background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+.pii-page-canvas {
+  image-rendering: auto;
+}
+
+/* Text view document typography */
+.pii-doc {
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+}
+.pii-doc .pii-mono-text {
+  font-family: var(--font-mono);
+}

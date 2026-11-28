@@ -1,0 +1,4854 @@
+{
+ "quality": {
+  "projects": {
+   "nearest": {
+    "case-kowalski": {
+     "all": {
+      "mentions": 474,
+      "goldEntities": 154,
+      "predEntities": 153,
+      "pairP": 0.9988,
+      "pairR": 1,
+      "pairF1": 0.9994,
+      "b3P": 0.9972,
+      "b3R": 1,
+      "b3F1": 0.9986,
+      "goldUnsplit": 1,
+      "predPure": 0.9935
+     },
+     "core": {
+      "mentions": 313,
+      "goldEntities": 75,
+      "predEntities": 75,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 111,
+      "goldEntities": 11,
+      "predEntities": 11,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 111,
+      "goldEntities": 11,
+      "predEntities": 11,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 474,
+      "goldEntities": 154,
+      "predEntities": 153,
+      "pairP": 0.9988,
+      "pairR": 1,
+      "pairF1": 0.9994,
+      "b3P": 0.9972,
+      "b3R": 1,
+      "b3F1": 0.9986,
+      "goldUnsplit": 1,
+      "predPure": 0.9935
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 44,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 70,
+       "pairF1": 0.9851,
+       "pairP": 0.9706,
+       "pairR": 1,
+       "b3F1": 0.9904
+      },
+      "LOCATION": {
+       "n": 17,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 37,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 24,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 75,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 111,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_IDENTIFIER": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 9,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 15,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 22,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "IP_ADDRESS": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PAYMENT_CARD": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_IDENTIFIER": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_OF_BIRTH": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 153,
+      "exact": 196,
+      "person-full": 51,
+      "org-legal-form": 2,
+      "canonical": 23,
+      "person-first-doc": 3,
+      "person-surname-doc": 13,
+      "person-inflected": 29,
+      "person-initial": 4
+     }
+    },
+    "invoices-2025": {
+     "all": {
+      "mentions": 924,
+      "goldEntities": 617,
+      "predEntities": 617,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "core": {
+      "mentions": 285,
+      "goldEntities": 108,
+      "predEntities": 108,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 43,
+      "goldEntities": 14,
+      "predEntities": 14,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 43,
+      "goldEntities": 14,
+      "predEntities": 14,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 924,
+      "goldEntities": 617,
+      "predEntities": 617,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "ORGANIZATION_NAME": {
+       "n": 56,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 16,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_REFERENCE": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 49,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "LOCATION": {
+       "n": 14,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 43,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 36,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 50,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 20,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 576,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 16,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 617,
+      "exact": 240,
+      "canonical": 36,
+      "person-full": 28,
+      "org-legal-form": 2,
+      "person-surname-doc": 1
+     }
+    },
+    "edge": {
+     "all": {
+      "mentions": 351,
+      "goldEntities": 186,
+      "predEntities": 186,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "core": {
+      "mentions": 295,
+      "goldEntities": 137,
+      "predEntities": 137,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 112,
+      "goldEntities": 26,
+      "predEntities": 26,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 112,
+      "goldEntities": 26,
+      "predEntities": 26,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 351,
+      "goldEntities": 186,
+      "predEntities": 186,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "PERSON_NAME": {
+       "n": 112,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 33,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_REFERENCE": {
+       "n": 9,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_OF_BIRTH": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_IDENTIFIER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 34,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 26,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 23,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 23,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "IP_ADDRESS": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ACCOUNT_IDENTIFIER": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DEVICE_IDENTIFIER": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_IDENTIFIER": {
+       "n": 14,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "LOCATION": {
+       "n": 3,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 5,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 186,
+      "person-inflected": 14,
+      "exact": 65,
+      "person-full": 59,
+      "org-legal-form": 5,
+      "person-initial": 6,
+      "person-surname-doc": 4,
+      "person-first-doc": 3,
+      "canonical": 9
+     }
+    },
+    "scale": {
+     "all": {
+      "mentions": 68649,
+      "goldEntities": 10326,
+      "predEntities": 10285,
+      "pairP": 0.9621,
+      "pairR": 0.9998,
+      "pairF1": 0.9805,
+      "b3P": 0.9715,
+      "b3R": 0.9987,
+      "b3F1": 0.9849,
+      "goldUnsplit": 0.9976,
+      "predPure": 0.9945
+     },
+     "core": {
+      "mentions": 39061,
+      "goldEntities": 4123,
+      "predEntities": 4082,
+      "pairP": 0.9616,
+      "pairR": 0.9997,
+      "pairF1": 0.9803,
+      "b3P": 0.9498,
+      "b3R": 0.9978,
+      "b3F1": 0.9732,
+      "goldUnsplit": 0.9939,
+      "predPure": 0.986
+     },
+     "persons": {
+      "mentions": 18804,
+      "goldEntities": 64,
+      "predEntities": 56,
+      "pairP": 0.9561,
+      "pairR": 0.9997,
+      "pairF1": 0.9774,
+      "b3P": 0.9088,
+      "b3R": 0.9981,
+      "b3F1": 0.9514,
+      "goldUnsplit": 0.8906,
+      "predPure": 0.8214
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 18804,
+      "goldEntities": 56,
+      "predEntities": 56,
+      "pairP": 0.9998,
+      "pairR": 0.9997,
+      "pairF1": 0.9997,
+      "b3P": 0.9981,
+      "b3R": 0.9981,
+      "b3F1": 0.9981,
+      "goldUnsplit": 0.875,
+      "predPure": 0.8929
+     },
+     "allHomonymAdjusted": {
+      "mentions": 68649,
+      "goldEntities": 10318,
+      "predEntities": 10285,
+      "pairP": 0.9997,
+      "pairR": 0.9998,
+      "pairF1": 0.9997,
+      "b3P": 0.9959,
+      "b3R": 0.9987,
+      "b3F1": 0.9973,
+      "goldUnsplit": 0.9976,
+      "predPure": 0.9948
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Maciej Marczak×3",
+      "Bartosz Szulc×3",
+      "Waldemar Sobczak×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 8365,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 19478,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 18804,
+       "pairF1": 0.9774,
+       "pairP": 0.9561,
+       "pairR": 0.9997,
+       "b3F1": 0.9514
+      },
+      "LOCATION": {
+       "n": 96,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 1176,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 374,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 10014,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 5222,
+       "pairF1": 0.9968,
+       "pairP": 0.9942,
+       "pairR": 0.9994,
+       "b3F1": 0.9713
+      },
+      "EMAIL_ADDRESS": {
+       "n": 2134,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 1762,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 656,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 304,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 184,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 80,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 10285,
+      "exact": 38212,
+      "canonical": 1397,
+      "person-full": 10375,
+      "person-inflected": 5591,
+      "person-initial": 468,
+      "person-surname-doc": 1920,
+      "ambiguous": 280,
+      "org-legal-form": 4,
+      "person-surname-project": 2,
+      "person-first-doc": 110,
+      "address": 3,
+      "person-upgrade": 2
+     }
+    },
+    "scale-010p (pdf+docx)": {
+     "all": {
+      "mentions": 765,
+      "goldEntities": 271,
+      "predEntities": 268,
+      "pairP": 0.967,
+      "pairR": 1,
+      "pairF1": 0.9832,
+      "b3P": 0.9854,
+      "b3R": 1,
+      "b3F1": 0.9927,
+      "goldUnsplit": 1,
+      "predPure": 0.9925
+     },
+     "core": {
+      "mentions": 443,
+      "goldEntities": 118,
+      "predEntities": 115,
+      "pairP": 0.9633,
+      "pairR": 1,
+      "pairF1": 0.9813,
+      "b3P": 0.9748,
+      "b3R": 1,
+      "b3F1": 0.9873,
+      "goldUnsplit": 1,
+      "predPure": 0.9826
+     },
+     "persons": {
+      "mentions": 190,
+      "goldEntities": 32,
+      "predEntities": 29,
+      "pairP": 0.9494,
+      "pairR": 1,
+      "pairF1": 0.974,
+      "b3P": 0.9414,
+      "b3R": 1,
+      "b3F1": 0.9698,
+      "goldUnsplit": 1,
+      "predPure": 0.931
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 190,
+      "goldEntities": 29,
+      "predEntities": 29,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 765,
+      "goldEntities": 268,
+      "predEntities": 268,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Bartosz Szulc×2"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 101,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 206,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 190,
+       "pairF1": 0.974,
+       "pairP": 0.9494,
+       "pairR": 1,
+       "b3F1": 0.9698
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 26,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 104,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 44,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 32,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 268,
+      "exact": 326,
+      "canonical": 9,
+      "person-full": 98,
+      "ambiguous": 4,
+      "org-legal-form": 1,
+      "person-inflected": 36,
+      "person-surname-doc": 16,
+      "person-initial": 6,
+      "person-surname-project": 1
+     }
+    },
+    "scale-100p (pdf+docx)": {
+     "all": {
+      "mentions": 8077,
+      "goldEntities": 2090,
+      "predEntities": 2081,
+      "pairP": 0.9706,
+      "pairR": 0.9997,
+      "pairF1": 0.9849,
+      "b3P": 0.9785,
+      "b3R": 0.9995,
+      "b3F1": 0.9889,
+      "goldUnsplit": 0.9995,
+      "predPure": 0.9971
+     },
+     "core": {
+      "mentions": 4459,
+      "goldEntities": 683,
+      "predEntities": 674,
+      "pairP": 0.97,
+      "pairR": 0.9997,
+      "pairF1": 0.9846,
+      "b3P": 0.961,
+      "b3R": 0.9992,
+      "b3F1": 0.9797,
+      "goldUnsplit": 0.9985,
+      "predPure": 0.9911
+     },
+     "persons": {
+      "mentions": 2142,
+      "goldEntities": 63,
+      "predEntities": 55,
+      "pairP": 0.9659,
+      "pairR": 0.9996,
+      "pairF1": 0.9825,
+      "b3P": 0.921,
+      "b3R": 0.9982,
+      "b3F1": 0.9581,
+      "goldUnsplit": 0.9841,
+      "predPure": 0.9091
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 2142,
+      "goldEntities": 55,
+      "predEntities": 55,
+      "pairP": 0.9998,
+      "pairR": 0.9996,
+      "pairF1": 0.9997,
+      "b3P": 0.9983,
+      "b3R": 0.9982,
+      "b3F1": 0.9983,
+      "goldUnsplit": 0.9818,
+      "predPure": 0.9818
+     },
+     "allHomonymAdjusted": {
+      "mentions": 8077,
+      "goldEntities": 2082,
+      "predEntities": 2081,
+      "pairP": 0.9997,
+      "pairR": 0.9997,
+      "pairF1": 0.9997,
+      "b3P": 0.999,
+      "b3R": 0.9995,
+      "b3F1": 0.9992,
+      "goldUnsplit": 0.9995,
+      "predPure": 0.999
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Waldemar Sobczak×3",
+      "Maciej Marczak×3",
+      "Bartosz Szulc×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 1035,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 2368,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 2142,
+       "pairF1": 0.9825,
+       "pairP": 0.9659,
+       "pairR": 0.9996,
+       "b3F1": 0.9581
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 128,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 32,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 1238,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 548,
+       "pairF1": 0.9972,
+       "pairP": 0.9945,
+       "pairR": 1,
+       "b3F1": 0.9956
+      },
+      "EMAIL_ADDRESS": {
+       "n": 246,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 196,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 68,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 22,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 36,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 2081,
+      "exact": 3699,
+      "canonical": 206,
+      "person-full": 1166,
+      "person-inflected": 605,
+      "person-surname-doc": 212,
+      "person-initial": 52,
+      "org-legal-form": 4,
+      "person-first-doc": 16,
+      "ambiguous": 36
+     }
+    },
+    "scale-500p (pdf+docx)": {
+     "all": {
+      "mentions": 38047,
+      "goldEntities": 6274,
+      "predEntities": 6252,
+      "pairP": 0.9593,
+      "pairR": 0.9997,
+      "pairF1": 0.9791,
+      "b3P": 0.9701,
+      "b3R": 0.9985,
+      "b3F1": 0.9841,
+      "goldUnsplit": 0.9974,
+      "predPure": 0.995
+     },
+     "core": {
+      "mentions": 22065,
+      "goldEntities": 2424,
+      "predEntities": 2402,
+      "pairP": 0.9588,
+      "pairR": 0.9997,
+      "pairF1": 0.9788,
+      "b3P": 0.9485,
+      "b3R": 0.9974,
+      "b3F1": 0.9723,
+      "goldUnsplit": 0.9934,
+      "predPure": 0.9871
+     },
+     "persons": {
+      "mentions": 10794,
+      "goldEntities": 64,
+      "predEntities": 56,
+      "pairP": 0.9534,
+      "pairR": 0.9997,
+      "pairF1": 0.976,
+      "b3P": 0.9058,
+      "b3R": 0.9978,
+      "b3F1": 0.9496,
+      "goldUnsplit": 0.9375,
+      "predPure": 0.8571
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 10794,
+      "goldEntities": 56,
+      "predEntities": 56,
+      "pairP": 0.9997,
+      "pairR": 0.9997,
+      "pairF1": 0.9997,
+      "b3P": 0.9978,
+      "b3R": 0.9978,
+      "b3F1": 0.9978,
+      "goldUnsplit": 0.9286,
+      "predPure": 0.9286
+     },
+     "allHomonymAdjusted": {
+      "mentions": 38047,
+      "goldEntities": 6266,
+      "predEntities": 6252,
+      "pairP": 0.9996,
+      "pairR": 0.9997,
+      "pairF1": 0.9996,
+      "b3P": 0.9962,
+      "b3R": 0.9985,
+      "b3F1": 0.9974,
+      "goldUnsplit": 0.9974,
+      "predPure": 0.9957
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Bartosz Szulc×3",
+      "Maciej Marczak×3",
+      "Waldemar Sobczak×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 4509,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 10604,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 10794,
+       "pairF1": 0.976,
+       "pairP": 0.9534,
+       "pairR": 0.9997,
+       "b3F1": 0.9496
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 616,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 190,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 5366,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 3044,
+       "pairF1": 0.9945,
+       "pairP": 0.9905,
+       "pairR": 0.9986,
+       "b3F1": 0.9746
+      },
+      "PHONE_NUMBER": {
+       "n": 996,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 1214,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 46,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 180,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 108,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 368,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 6252,
+      "exact": 20017,
+      "canonical": 1036,
+      "person-full": 5914,
+      "person-surname-doc": 1110,
+      "person-inflected": 3238,
+      "person-first-doc": 64,
+      "person-initial": 248,
+      "org-legal-form": 4,
+      "ambiguous": 164
+     }
+    }
+   },
+   "separate": {
+    "case-kowalski": {
+     "all": {
+      "mentions": 474,
+      "goldEntities": 154,
+      "predEntities": 153,
+      "pairP": 0.9988,
+      "pairR": 1,
+      "pairF1": 0.9994,
+      "b3P": 0.9972,
+      "b3R": 1,
+      "b3F1": 0.9986,
+      "goldUnsplit": 1,
+      "predPure": 0.9935
+     },
+     "core": {
+      "mentions": 313,
+      "goldEntities": 75,
+      "predEntities": 75,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 111,
+      "goldEntities": 11,
+      "predEntities": 11,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 111,
+      "goldEntities": 11,
+      "predEntities": 11,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 474,
+      "goldEntities": 154,
+      "predEntities": 153,
+      "pairP": 0.9988,
+      "pairR": 1,
+      "pairF1": 0.9994,
+      "b3P": 0.9972,
+      "b3R": 1,
+      "b3F1": 0.9986,
+      "goldUnsplit": 1,
+      "predPure": 0.9935
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 44,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 70,
+       "pairF1": 0.9851,
+       "pairP": 0.9706,
+       "pairR": 1,
+       "b3F1": 0.9904
+      },
+      "LOCATION": {
+       "n": 17,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 37,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 24,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 75,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 111,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_IDENTIFIER": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 9,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 15,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 22,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "IP_ADDRESS": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PAYMENT_CARD": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_IDENTIFIER": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_OF_BIRTH": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 153,
+      "exact": 196,
+      "person-full": 51,
+      "org-legal-form": 2,
+      "canonical": 23,
+      "person-first-doc": 3,
+      "person-surname-doc": 13,
+      "person-inflected": 29,
+      "person-initial": 4
+     }
+    },
+    "invoices-2025": {
+     "all": {
+      "mentions": 924,
+      "goldEntities": 617,
+      "predEntities": 617,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "core": {
+      "mentions": 285,
+      "goldEntities": 108,
+      "predEntities": 108,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 43,
+      "goldEntities": 14,
+      "predEntities": 14,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 43,
+      "goldEntities": 14,
+      "predEntities": 14,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 924,
+      "goldEntities": 617,
+      "predEntities": 617,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "ORGANIZATION_NAME": {
+       "n": 56,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 16,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_REFERENCE": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 49,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "LOCATION": {
+       "n": 14,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 43,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 36,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 50,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 20,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 576,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 16,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 617,
+      "exact": 240,
+      "canonical": 36,
+      "person-full": 28,
+      "org-legal-form": 2,
+      "person-surname-doc": 1
+     }
+    },
+    "edge": {
+     "all": {
+      "mentions": 351,
+      "goldEntities": 186,
+      "predEntities": 186,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "core": {
+      "mentions": 295,
+      "goldEntities": 137,
+      "predEntities": 137,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "persons": {
+      "mentions": 112,
+      "goldEntities": 26,
+      "predEntities": 26,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 112,
+      "goldEntities": 26,
+      "predEntities": 26,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "allHomonymAdjusted": {
+      "mentions": 351,
+      "goldEntities": 186,
+      "predEntities": 186,
+      "pairP": 1,
+      "pairR": 1,
+      "pairF1": 1,
+      "b3P": 1,
+      "b3R": 1,
+      "b3F1": 1,
+      "goldUnsplit": 1,
+      "predPure": 1
+     },
+     "homonymGoldPersons": [],
+     "perLabel": {
+      "PERSON_NAME": {
+       "n": 112,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 33,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_REFERENCE": {
+       "n": 9,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_OF_BIRTH": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_IDENTIFIER": {
+       "n": 18,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 34,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 26,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 23,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 23,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "IP_ADDRESS": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ACCOUNT_IDENTIFIER": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DEVICE_IDENTIFIER": {
+       "n": 1,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DOCUMENT_IDENTIFIER": {
+       "n": 14,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "LOCATION": {
+       "n": 3,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 4,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 5,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "URL": {
+       "n": 2,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 186,
+      "person-inflected": 14,
+      "exact": 65,
+      "person-full": 59,
+      "org-legal-form": 5,
+      "person-initial": 6,
+      "person-surname-doc": 4,
+      "person-first-doc": 3,
+      "canonical": 9
+     }
+    },
+    "scale": {
+     "all": {
+      "mentions": 68649,
+      "goldEntities": 10326,
+      "predEntities": 10295,
+      "pairP": 0.9618,
+      "pairR": 0.9963,
+      "pairF1": 0.9788,
+      "b3P": 0.9698,
+      "b3R": 0.9921,
+      "b3F1": 0.9808,
+      "goldUnsplit": 0.997,
+      "predPure": 0.9944
+     },
+     "core": {
+      "mentions": 39061,
+      "goldEntities": 4123,
+      "predEntities": 4092,
+      "pairP": 0.9613,
+      "pairR": 0.9962,
+      "pairF1": 0.9785,
+      "b3P": 0.9468,
+      "b3R": 0.9861,
+      "b3F1": 0.9661,
+      "goldUnsplit": 0.9925,
+      "predPure": 0.9858
+     },
+     "persons": {
+      "mentions": 18804,
+      "goldEntities": 64,
+      "predEntities": 66,
+      "pairP": 0.9558,
+      "pairR": 0.9957,
+      "pairF1": 0.9754,
+      "b3P": 0.9026,
+      "b3R": 0.9738,
+      "b3F1": 0.9368,
+      "goldUnsplit": 0.7969,
+      "predPure": 0.8333
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 18804,
+      "goldEntities": 56,
+      "predEntities": 66,
+      "pairP": 0.9996,
+      "pairR": 0.9959,
+      "pairF1": 0.9977,
+      "b3P": 0.9919,
+      "b3R": 0.9738,
+      "b3F1": 0.9827,
+      "goldUnsplit": 0.7679,
+      "predPure": 0.8939
+     },
+     "allHomonymAdjusted": {
+      "mentions": 68649,
+      "goldEntities": 10318,
+      "predEntities": 10295,
+      "pairP": 0.9996,
+      "pairR": 0.9964,
+      "pairF1": 0.998,
+      "b3P": 0.9942,
+      "b3R": 0.9921,
+      "b3F1": 0.9931,
+      "goldUnsplit": 0.997,
+      "predPure": 0.9948
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Maciej Marczak×3",
+      "Bartosz Szulc×3",
+      "Waldemar Sobczak×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 8365,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 19478,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 18804,
+       "pairF1": 0.9754,
+       "pairP": 0.9558,
+       "pairR": 0.9957,
+       "b3F1": 0.9368
+      },
+      "LOCATION": {
+       "n": 96,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 1176,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 374,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 10014,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 5222,
+       "pairF1": 0.9968,
+       "pairP": 0.9942,
+       "pairR": 0.9994,
+       "b3F1": 0.9713
+      },
+      "EMAIL_ADDRESS": {
+       "n": 2134,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 1762,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 656,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 304,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 184,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 80,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 10285,
+      "exact": 38212,
+      "canonical": 1397,
+      "person-full": 10375,
+      "person-inflected": 5591,
+      "person-initial": 468,
+      "person-surname-doc": 1920,
+      "ambiguous": 280,
+      "org-legal-form": 4,
+      "person-surname-project": 2,
+      "person-first-doc": 110,
+      "address": 3,
+      "person-upgrade": 2
+     }
+    },
+    "scale-010p (pdf+docx)": {
+     "all": {
+      "mentions": 765,
+      "goldEntities": 271,
+      "predEntities": 269,
+      "pairP": 0.9649,
+      "pairR": 0.994,
+      "pairF1": 0.9792,
+      "b3P": 0.9828,
+      "b3R": 0.9939,
+      "b3F1": 0.9883,
+      "goldUnsplit": 0.9926,
+      "predPure": 0.9888
+     },
+     "core": {
+      "mentions": 443,
+      "goldEntities": 118,
+      "predEntities": 116,
+      "pairP": 0.961,
+      "pairR": 0.9933,
+      "pairF1": 0.9769,
+      "b3P": 0.9703,
+      "b3R": 0.9895,
+      "b3F1": 0.9798,
+      "goldUnsplit": 0.9831,
+      "predPure": 0.9741
+     },
+     "persons": {
+      "mentions": 190,
+      "goldEntities": 32,
+      "predEntities": 30,
+      "pairP": 0.9461,
+      "pairR": 0.9906,
+      "pairF1": 0.9678,
+      "b3P": 0.9308,
+      "b3R": 0.9754,
+      "b3F1": 0.9526,
+      "goldUnsplit": 0.9375,
+      "predPure": 0.9
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 190,
+      "goldEntities": 29,
+      "predEntities": 30,
+      "pairP": 0.997,
+      "pairR": 0.9911,
+      "pairF1": 0.994,
+      "b3P": 0.9895,
+      "b3R": 0.9754,
+      "b3F1": 0.9824,
+      "goldUnsplit": 0.931,
+      "predPure": 0.9667
+     },
+     "allHomonymAdjusted": {
+      "mentions": 765,
+      "goldEntities": 268,
+      "predEntities": 269,
+      "pairP": 0.9981,
+      "pairR": 0.9942,
+      "pairF1": 0.9961,
+      "b3P": 0.9974,
+      "b3R": 0.9939,
+      "b3F1": 0.9956,
+      "goldUnsplit": 0.9925,
+      "predPure": 0.9963
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Bartosz Szulc×2"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 101,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 206,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 190,
+       "pairF1": 0.9678,
+       "pairP": 0.9461,
+       "pairR": 0.9906,
+       "b3F1": 0.9526
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 26,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 104,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 44,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 32,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 8,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 30,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 268,
+      "exact": 326,
+      "canonical": 9,
+      "person-full": 98,
+      "ambiguous": 4,
+      "org-legal-form": 1,
+      "person-inflected": 36,
+      "person-surname-doc": 16,
+      "person-initial": 6,
+      "person-surname-project": 1
+     }
+    },
+    "scale-100p (pdf+docx)": {
+     "all": {
+      "mentions": 8077,
+      "goldEntities": 2090,
+      "predEntities": 2087,
+      "pairP": 0.9703,
+      "pairR": 0.9959,
+      "pairF1": 0.983,
+      "b3P": 0.9769,
+      "b3R": 0.9924,
+      "b3F1": 0.9846,
+      "goldUnsplit": 0.9947,
+      "predPure": 0.9957
+     },
+     "core": {
+      "mentions": 4459,
+      "goldEntities": 683,
+      "predEntities": 680,
+      "pairP": 0.9697,
+      "pairR": 0.9958,
+      "pairF1": 0.9826,
+      "b3P": 0.9582,
+      "b3R": 0.9862,
+      "b3F1": 0.972,
+      "goldUnsplit": 0.9839,
+      "predPure": 0.9868
+     },
+     "persons": {
+      "mentions": 2142,
+      "goldEntities": 63,
+      "predEntities": 61,
+      "pairP": 0.9656,
+      "pairR": 0.9952,
+      "pairF1": 0.9802,
+      "b3P": 0.9153,
+      "b3R": 0.9713,
+      "b3F1": 0.9424,
+      "goldUnsplit": 0.8254,
+      "predPure": 0.8689
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 2142,
+      "goldEntities": 55,
+      "predEntities": 61,
+      "pairP": 0.9996,
+      "pairR": 0.9954,
+      "pairF1": 0.9975,
+      "b3P": 0.9926,
+      "b3R": 0.9713,
+      "b3F1": 0.9818,
+      "goldUnsplit": 0.8,
+      "predPure": 0.9344
+     },
+     "allHomonymAdjusted": {
+      "mentions": 8077,
+      "goldEntities": 2082,
+      "predEntities": 2087,
+      "pairP": 0.9996,
+      "pairR": 0.996,
+      "pairF1": 0.9978,
+      "b3P": 0.9974,
+      "b3R": 0.9924,
+      "b3F1": 0.9949,
+      "goldUnsplit": 0.9947,
+      "predPure": 0.9976
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Waldemar Sobczak×3",
+      "Maciej Marczak×3",
+      "Bartosz Szulc×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 1035,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 2368,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 2142,
+       "pairF1": 0.9802,
+       "pairP": 0.9656,
+       "pairR": 0.9952,
+       "b3F1": 0.9424
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 128,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 32,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 1238,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 548,
+       "pairF1": 0.9972,
+       "pairP": 0.9945,
+       "pairR": 1,
+       "b3F1": 0.9956
+      },
+      "EMAIL_ADDRESS": {
+       "n": 246,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PHONE_NUMBER": {
+       "n": 196,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 68,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 6,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 22,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 36,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 2081,
+      "exact": 3699,
+      "canonical": 206,
+      "person-full": 1166,
+      "person-inflected": 605,
+      "person-surname-doc": 212,
+      "person-initial": 52,
+      "org-legal-form": 4,
+      "person-first-doc": 16,
+      "ambiguous": 36
+     }
+    },
+    "scale-500p (pdf+docx)": {
+     "all": {
+      "mentions": 38047,
+      "goldEntities": 6274,
+      "predEntities": 6260,
+      "pairP": 0.9591,
+      "pairR": 0.9961,
+      "pairF1": 0.9772,
+      "b3P": 0.9685,
+      "b3R": 0.9916,
+      "b3F1": 0.9799,
+      "goldUnsplit": 0.996,
+      "predPure": 0.9947
+     },
+     "core": {
+      "mentions": 22065,
+      "goldEntities": 2424,
+      "predEntities": 2410,
+      "pairP": 0.9586,
+      "pairR": 0.996,
+      "pairF1": 0.977,
+      "b3P": 0.9456,
+      "b3R": 0.9855,
+      "b3F1": 0.9652,
+      "goldUnsplit": 0.9897,
+      "predPure": 0.9863
+     },
+     "persons": {
+      "mentions": 10794,
+      "goldEntities": 64,
+      "predEntities": 64,
+      "pairP": 0.9531,
+      "pairR": 0.9955,
+      "pairF1": 0.9738,
+      "b3P": 0.9,
+      "b3R": 0.9735,
+      "b3F1": 0.9353,
+      "goldUnsplit": 0.7969,
+      "predPure": 0.8438
+     },
+     "personsHomonymAdjusted": {
+      "mentions": 10794,
+      "goldEntities": 56,
+      "predEntities": 64,
+      "pairP": 0.9996,
+      "pairR": 0.9957,
+      "pairF1": 0.9976,
+      "b3P": 0.992,
+      "b3R": 0.9735,
+      "b3F1": 0.9827,
+      "goldUnsplit": 0.7679,
+      "predPure": 0.9063
+     },
+     "allHomonymAdjusted": {
+      "mentions": 38047,
+      "goldEntities": 6266,
+      "predEntities": 6260,
+      "pairP": 0.9995,
+      "pairR": 0.9962,
+      "pairF1": 0.9979,
+      "b3P": 0.9946,
+      "b3R": 0.9916,
+      "b3F1": 0.9931,
+      "goldUnsplit": 0.996,
+      "predPure": 0.9954
+     },
+     "homonymGoldPersons": [
+      "Henryk Michalak×3",
+      "Bartosz Szulc×3",
+      "Maciej Marczak×3",
+      "Waldemar Sobczak×3"
+     ],
+     "perLabel": {
+      "DOCUMENT_REFERENCE": {
+       "n": 4509,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "DATE_TIME": {
+       "n": 10604,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "PERSON_NAME": {
+       "n": 10794,
+       "pairF1": 0.9738,
+       "pairP": 0.9531,
+       "pairR": 0.9955,
+       "b3F1": 0.9353
+      },
+      "LOCATION": {
+       "n": 12,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_NAME": {
+       "n": 616,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "ORGANIZATION_IDENTIFIER": {
+       "n": 190,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "FINANCIAL_AMOUNT": {
+       "n": 5366,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "POSTAL_ADDRESS": {
+       "n": 3044,
+       "pairF1": 0.9945,
+       "pairP": 0.9905,
+       "pairR": 0.9986,
+       "b3F1": 0.9746
+      },
+      "PHONE_NUMBER": {
+       "n": 996,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "EMAIL_ADDRESS": {
+       "n": 1214,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "CRIMINAL_OFFENCE_DATA": {
+       "n": 46,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "VEHICLE_IDENTIFIER": {
+       "n": 180,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "HEALTH_DATA": {
+       "n": 108,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      },
+      "BANK_ACCOUNT_IDENTIFIER": {
+       "n": 368,
+       "pairF1": 1,
+       "pairP": 1,
+       "pairR": 1,
+       "b3F1": 1
+      }
+     },
+     "reasons": {
+      "new": 6252,
+      "exact": 20017,
+      "canonical": 1036,
+      "person-full": 5914,
+      "person-surname-doc": 1110,
+      "person-inflected": 3238,
+      "person-first-doc": 64,
+      "person-initial": 248,
+      "org-legal-form": 4,
+      "ambiguous": 164
+     }
+    }
+   }
+  },
+  "failures": {
+   "case-kowalski": {
+    "splitCount": 0,
+    "mergeCount": 1,
+    "mergeKinds": {
+     "different": 1
+    },
+    "wrongMentionsByKind": {
+     "different": 1
+    },
+    "strayMentions": 0,
+    "strayClusterReasons": {},
+    "topSplits": [],
+    "topMerges": [
+     {
+      "pred": "E127",
+      "label": "DATE_TIME",
+      "golds": [
+       "D025 lipca 2023 r.",
+       "D032 lipcu 2023 r."
+      ],
+      "mentions": 3,
+      "wrongMentions": 1,
+      "wrongForms": [
+       "lipca 2023 r. <new>"
+      ],
+      "kind": "different"
+     }
+    ]
+   },
+   "invoices-2025": {
+    "splitCount": 0,
+    "mergeCount": 0,
+    "mergeKinds": {},
+    "wrongMentionsByKind": {},
+    "strayMentions": 0,
+    "strayClusterReasons": {},
+    "topSplits": [],
+    "topMerges": []
+   },
+   "edge": {
+    "splitCount": 0,
+    "mergeCount": 0,
+    "mergeKinds": {},
+    "wrongMentionsByKind": {},
+    "strayMentions": 0,
+    "strayClusterReasons": {},
+    "topSplits": [],
+    "topMerges": []
+   },
+   "scale": {
+    "splitCount": 25,
+    "mergeCount": 57,
+    "mergeKinds": {
+     "homonym (identical gold canonical)": 4,
+     "different": 53
+    },
+    "wrongMentionsByKind": {
+     "homonym (identical gold canonical)": 1618,
+     "different": 220
+    },
+    "strayMentions": 60,
+    "strayClusterReasons": {
+     "ambiguous": 8,
+     "exact": 18,
+     "new": 16,
+     "canonical": 1
+    },
+    "topSplits": [
+     {
+      "gold": "P055",
+      "label": "PERSON_NAME",
+      "canonical": "Urszula Banaś",
+      "strayMentions": 6,
+      "clusters": [
+       {
+        "n": 202,
+        "forms": [
+         "Urszula Banaś",
+         "Urszulą Banaś",
+         "Urszulę Banaś",
+         "Banaś",
+         "Urszuli Banaś",
+         "Banaś Urszula"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-inflected",
+         "ambiguous",
+         "person-initial"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A231",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Bukowa 36, 80-955 Gdańsk",
+      "strayMentions": 4,
+      "clusters": [
+       {
+        "n": 6,
+        "forms": [
+         "ul. Bukowa 36, 80-955 Gdańsk"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "ul. Bukowej 36 w Gdańsku"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A576",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Sosnowa 49, 51-034 Wrocław",
+      "strayMentions": 4,
+      "clusters": [
+       {
+        "n": 6,
+        "forms": [
+         "ul. Sosnowej 49 we Wrocławiu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "ul. Sosnowa 49, 51-034 Wrocław",
+         "ul. Sosnowej 49, 51-034 Wrocław"
+        ],
+        "reasons": [
+         "new",
+         "canonical",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A716",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Klonowa 30, 60-001 Poznań",
+      "strayMentions": 4,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Klonowej 30 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "ul. Klonowa 30, 60-001 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P037",
+      "label": "PERSON_NAME",
+      "canonical": "Elżbieta Dudziak",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 204,
+        "forms": [
+         "Elżbietę Dudziak",
+         "Dudziak",
+         "Elżbieta Dudziak",
+         "Dudziak Elżbieta",
+         "E. Dudziak",
+         "Elżbiecie Dudziak"
+        ],
+        "reasons": [
+         "new",
+         "ambiguous",
+         "person-full",
+         "person-inflected",
+         "person-initial"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Dudziak"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P004",
+      "label": "PERSON_NAME",
+      "canonical": "Katarzyna Nowak",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 58,
+        "forms": [
+         "Katarzyna Nowak",
+         "Katarzyna N.",
+         "K. Nowak",
+         "Katarzynie Nowak",
+         "Katarzyny Nowak",
+         "Katarzyną Nowak"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-initial",
+         "person-inflected",
+         "person-surname-doc",
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Nowak"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P043",
+      "label": "PERSON_NAME",
+      "canonical": "Renata Banaś",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 184,
+        "forms": [
+         "Renata Banaś",
+         "Renatę Banaś",
+         "Banaś",
+         "Renata B.",
+         "Banaś Renata",
+         "Renatą Banaś"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-inflected",
+         "ambiguous",
+         "person-initial"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P049",
+      "label": "PERSON_NAME",
+      "canonical": "Marta Dudziak",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 182,
+        "forms": [
+         "Martę Dudziak",
+         "Dudziak",
+         "Marta Dudziak",
+         "Dudziak Marta",
+         "MARTA DUDZIAK",
+         "Marta D."
+        ],
+        "reasons": [
+         "new",
+         "ambiguous",
+         "person-inflected",
+         "person-full",
+         "person-initial"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Dudziak"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P062",
+      "label": "PERSON_NAME",
+      "canonical": "Kamil Górecki",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 206,
+        "forms": [
+         "Kamila Góreckiego",
+         "Kamil Górecki",
+         "Górecki",
+         "Górecki Kamil",
+         "Kamilu Góreckim",
+         "Kamilem Góreckim"
+        ],
+        "reasons": [
+         "new",
+         "person-inflected",
+         "person-full",
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Góreckiemu"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P067",
+      "label": "PERSON_NAME",
+      "canonical": "Elżbieta Banaś",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 148,
+        "forms": [
+         "Elżbietę Banaś",
+         "Banaś",
+         "Elżbieta Banaś",
+         "Banaś Elżbieta",
+         "Elżbietą Banaś",
+         "Elżbiecie Banaś"
+        ],
+        "reasons": [
+         "new",
+         "ambiguous",
+         "person-inflected",
+         "person-full"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A320",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Bukowa 36, 80-236 Gdańsk",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Bukowej 36 w Gdańsku"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Bukowej 36, 80-236 Gdańsk"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A449",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Wierzbowa 17, 51-886 Wrocław",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Wierzbowej 17 we Wrocławiu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Wierzbowej 17, 51-886 Wrocław"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A479",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Dębowa 41, 60-790 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowej 41 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowa 41, 60-790 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A480",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Jaworowa 46, 61-771 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Jaworowej 46 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Jaworowa 46, 61-771 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A243",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Dębowa 27, 60-433 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 8,
+        "forms": [
+         "ul. Dębowej 27 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowej 27, 60-433 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     }
+    ],
+    "topMerges": [
+     {
+      "pred": "E53",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P057 Maciej Marczak",
+       "P045 Maciej Marczak",
+       "P069 Maciej Marczak"
+      ],
+      "mentions": 662,
+      "wrongMentions": 428,
+      "wrongForms": [
+       "Macieja Marczaka <person-inflected>",
+       "Maciej Marczak <person-full>",
+       "Marczak Maciej <person-full>",
+       "Marczak <person-surname-doc>",
+       "Marczakowi <person-surname-doc>",
+       "Maciejowi Marczakowi <person-inflected>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E61",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P063 Bartosz Szulc",
+       "P039 Bartosz Szulc",
+       "P051 Bartosz Szulc"
+      ],
+      "mentions": 628,
+      "wrongMentions": 408,
+      "wrongForms": [
+       "Bartosz Szulc <person-full>",
+       "Szulc Bartosz <person-full>",
+       "Bartosza Szulca <person-inflected>",
+       "Szulcu <person-surname-doc>",
+       "Szulc <person-surname-doc>",
+       "Bartosz S. <person-initial>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E288",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P071 Waldemar Sobczak",
+       "P059 Waldemar Sobczak",
+       "P047 Waldemar Sobczak"
+      ],
+      "mentions": 618,
+      "wrongMentions": 400,
+      "wrongForms": [
+       "Waldemar Sobczak <person-full>",
+       "Waldemara Sobczaka <person-inflected>",
+       "Sobczak <person-surname-doc>",
+       "Sobczak Waldemar <person-full>",
+       "WALDEMAR SOBCZAK <person-full>",
+       "Sobczakowi <person-surname-doc>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E49",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P053 Henryk Michalak",
+       "P065 Henryk Michalak",
+       "P041 Henryk Michalak"
+      ],
+      "mentions": 616,
+      "wrongMentions": 382,
+      "wrongForms": [
+       "Henryk Michalak <person-full>",
+       "Michalak <person-surname-doc>",
+       "Henryka Michalaka <person-full>",
+       "Michalak Henryk <person-full>",
+       "Henryk M. <person-initial>",
+       "Henryku Michalaku <person-inflected>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E64",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P042 Zbigniew Górecki",
+       "P062 Kamil Górecki"
+      ],
+      "mentions": 248,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Góreckiemu <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E50",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P037 Elżbieta Dudziak",
+       "P049 Marta Dudziak"
+      ],
+      "mentions": 206,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Dudziak <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E63",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P043 Renata Banaś",
+       "P055 Urszula Banaś",
+       "P067 Elżbieta Banaś"
+      ],
+      "mentions": 188,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "Banaś <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E66",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P049 Marta Dudziak",
+       "P037 Elżbieta Dudziak"
+      ],
+      "mentions": 184,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Dudziak <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E295",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P067 Elżbieta Banaś",
+       "P043 Renata Banaś",
+       "P055 Urszula Banaś"
+      ],
+      "mentions": 154,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "Banaś <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E289",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P003 Piotr Nowak",
+       "P004 Katarzyna Nowak"
+      ],
+      "mentions": 52,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Nowak <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E1416",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A143 ul. Modrzewiowa 16, 02-327 Warszawa",
+       "A679 ul. Modrzewiowa 16, 02-628 Warszawa"
+      ],
+      "mentions": 20,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "ul. Modrzewiowej 16 w Warszawie <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E5604",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A099 ul. Dębowa 27, 60-522 Poznań",
+       "A243 ul. Dębowa 27, 60-433 Poznań"
+      ],
+      "mentions": 20,
+      "wrongMentions": 8,
+      "wrongForms": [
+       "ul. Dębowej 27 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E889",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A126 ul. Cisowa 25, 61-670 Poznań",
+       "A721 ul. Cisowa 25, 61-640 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "ul. Cisowej 25 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E5179",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A344 ul. Grabowa 11, 60-549 Poznań",
+       "A476 ul. Grabowa 11, 60-186 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 8,
+      "wrongForms": [
+       "ul. Grabowej 11 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E6335",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A229 ul. Grabowa 53, 61-048 Poznań",
+       "A523 ul. Grabowa 53, 60-187 Poznań",
+       "A571 ul. Grabowa 53, 60-293 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "ul. Grabowej 53 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     }
+    ]
+   },
+   "scale-010p (pdf+docx)": {
+    "splitCount": 0,
+    "mergeCount": 2,
+    "mergeKinds": {
+     "homonym (identical gold canonical)": 2
+    },
+    "wrongMentionsByKind": {
+     "homonym (identical gold canonical)": 10
+    },
+    "strayMentions": 0,
+    "strayClusterReasons": {},
+    "topSplits": [],
+    "topMerges": [
+     {
+      "pred": "E6",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P053 Henryk Michalak",
+       "P065 Henryk Michalak",
+       "P041 Henryk Michalak"
+      ],
+      "mentions": 14,
+      "wrongMentions": 8,
+      "wrongForms": [
+       "Henryk Michalak <new>",
+       "Henryk Michalak <person-full>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E19",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P063 Bartosz Szulc",
+       "P039 Bartosz Szulc"
+      ],
+      "mentions": 4,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Bartosz Szulc <person-full>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     }
+    ]
+   },
+   "scale-100p (pdf+docx)": {
+    "splitCount": 1,
+    "mergeCount": 6,
+    "mergeKinds": {
+     "homonym (identical gold canonical)": 4,
+     "different": 2
+    },
+    "wrongMentionsByKind": {
+     "homonym (identical gold canonical)": 140,
+     "different": 6
+    },
+    "strayMentions": 2,
+    "strayClusterReasons": {
+     "ambiguous": 1
+    },
+    "topSplits": [
+     {
+      "gold": "P043",
+      "label": "PERSON_NAME",
+      "canonical": "Renata Banaś",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 30,
+        "forms": [
+         "Renata Banaś",
+         "Renatę Banaś",
+         "Banaś",
+         "Renata B.",
+         "Banaś Renata",
+         "Renatą Banaś"
+        ],
+        "reasons": [
+         "new",
+         "person-inflected",
+         "ambiguous",
+         "person-initial",
+         "person-full"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     }
+    ],
+    "topMerges": [
+     {
+      "pred": "E25",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P069 Maciej Marczak",
+       "P045 Maciej Marczak",
+       "P057 Maciej Marczak"
+      ],
+      "mentions": 86,
+      "wrongMentions": 48,
+      "wrongForms": [
+       "Macieja Marczaka <new>",
+       "Maciej Marczak <person-full>",
+       "Marczak Maciej <person-full>",
+       "Macieja Marczaka <person-inflected>",
+       "Marczak <person-surname-doc>",
+       "Marczaku <person-surname-doc>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E13",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P053 Henryk Michalak",
+       "P065 Henryk Michalak",
+       "P041 Henryk Michalak"
+      ],
+      "mentions": 74,
+      "wrongMentions": 42,
+      "wrongForms": [
+       "Henryk Michalak <new>",
+       "Henryka Michalaka <person-full>",
+       "Henryk Michalak <person-full>",
+       "Michalak <person-surname-doc>",
+       "Michalak Henryk <person-full>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E18",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P047 Waldemar Sobczak",
+       "P059 Waldemar Sobczak",
+       "P071 Waldemar Sobczak"
+      ],
+      "mentions": 54,
+      "wrongMentions": 30,
+      "wrongForms": [
+       "Waldemar Sobczak <new>",
+       "Waldemar Sobczak <person-full>",
+       "Waldemara Sobczaka <person-inflected>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E26",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P051 Bartosz Szulc",
+       "P063 Bartosz Szulc",
+       "P039 Bartosz Szulc"
+      ],
+      "mentions": 46,
+      "wrongMentions": 20,
+      "wrongForms": [
+       "Szulc Bartosz <new>",
+       "Bartosza Szulca <person-inflected>",
+       "Bartosz Szulc <person-full>",
+       "Szulc Bartosz <person-full>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E23",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P067 Elżbieta Banaś",
+       "P043 Renata Banaś"
+      ],
+      "mentions": 22,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Banaś <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E1402",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A205 ul. Grabowa 20, 53-362 Wrocław",
+       "A218 ul. Grabowa 20, 53-729 Wrocław"
+      ],
+      "mentions": 10,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "ul. Grabowej 20 we Wrocławiu <exact>"
+      ],
+      "kind": "different"
+     }
+    ]
+   },
+   "scale-500p (pdf+docx)": {
+    "splitCount": 16,
+    "mergeCount": 31,
+    "mergeKinds": {
+     "homonym (identical gold canonical)": 4,
+     "different": 27
+    },
+    "wrongMentionsByKind": {
+     "homonym (identical gold canonical)": 926,
+     "different": 108
+    },
+    "strayMentions": 40,
+    "strayClusterReasons": {
+     "ambiguous": 5,
+     "new": 11,
+     "canonical": 1,
+     "exact": 12
+    },
+    "topSplits": [
+     {
+      "gold": "P055",
+      "label": "PERSON_NAME",
+      "canonical": "Urszula Banaś",
+      "strayMentions": 6,
+      "clusters": [
+       {
+        "n": 110,
+        "forms": [
+         "Urszula Banaś",
+         "Urszulę Banaś",
+         "Banaś",
+         "Banaś Urszula",
+         "Urszuli Banaś"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-inflected",
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A576",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Sosnowa 49, 51-034 Wrocław",
+      "strayMentions": 4,
+      "clusters": [
+       {
+        "n": 6,
+        "forms": [
+         "ul. Sosnowej 49 we Wrocławiu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "ul. Sosnowa 49, 51-034 Wrocław",
+         "ul. Sosnowej 49, 51-034 Wrocław"
+        ],
+        "reasons": [
+         "new",
+         "canonical",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A716",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Klonowa 30, 60-001 Poznań",
+      "strayMentions": 4,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Klonowej 30 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 4,
+        "forms": [
+         "ul. Klonowa 30, 60-001 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P062",
+      "label": "PERSON_NAME",
+      "canonical": "Kamil Górecki",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 122,
+        "forms": [
+         "Kamil Górecki",
+         "Kamila Góreckiego",
+         "Górecki Kamil",
+         "Górecki",
+         "Kamilu Góreckim",
+         "Kamilem Góreckim"
+        ],
+        "reasons": [
+         "new",
+         "person-inflected",
+         "person-full",
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Góreckiemu"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P067",
+      "label": "PERSON_NAME",
+      "canonical": "Elżbieta Banaś",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 82,
+        "forms": [
+         "Elżbieta Banaś",
+         "Banaś Elżbieta",
+         "Elżbiety Banaś",
+         "Elżbietę Banaś",
+         "Banaś",
+         "Elżbiecie Banaś"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-inflected",
+         "ambiguous"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Banaś"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "P049",
+      "label": "PERSON_NAME",
+      "canonical": "Marta Dudziak",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 120,
+        "forms": [
+         "Marta Dudziak",
+         "Dudziak Marta",
+         "Martę Dudziak",
+         "Dudziak",
+         "Marta D.",
+         "Marty Dudziak"
+        ],
+        "reasons": [
+         "new",
+         "person-full",
+         "person-inflected",
+         "ambiguous",
+         "person-initial"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "Dudziak"
+        ],
+        "reasons": [
+         "ambiguous"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A479",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Dębowa 41, 60-790 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowej 41 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowa 41, 60-790 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A243",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Dębowa 27, 60-433 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 8,
+        "forms": [
+         "ul. Dębowej 27 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowej 27, 60-433 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A571",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Grabowa 53, 60-293 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Grabowej 53 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Grabowej 53, 60-293 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A596",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Wierzbowa 9, 60-640 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Wierzbowej 9 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Wierzbowa 9, 60-640 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A658",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Klonowa 4, 61-786 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 6,
+        "forms": [
+         "ul. Klonowej 4 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Klonowa 4, 61-786 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A675",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Jesionowa 6, 91-589 Łódź",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Jesionowa 6, 91-589 Łódź"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Jesionowej 6 w Łodzi"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A683",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Jesionowa 6, 93-421 Łódź",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Jesionowej 6 w Łodzi"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Jesionowa 6, 93-421 Łódź"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A687",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Dębowa 6, 60-555 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowej 6 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Dębowa 6, 60-555 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     },
+     {
+      "gold": "A706",
+      "label": "POSTAL_ADDRESS",
+      "canonical": "ul. Grabowa 23, 60-310 Poznań",
+      "strayMentions": 2,
+      "clusters": [
+       {
+        "n": 4,
+        "forms": [
+         "ul. Grabowej 23 w Poznaniu"
+        ],
+        "reasons": [
+         "exact"
+        ]
+       },
+       {
+        "n": 2,
+        "forms": [
+         "ul. Grabowej 23, 60-310 Poznań"
+        ],
+        "reasons": [
+         "new",
+         "exact"
+        ]
+       }
+      ]
+     }
+    ],
+    "topMerges": [
+     {
+      "pred": "E22",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P045 Maciej Marczak",
+       "P057 Maciej Marczak",
+       "P069 Maciej Marczak"
+      ],
+      "mentions": 386,
+      "wrongMentions": 230,
+      "wrongForms": [
+       "Macieja Marczaka <person-inflected>",
+       "Marczak Maciej <person-full>",
+       "Maciej Marczak <person-full>",
+       "Marczak <person-surname-doc>",
+       "Maciejowi Marczakowi <person-inflected>",
+       "Marczaku <person-surname-doc>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E15",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P039 Bartosz Szulc",
+       "P051 Bartosz Szulc",
+       "P063 Bartosz Szulc"
+      ],
+      "mentions": 384,
+      "wrongMentions": 246,
+      "wrongForms": [
+       "Bartosza Szulca <new>",
+       "Bartosz Szulc <person-full>",
+       "Bartosza Szulca <person-inflected>",
+       "Szulc <person-surname-doc>",
+       "Szulc Bartosz <person-full>",
+       "BARTOSZ SZULC <person-full>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E23",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P071 Waldemar Sobczak",
+       "P047 Waldemar Sobczak",
+       "P059 Waldemar Sobczak"
+      ],
+      "mentions": 372,
+      "wrongMentions": 236,
+      "wrongForms": [
+       "Waldemar Sobczak <person-full>",
+       "Sobczak <person-surname-doc>",
+       "Waldemara Sobczaka <person-inflected>",
+       "Sobczak Waldemar <person-full>",
+       "Waldemarowi Sobczakowi <person-inflected>",
+       "Waldemarem Sobczakiem <person-inflected>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E11",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P053 Henryk Michalak",
+       "P041 Henryk Michalak",
+       "P065 Henryk Michalak"
+      ],
+      "mentions": 364,
+      "wrongMentions": 214,
+      "wrongForms": [
+       "Henryka Michalaka <person-full>",
+       "Henryk Michalak <person-full>",
+       "Michalak <person-surname-doc>",
+       "Michalak Henryk <person-full>",
+       "Henryk M. <person-initial>",
+       "Henryku Michalaku <person-inflected>"
+      ],
+      "kind": "homonym (identical gold canonical)"
+     },
+     {
+      "pred": "E10",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P042 Zbigniew Górecki",
+       "P062 Kamil Górecki"
+      ],
+      "mentions": 148,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Góreckiemu <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E20",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P037 Elżbieta Dudziak",
+       "P049 Marta Dudziak"
+      ],
+      "mentions": 112,
+      "wrongMentions": 2,
+      "wrongForms": [
+       "Dudziak <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E44",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P043 Renata Banaś",
+       "P055 Urszula Banaś",
+       "P067 Elżbieta Banaś"
+      ],
+      "mentions": 110,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "Banaś <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E31",
+      "label": "PERSON_NAME",
+      "golds": [
+       "P067 Elżbieta Banaś",
+       "P055 Urszula Banaś"
+      ],
+      "mentions": 86,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "Banaś <ambiguous>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E365",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A099 ul. Dębowa 27, 60-522 Poznań",
+       "A243 ul. Dębowa 27, 60-433 Poznań"
+      ],
+      "mentions": 20,
+      "wrongMentions": 8,
+      "wrongForms": [
+       "ul. Dębowej 27 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E1788",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A229 ul. Grabowa 53, 61-048 Poznań",
+       "A523 ul. Grabowa 53, 60-187 Poznań",
+       "A571 ul. Grabowa 53, 60-293 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "ul. Grabowej 53 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E3023",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A557 ul. Sosnowa 21, 60-090 Poznań",
+       "A689 ul. Sosnowa 21, 61-547 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "ul. Sosnowej 21 w Poznaniu <new>",
+       "ul. Sosnowa 21, 60-090 Poznań <canonical>",
+       "ul. Sosnowej 21 w Poznaniu <exact>",
+       "ul. Sosnowa 21, 60-090 Poznań <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E3571",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A580 ul. Grabowa 23, 60-962 Poznań",
+       "A706 ul. Grabowa 23, 60-310 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "ul. Grabowej 23 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E3704",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A589 ul. Wierzbowa 9, 60-817 Poznań",
+       "A596 ul. Wierzbowa 9, 60-640 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "ul. Wierzbowej 9 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E4844",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A649 ul. Jaworowa 16, 60-354 Poznań",
+       "A701 ul. Jaworowa 16, 61-659 Poznań"
+      ],
+      "mentions": 16,
+      "wrongMentions": 4,
+      "wrongForms": [
+       "ul. Jaworowej 16 w Poznaniu <new>",
+       "ul. Jaworowej 16 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     },
+     {
+      "pred": "E4132",
+      "label": "POSTAL_ADDRESS",
+      "golds": [
+       "A609 ul. Dębowa 58, 61-314 Poznań",
+       "A650 ul. Dębowa 58, 60-364 Poznań"
+      ],
+      "mentions": 14,
+      "wrongMentions": 6,
+      "wrongForms": [
+       "ul. Dębowej 58 w Poznaniu <exact>"
+      ],
+      "kind": "different"
+     }
+    ]
+   }
+  },
+  "measuredAt": "2026-11-27T09:55:54.356Z"
+ },
+ "grammar": {
+  "tables": {
+   "full": {
+    "correct": 168,
+    "total": 168,
+    "accuracy": 1
+   },
+   "last": {
+    "correct": 168,
+    "total": 168,
+    "accuracy": 1
+   },
+   "first": {
+    "correct": 168,
+    "total": 168,
+    "accuracy": 1
+   },
+   "initial": {
+    "correct": 168,
+    "total": 168,
+    "accuracy": 1
+   }
+  },
+  "tableFailures": [],
+  "corpus": {
+   "evaluated": 18997,
+   "correct": 18997,
+   "personMentionsInPlDocs": 18998,
+   "byShape": {
+    "full": {
+     "correct": 15669,
+     "total": 15669
+    },
+    "first": {
+     "correct": 114,
+     "total": 114
+    },
+    "last": {
+     "correct": 2221,
+     "total": 2221
+    },
+    "abbr": {
+     "correct": 183,
+     "total": 183
+    },
+    "initial": {
+     "correct": 295,
+     "total": 295
+    },
+    "rev": {
+     "correct": 515,
+     "total": 515
+    }
+   },
+   "tablesFor": {
+    "handWritten": 28,
+    "minorPersons": 28
+   },
+   "accuracy": 1
+  },
+  "corpusFailures": [],
+  "sample": [
+   {
+    "doc": "ck-01-umowa-transportowa",
+    "ctx": "00 zł, reprezentowaną przez ",
+    "text": "Piotra Nowaka",
+    "out": "Mateusza Kaczmarczyka",
+    "ok": true
+   },
+   {
+    "doc": "scale-010p-docx",
+    "ctx": "ową z dnia 22 marca 2019 r. ",
+    "text": "Zbigniew Górecki",
+    "out": "Eryk Sikorski",
+    "ok": true
+   },
+   {
+    "doc": "scale-025p-docx",
+    "ctx": "bczak, a po stronie powódki ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-050p-pdf",
+    "ctx": " w Warszawie uczestniczyli: ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-050p-pdf",
+    "ctx": "Warszawie. Zeznania świadka ",
+    "text": "Waldemara Sobczaka",
+    "out": "Feliksa Bednarczyka",
+    "ok": true
+   },
+   {
+    "doc": "scale-050p-docx",
+    "ctx": " r., C-311/18). Z wyjaśnień ",
+    "text": "Krzysztofa Kępy",
+    "out": "Leszka Dudy",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-pdf",
+    "ctx": "dał wiarę zeznaniom świadka ",
+    "text": "Henryka Michalaka",
+    "out": "Eryka Szewczyka",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-pdf",
+    "ctx": "stronie pozwanej magazynier ",
+    "text": "Zbigniew Ostrowski",
+    "out": "Oliwer Trzciński",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-pdf",
+    "ctx": "ia atestów materiałów. Pani ",
+    "text": "Banaś",
+    "out": "Zając",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-pdf",
+    "ctx": " 55, 51-064 Wrocław k. 1199 ",
+    "text": "Maciej Marczak",
+    "out": "Roman Tomczak",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-docx",
+    "ctx": "o stronie powódki zapewniał ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-docx",
+    "ctx": "no na 26 616,63 zł. Świadek ",
+    "text": "Monika Olszewska",
+    "out": "Adrianna Dąbrowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-100p-docx",
+    "ctx": "estniczyli: Krzysztof Kępa, ",
+    "text": "Robert Malinowski",
+    "out": "Dawid Baranowski",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": "ronie pozwanej uczestniczył ",
+    "text": "Maciej Marczak",
+    "out": "Roman Tomczak",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": " Do pisma dołączono notatkę ",
+    "text": "Zbigniewa Góreckiego",
+    "out": "Eryka Sikorskiego",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": " przez obie strony. Świadek ",
+    "text": "Monika Olszewska",
+    "out": "Adrianna Dąbrowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": "fachowość. Zeznania świadka ",
+    "text": "Krzysztofa Kępy",
+    "out": "Leszka Dudy",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": "ny wiadomością e-mail przez ",
+    "text": "Roberta Malinowskiego",
+    "out": "Dawida Baranowskiego",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": " sierpnia 2019 r. doręczono ",
+    "text": "Urszuli Banaś",
+    "out": "Anieli Zając",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-pdf",
+    "ctx": "ia atestów materiałów. Pani ",
+    "text": "Lewandowska",
+    "out": "Rutkowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "ała przesłana do wiadomości ",
+    "text": "Krzysztofa Kępy",
+    "out": "Leszka Dudy",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "9 r. przedstawiciel powódki ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "resu instalacji sanitarnych ",
+    "text": "Stanisław Gołąb",
+    "out": "Jarosław Szczepaniak",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "139, 50-087 Wrocław k. 1154 ",
+    "text": "Lewandowski Kamil",
+    "out": "Rutkowski Marcin",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "ch, a jego obowiązki pełnił ",
+    "text": "Bartosz Szulc",
+    "out": "Norbert Gołębiak",
+    "ok": true
+   },
+   {
+    "doc": "scale-200p-docx",
+    "ctx": "nił Maciej Marczak. Świadek ",
+    "text": "Monika Olszewska",
+    "out": "Adrianna Dąbrowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "prawie przesłuchano również ",
+    "text": "Michała Sikorę",
+    "out": "Fabiana Kunę",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "dachu budynku) Projektantka ",
+    "text": "Aleksandra Wróbel",
+    "out": "Irena Lewczuk",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ochodziły od niego. Świadek ",
+    "text": "Iwona Borkowska",
+    "out": "Irena Brzezińska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "estniczyli: Krzysztof Kępa, ",
+    "text": "Robert Malinowski",
+    "out": "Dawid Baranowski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "e prowadził kierownik robót ",
+    "text": "Zbigniew Sokołowski",
+    "out": "Tadeusz Jankowski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ia atestów materiałów. Pani ",
+    "text": "Pawłowska",
+    "out": "Laskowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "PO 5H268, prowadzonym przez ",
+    "text": "Bartosza Szulca",
+    "out": "Norberta Gołębiaka",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ronie pozwanej uczestniczył ",
+    "text": "Jakub Kozłowski",
+    "out": "Leszek Gajewski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ednio z inspektorem nadzoru ",
+    "text": "Michałem Sikorą",
+    "out": "Fabianem Kuną",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "rony Sąd ocenił krytycznie. ",
+    "text": "Malinowski",
+    "out": "Baranowski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ową z dnia 16 marca 2021 r. ",
+    "text": "Zbigniew Ostrowski",
+    "out": "Oliwer Trzciński",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "Roberta Malinowskiego. Pani ",
+    "text": "Olszewska",
+    "out": "Dąbrowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "r. pozwana, działając przez ",
+    "text": "Monikę Olszewską",
+    "out": "Adriannę Dąbrowską",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ycznia 2021 r. Projektantka ",
+    "text": "Aleksandra Wróbel",
+    "out": "Irena Lewczuk",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "y Wentylacji sp. z o.o. Pan ",
+    "text": "Sobczak",
+    "out": "Bednarczyk",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "iła mieszkanka lokalu nr 2, ",
+    "text": "Urszula Banaś",
+    "out": "Aniela Zając",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-pdf",
+    "ctx": "ra Wróbel (projektant) oraz ",
+    "text": "Michał Sikora",
+    "out": "Fabian Kuna",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "bót dodatkowych sporządziła ",
+    "text": "Małgorzata Sokołowska",
+    "out": "Grażyna Jankowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "36C/25, 26-369 Radom k. 893 ",
+    "text": "Maciej Marczak",
+    "out": "Roman Tomczak",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "ronie pozwanej uczestniczył ",
+    "text": "Mariusz Głowacki",
+    "out": "Władysław Orłowski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": " w Warszawie uczestniczyli: ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "ednio z inspektorem nadzoru ",
+    "text": "Michałem Sikorą",
+    "out": "Fabianem Kuną",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "ając przez swoją pracownicę ",
+    "text": "Justynę Lewandowską",
+    "out": "Dominikę Rutkowską",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "PO 6K233, prowadzonym przez ",
+    "text": "Kamila Góreckiego",
+    "out": "Bogdana Sikorskiego",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "pię notatki przekazano Panu ",
+    "text": "Kozłowskiemu",
+    "out": "Gajewskiemu",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "cja Adres do doręczeń Karta ",
+    "text": "Jakub Kozłowski",
+    "out": "Leszek Gajewski",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "ny wiadomością e-mail przez ",
+    "text": "Roberta Malinowskiego",
+    "out": "Dawida Baranowskiego",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "e prowadził kierownik robót ",
+    "text": "Bartosz Szulc",
+    "out": "Norbert Gołębiak",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "9 549,16 108 195,89 Świadek ",
+    "text": "Monika Olszewska",
+    "out": "Adrianna Dąbrowska",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "e prowadził kierownik robót ",
+    "text": "Bartosz Szulc",
+    "out": "Norbert Gołębiak",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "o stronie powódki zapewniał ",
+    "text": "Krzysztof Kępa",
+    "out": "Leszek Duda",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": " Do pisma dołączono notatkę ",
+    "text": "Zbigniewa Góreckiego",
+    "out": "Eryka Sikorskiego",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "nął wniosek o przesłuchanie ",
+    "text": "Beaty Pawlak",
+    "out": "Heleny Król",
+    "ok": true
+   },
+   {
+    "doc": "scale-500p-docx",
+    "ctx": "arakterze świadka; zeznania ",
+    "text": "Nowak",
+    "out": "Bielak",
+    "ok": true
+   }
+  ],
+  "measuredAt": "2026-11-27T09:37:29.645Z"
+ },
+ "bundle": {
+  "resolve+pseudo (this work)": {
+   "minKB": 90.9,
+   "gzipKB": 35.9
+  },
+  "resolve only": {
+   "minKB": 46.8,
+   "gzipKB": 17.3
+  },
+  "faker PL (fakerPL)": {
+   "minKB": 439.9,
+   "gzipKB": 171
+  },
+  "faker PL+DE+EN": {
+   "minKB": 520,
+   "gzipKB": 206.1
+  },
+  "measuredAt": "2026-11-27T09:37:29.757Z"
+ }
+}

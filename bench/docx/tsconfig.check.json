@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "esModuleInterop": true,
+    "types": ["node"]
+  },
+  "files": [
+    "../../src/core/docx/xml.ts",
+    "../../src/core/docx/zip.ts",
+    "../../src/core/docx/extract.ts",
+    "../../src/core/docx/rewrite.ts",
+    "../../src/core/docx/validate.ts",
+    "../../src/core/docx/index.ts",
+    "../../tests/unit/docx.test.ts",
+    "../../tests/unit/docx-gt.ts",
+    "../../tests/unit/docx-fixtures.ts"
+  ]
+}

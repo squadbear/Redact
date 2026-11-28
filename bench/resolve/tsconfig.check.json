@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "types": ["node"]
+  },
+  "include": [
+    "../../src/core/resolve/*.ts",
+    "../../src/core/pseudo/*.ts",
+    "../../tests/unit/resolve.test.ts",
+    "../../tests/unit/morph-pl.test.ts",
+    "../../tests/unit/surrogates.test.ts",
+    "../../tests/unit/apply.test.ts"
+  ]
+}

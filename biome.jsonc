@@ -1,0 +1,56 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  // Files ignored by git (dist, models, generated corpus, test output) are ignored here too.
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!research", // raw benchmark results
+      "!tests/unit/fixtures/*.json", // generated reference data
+      "!bench/infer/ref", // bards.ai's reference decoder, kept verbatim
+      "!package-lock.json",
+      "!src/styles.css", // Tailwind 4 directives
+      "!**/*.html", // index.html carries an inline script whose hash a strict CSP pins
+      "!**/*.md" // prose is wrapped by hand; aligned tables would pad every row to the widest cell
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "double" } },
+  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // `!` is used where a lookup was just checked; index access is not checked by the compiler here.
+        "noNonNullAssertion": "off",
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        // `while ((m = re.exec(text)))` and similar are used on purpose.
+        "noAssignInExpressions": "off",
+        // Text clean-up has to name control characters in its patterns.
+        "noControlCharactersInRegex": "off",
+        // `list.forEach((x) => set.add(x))`
+        "useIterableCallbackReturn": "off",
+        "noArrayIndexKey": "warn",
+        "noExplicitAny": "warn"
+      },
+      "correctness": {
+        // Reported, not blocking: each case needs a look before the dependency list changes.
+        "useExhaustiveDependencies": "warn",
+        // `return this.attach(...)` is used as an early exit from methods that return nothing.
+        "noVoidTypeReturn": "off"
+      },
+      // Reported, not blocking, until the open accessibility findings are worked through.
+      "a11y": "warn"
+    }
+  },
+  "overrides": [
+    // bench/ is research code: formatted, not linted.
+    { "includes": ["bench/**"], "linter": { "enabled": false } },
+    // Test helpers define tiny components and short capitalised helpers inside functions.
+    { "includes": ["tests/**"], "linter": { "rules": { "correctness": { "noComponentHookFactories": "off" } } } }
+  ]
+}

@@ -1,0 +1,45 @@
+SquadBear Redact
+Copyright 2026 SquadBear
+
+The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+
+
+PDF engine
+
+  PDFium (https://pdfium.googlesource.com/pdfium/), Copyright 2014 The PDFium Authors, licensed under the
+  BSD-3-Clause and Apache-2.0 licences, in the WebAssembly build @embedpdf/pdfium (MIT, Copyright 2024 CloudPDF,
+  Ji Chang). Builds bundle it for PDF text extraction, redaction and export.
+
+
+Font
+
+  src/assets/fonts/LiberationSans-Regular.ttf: Liberation Sans 2.1.5, unmodified. Digitized data copyright (c) 2010
+  Google Corporation, with Reserved Font Arimo, Tinos and Cousine; copyright (c) 2012 Red Hat, Inc., with Reserved
+  Font Name Liberation. Licensed under the SIL Open Font License, Version 1.1
+  (src/assets/fonts/LiberationSans-LICENSE.txt). Used for replacement texts in exported PDFs and for PDF fonts that
+  are not embedded.
+
+
+PII detection model
+
+  bardsai/eu-pii-anonimization-multilang-v3 by bards.ai (https://bards.ai)
+  https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3
+  Licensed under the Apache License, Version 2.0.
+
+  The model is not part of this repository. A deployment serves it from /models/, either as published or as ONNX
+  variants converted with `npm run fetch-model -- --convert` (fp16, quantized, external data). The conversion
+  changes the number format and file layout only; the model is not retrained or otherwise altered.
+
+
+Code derived from bards.ai's work (Apache License, Version 2.0)
+
+  src/core/detect/decoder.ts
+      TypeScript port of the model's reference decoder: pii_detector.py in the model repository and pii.js in the
+      bardsai/eu-pii-anonymization-demo space. Restructured for batched scheduling; the spans are identical.
+
+  bench/accuracy/ref-decoder.mjs
+      Node port of the same pii.js, with scores and instrumentation added.
+
+  bench/infer/ref/pii-ref.js
+      Copy of pii.js from that demo, kept as the parity reference. Only the transformers.js import path was changed.

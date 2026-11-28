@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Model files: downloaded by `npm run fetch-model`, never committed
+models/
+
+# Generated test corpus and test output
+tests/corpus/out/
+tests/corpus/out.*/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Local environment, caches and tools
+.env*
+.vite/
+*.log
+*.tsbuildinfo
+.DS_Store
+.benchlock
+__pycache__/
+.claude/settings.local.json
+graphify-out/
+
+# Keep scripts/ even where a global ignore file excludes it
+!scripts/

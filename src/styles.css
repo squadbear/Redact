@@ -1,0 +1,168 @@
+/* pseudoano design tokens + base styles (Tailwind 4, CSS-first config).
+ *
+ * Token names are a contract with the viewer/review UI: bg-bg, bg-panel, bg-elevated, border-border, text-text,
+ * text-muted, bg-accent, text-accent-fg, text-danger, text-warn, text-ok, and one PII colour per LabelGroup
+ * (bg-pii-person/25, border-pii-org, ...). Light values live in @theme; dark overrides on `.dark` (set on <html>).
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `static`: always emit every token, so code that reads var(--color-pii-*) directly (canvas overlays) works too. */
+@theme static {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Surfaces & ink */
+  --color-bg: oklch(0.982 0.002 286);
+  --color-panel: oklch(1 0 0);
+  --color-elevated: oklch(1 0 0);
+  --color-subtle: oklch(0.962 0.003 286);
+  --color-border: oklch(0.918 0.004 286);
+  --color-border-strong: oklch(0.86 0.006 286);
+  --color-text: oklch(0.21 0.006 286);
+  --color-muted: oklch(0.54 0.014 286);
+  --color-accent: oklch(0.52 0.21 278);
+  --color-accent-fg: oklch(0.99 0 0);
+  --color-danger: oklch(0.56 0.21 26);
+  --color-warn: oklch(0.64 0.16 62);
+  --color-ok: oklch(0.58 0.14 155);
+
+  /* PII label groups: saturated mid-tones, readable as /15-/30 fills and as solid borders in both themes. */
+  --color-pii-person: oklch(0.62 0.17 252);
+  --color-pii-contact: oklch(0.64 0.12 200);
+  --color-pii-address: oklch(0.63 0.16 150);
+  --color-pii-id: oklch(0.7 0.16 62);
+  --color-pii-financial: oklch(0.72 0.16 112);
+  --color-pii-org: oklch(0.59 0.2 302);
+  --color-pii-secret: oklch(0.6 0.21 25);
+  --color-pii-sensitive: oklch(0.63 0.21 350);
+  --color-pii-datetime: oklch(0.6 0.07 232);
+  --color-pii-other: oklch(0.6 0.05 60);
+
+  --shadow-popover: 0 0 0 1px oklch(0 0 0 / 0.04), 0 4px 12px -2px oklch(0 0 0 / 0.1), 0 12px 32px -8px oklch(0 0 0 / 0.12);
+  --shadow-raised: 0 1px 2px oklch(0 0 0 / 0.06);
+
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-fade-out: fade-out 100ms ease-in;
+  --animate-pop-in: pop-in 160ms var(--ease-snappy);
+  --animate-pop-out: pop-out 100ms ease-in;
+  --animate-dialog-in: dialog-in 180ms var(--ease-snappy);
+  --animate-sheet-in-right: sheet-in-right 220ms var(--ease-snappy);
+  --animate-sheet-in-left: sheet-in-left 220ms var(--ease-snappy);
+  --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-2px) } to { opacity: 1; transform: none } }
+  @keyframes pop-out { from { opacity: 1 } to { opacity: 0; transform: scale(0.98) } }
+  /* Only the entry motion: the dialog is centred with Tailwind's translate utilities, which set the separate
+     `translate` property. Repeating translate(-50%, -50%) here would shift it twice while the animation runs. */
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(2%) scale(0.98) } to { opacity: 1; transform: none } }
+  @keyframes sheet-in-right { from { transform: translateX(100%) } to { transform: none } }
+  @keyframes sheet-in-left { from { transform: translateX(-100%) } to { transform: none } }
+  @keyframes indeterminate { 0% { transform: translateX(-100%) } 100% { transform: translateX(250%) } }
+  @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+}
+
+.dark {
+  --color-bg: oklch(0.148 0.004 286);
+  --color-panel: oklch(0.178 0.005 286);
+  --color-elevated: oklch(0.212 0.006 286);
+  --color-subtle: oklch(0.235 0.006 286);
+  --color-border: oklch(0.268 0.006 286);
+  --color-border-strong: oklch(0.34 0.008 286);
+  --color-text: oklch(0.955 0.002 286);
+  --color-muted: oklch(0.68 0.014 286);
+  --color-accent: oklch(0.63 0.19 278);
+  --color-accent-fg: oklch(0.99 0 0);
+  --color-danger: oklch(0.67 0.2 25);
+  --color-warn: oklch(0.8 0.15 75);
+  --color-ok: oklch(0.74 0.15 155);
+
+  --color-pii-person: oklch(0.7 0.15 252);
+  --color-pii-contact: oklch(0.74 0.12 200);
+  --color-pii-address: oklch(0.73 0.15 150);
+  --color-pii-id: oklch(0.78 0.14 68);
+  --color-pii-financial: oklch(0.82 0.15 112);
+  --color-pii-org: oklch(0.7 0.17 302);
+  --color-pii-secret: oklch(0.7 0.18 25);
+  --color-pii-sensitive: oklch(0.72 0.18 350);
+  --color-pii-datetime: oklch(0.72 0.06 232);
+  --color-pii-other: oklch(0.72 0.05 60);
+
+  --shadow-popover: 0 0 0 1px oklch(1 0 0 / 0.06), 0 8px 24px -4px oklch(0 0 0 / 0.5), 0 16px 40px -12px oklch(0 0 0 / 0.5);
+  --shadow-raised: 0 1px 2px oklch(0 0 0 / 0.4);
+
+  color-scheme: dark;
+}
+
+/* Incognito session top bar (added for incognito): used together with `.dark`, so everything inside it renders with
+ * dark tokens; these overrides tint it deep violet so the bar reads as "incognito" against both page themes. Declared
+ * after `.dark` on purpose (same specificity, later wins). */
+.incognito-bar {
+  --color-bg: oklch(0.205 0.045 293);
+  --color-panel: oklch(0.245 0.055 293);
+  --color-elevated: oklch(0.285 0.06 293);
+  --color-subtle: oklch(0.315 0.06 293);
+  --color-border: oklch(0.36 0.06 293);
+  --color-border-strong: oklch(0.46 0.07 293);
+  --color-text: oklch(0.975 0.006 293);
+  --color-muted: oklch(0.79 0.035 293);
+  --color-accent: oklch(0.74 0.15 293);
+  border-bottom-color: oklch(0.36 0.09 293);
+  box-shadow: inset 0 -1px 0 oklch(0.55 0.16 293 / 0.35);
+}
+/* Page in dark theme (html.dark is an ancestor): a brighter violet edge against the near-black page. */
+.dark .incognito-bar {
+  border-bottom-color: oklch(0.45 0.13 293);
+}
+
+/* Keyboard focus ring shared by every interactive element of the design system. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+}
+
+/* Numbers that line up in counters and tables. */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 28%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+  button, [role="button"] { cursor: default; }
+  :where(a) { color: var(--color-accent); text-underline-offset: 2px; }
+  kbd { font-family: var(--font-sans); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

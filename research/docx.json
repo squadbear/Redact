@@ -1,0 +1,2821 @@
+{
+ "apis": {
+  "main": {
+   "DOMParser": "function",
+   "XMLSerializer": "function",
+   "DecompressionStream": "function"
+  },
+  "worker": {
+   "DOMParser": "undefined",
+   "XMLSerializer": "undefined",
+   "document": "undefined",
+   "TextDecoder": "function",
+   "DecompressionStream": "function",
+   "CompressionStream": "function",
+   "deflateRaw": true,
+   "OffscreenCanvas": "function",
+   "crossOriginIsolated": true,
+   "hardwareConcurrency": 10,
+   "receivedAt": 1795771527156.8
+  },
+  "crossOriginIsolated": true,
+  "measuredAt": "2026-11-27T09:25:27.159Z"
+ },
+ "coverage": {
+  "docs": 19,
+  "summary": {
+   "ours": {
+    "parts": {
+     "body": {
+      "mentions": 22896,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "table": {
+      "mentions": 11416,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "header": {
+      "mentions": 29,
+      "presentPct": 100,
+      "allOccurrencesPct": 96.6
+     },
+     "footer": {
+      "mentions": 15,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "metadata": {
+      "mentions": 15,
+      "presentPct": 100,
+      "allOccurrencesPct": 46.7
+     },
+     "tracked-delete": {
+      "mentions": 5,
+      "presentPct": 100,
+      "allOccurrencesPct": 80
+     },
+     "tracked-insert": {
+      "mentions": 6,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "textbox": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "footnote": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "comment": {
+      "mentions": 6,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     }
+    },
+    "total": {
+     "mentions": 34394,
+     "presentPct": 100,
+     "allOccurrencesPct": 100,
+     "duplicatedForms": 45
+    }
+   },
+   "mammoth": {
+    "parts": {
+     "body": {
+      "mentions": 22896,
+      "presentPct": 99.8,
+      "allOccurrencesPct": 99.5
+     },
+     "table": {
+      "mentions": 11416,
+      "presentPct": 100,
+      "allOccurrencesPct": 99.9
+     },
+     "header": {
+      "mentions": 29,
+      "presentPct": 51.7,
+      "allOccurrencesPct": 0
+     },
+     "footer": {
+      "mentions": 15,
+      "presentPct": 40,
+      "allOccurrencesPct": 0
+     },
+     "metadata": {
+      "mentions": 15,
+      "presentPct": 26.7,
+      "allOccurrencesPct": 0
+     },
+     "tracked-delete": {
+      "mentions": 5,
+      "presentPct": 20,
+      "allOccurrencesPct": 0
+     },
+     "tracked-insert": {
+      "mentions": 6,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "textbox": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 66.7
+     },
+     "footnote": {
+      "mentions": 3,
+      "presentPct": 33.3,
+      "allOccurrencesPct": 0
+     },
+     "comment": {
+      "mentions": 6,
+      "presentPct": 50,
+      "allOccurrencesPct": 0
+     }
+    },
+    "total": {
+     "mentions": 34394,
+     "presentPct": 99.8,
+     "allOccurrencesPct": 99.4,
+     "duplicatedForms": 32
+    }
+   },
+   "regex-body": {
+    "parts": {
+     "body": {
+      "mentions": 22896,
+      "presentPct": 99.8,
+      "allOccurrencesPct": 99.5
+     },
+     "table": {
+      "mentions": 11416,
+      "presentPct": 100,
+      "allOccurrencesPct": 99.9
+     },
+     "header": {
+      "mentions": 29,
+      "presentPct": 51.7,
+      "allOccurrencesPct": 0
+     },
+     "footer": {
+      "mentions": 15,
+      "presentPct": 40,
+      "allOccurrencesPct": 0
+     },
+     "metadata": {
+      "mentions": 15,
+      "presentPct": 26.7,
+      "allOccurrencesPct": 0
+     },
+     "tracked-delete": {
+      "mentions": 5,
+      "presentPct": 20,
+      "allOccurrencesPct": 0
+     },
+     "tracked-insert": {
+      "mentions": 6,
+      "presentPct": 50,
+      "allOccurrencesPct": 33.3
+     },
+     "textbox": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 66.7
+     },
+     "footnote": {
+      "mentions": 3,
+      "presentPct": 33.3,
+      "allOccurrencesPct": 0
+     },
+     "comment": {
+      "mentions": 6,
+      "presentPct": 66.7,
+      "allOccurrencesPct": 16.7
+     }
+    },
+    "total": {
+     "mentions": 34394,
+     "presentPct": 99.8,
+     "allOccurrencesPct": 99.4,
+     "duplicatedForms": 32
+    }
+   },
+   "regex-all-parts": {
+    "parts": {
+     "body": {
+      "mentions": 22896,
+      "presentPct": 99.8,
+      "allOccurrencesPct": 99.6
+     },
+     "table": {
+      "mentions": 11416,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "header": {
+      "mentions": 29,
+      "presentPct": 100,
+      "allOccurrencesPct": 93.1
+     },
+     "footer": {
+      "mentions": 15,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "metadata": {
+      "mentions": 15,
+      "presentPct": 86.7,
+      "allOccurrencesPct": 33.3
+     },
+     "tracked-delete": {
+      "mentions": 5,
+      "presentPct": 20,
+      "allOccurrencesPct": 0
+     },
+     "tracked-insert": {
+      "mentions": 6,
+      "presentPct": 50,
+      "allOccurrencesPct": 33.3
+     },
+     "textbox": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "footnote": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "comment": {
+      "mentions": 6,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     }
+    },
+    "total": {
+     "mentions": 34394,
+     "presentPct": 99.9,
+     "allOccurrencesPct": 99.7,
+     "duplicatedForms": 48
+    }
+   },
+   "dom-all-parts": {
+    "parts": {
+     "body": {
+      "mentions": 22896,
+      "presentPct": 99.8,
+      "allOccurrencesPct": 99.6
+     },
+     "table": {
+      "mentions": 11416,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "header": {
+      "mentions": 29,
+      "presentPct": 100,
+      "allOccurrencesPct": 93.1
+     },
+     "footer": {
+      "mentions": 15,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "metadata": {
+      "mentions": 15,
+      "presentPct": 40,
+      "allOccurrencesPct": 0
+     },
+     "tracked-delete": {
+      "mentions": 5,
+      "presentPct": 20,
+      "allOccurrencesPct": 0
+     },
+     "tracked-insert": {
+      "mentions": 6,
+      "presentPct": 50,
+      "allOccurrencesPct": 33.3
+     },
+     "textbox": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "footnote": {
+      "mentions": 3,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     },
+     "comment": {
+      "mentions": 6,
+      "presentPct": 100,
+      "allOccurrencesPct": 100
+     }
+    },
+    "total": {
+     "mentions": 34394,
+     "presentPct": 99.8,
+     "allOccurrencesPct": 99.7,
+     "duplicatedForms": 36
+    }
+   }
+  },
+  "perDoc": [
+   {
+    "id": "ck-01-umowa-transportowa",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 87,
+     "all": 67.4
+    },
+    "regex-body": {
+     "present": 87,
+     "all": 67.4
+    },
+    "regex-all-parts": {
+     "present": 100,
+     "all": 89.1
+    },
+    "dom-all-parts": {
+     "present": 95.7,
+     "all": 84.8
+    }
+   },
+   {
+    "id": "ck-03-faktura-fv-2023-06-019",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 89.5,
+     "all": 84.2
+    },
+    "regex-body": {
+     "present": 89.5,
+     "all": 84.2
+    },
+    "regex-all-parts": {
+     "present": 92.1,
+     "all": 92.1
+    },
+    "dom-all-parts": {
+     "present": 92.1,
+     "all": 92.1
+    }
+   },
+   {
+    "id": "ck-04-korespondencja-email",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 86.5,
+     "all": 70.8
+    },
+    "regex-body": {
+     "present": 86.5,
+     "all": 70.8
+    },
+    "regex-all-parts": {
+     "present": 89.9,
+     "all": 74.2
+    },
+    "dom-all-parts": {
+     "present": 87.6,
+     "all": 71.9
+    }
+   },
+   {
+    "id": "ck-06-pelnomocnictwo",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 94.1,
+     "all": 88.2
+    },
+    "regex-body": {
+     "present": 94.1,
+     "all": 88.2
+    },
+    "regex-all-parts": {
+     "present": 100,
+     "all": 94.1
+    },
+    "dom-all-parts": {
+     "present": 94.1,
+     "all": 88.2
+    }
+   },
+   {
+    "id": "inv25-03-zielona-vita",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 87.2,
+     "all": 76.6
+    },
+    "regex-body": {
+     "present": 87.2,
+     "all": 76.6
+    },
+    "regex-all-parts": {
+     "present": 93.6,
+     "all": 93.6
+    },
+    "dom-all-parts": {
+     "present": 93.6,
+     "all": 93.6
+    }
+   },
+   {
+    "id": "inv25-06-orion-termex",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 88.7,
+     "all": 84.9
+    },
+    "regex-body": {
+     "present": 88.7,
+     "all": 84.9
+    },
+    "regex-all-parts": {
+     "present": 90.6,
+     "all": 90.6
+    },
+    "dom-all-parts": {
+     "present": 90.6,
+     "all": 90.6
+    }
+   },
+   {
+    "id": "inv25-08-bursztyn-vita",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 90.9,
+     "all": 86.4
+    },
+    "regex-body": {
+     "present": 90.9,
+     "all": 86.4
+    },
+    "regex-all-parts": {
+     "present": 93.2,
+     "all": 93.2
+    },
+    "dom-all-parts": {
+     "present": 93.2,
+     "all": 93.2
+    }
+   },
+   {
+    "id": "inv25-11-termex-zielona",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 90.7,
+     "all": 86
+    },
+    "regex-body": {
+     "present": 90.7,
+     "all": 86
+    },
+    "regex-all-parts": {
+     "present": 93,
+     "all": 93
+    },
+    "dom-all-parts": {
+     "present": 93,
+     "all": 93
+    }
+   },
+   {
+    "id": "inv25-14-brightline-termex-en",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 85.3,
+     "all": 67.6
+    },
+    "regex-body": {
+     "present": 85.3,
+     "all": 67.6
+    },
+    "regex-all-parts": {
+     "present": 91.2,
+     "all": 85.3
+    },
+    "dom-all-parts": {
+     "present": 91.2,
+     "all": 85.3
+    }
+   },
+   {
+    "id": "edge-05-docx-funkcje-pl",
+    "ours": {
+     "present": 100,
+     "all": 91.8
+    },
+    "mammoth": {
+     "present": 63.3,
+     "all": 51
+    },
+    "regex-body": {
+     "present": 61.2,
+     "all": 44.9
+    },
+    "regex-all-parts": {
+     "present": 87.8,
+     "all": 79.6
+    },
+    "dom-all-parts": {
+     "present": 81.6,
+     "all": 77.6
+    }
+   },
+   {
+    "id": "edge-06-nda-tracked-changes-en",
+    "ours": {
+     "present": 100,
+     "all": 78.8
+    },
+    "mammoth": {
+     "present": 78.8,
+     "all": 39.4
+    },
+    "regex-body": {
+     "present": 75.8,
+     "all": 36.4
+    },
+    "regex-all-parts": {
+     "present": 90.9,
+     "all": 69.7
+    },
+    "dom-all-parts": {
+     "present": 90.9,
+     "all": 69.7
+    }
+   },
+   {
+    "id": "scale-001p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 97.1,
+     "all": 82.9
+    },
+    "regex-body": {
+     "present": 97.1,
+     "all": 82.9
+    },
+    "regex-all-parts": {
+     "present": 97.1,
+     "all": 88.6
+    },
+    "dom-all-parts": {
+     "present": 97.1,
+     "all": 88.6
+    }
+   },
+   {
+    "id": "scale-003p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 98.6,
+     "all": 90.5
+    },
+    "regex-body": {
+     "present": 98.6,
+     "all": 90.5
+    },
+    "regex-all-parts": {
+     "present": 98.6,
+     "all": 94.6
+    },
+    "dom-all-parts": {
+     "present": 98.6,
+     "all": 94.6
+    }
+   },
+   {
+    "id": "scale-010p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 99.7,
+     "all": 98.1
+    },
+    "regex-body": {
+     "present": 99.7,
+     "all": 98.1
+    },
+    "regex-all-parts": {
+     "present": 99.7,
+     "all": 98.9
+    },
+    "dom-all-parts": {
+     "present": 99.7,
+     "all": 98.9
+    }
+   },
+   {
+    "id": "scale-025p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 99.9,
+     "all": 99.3
+    },
+    "regex-body": {
+     "present": 99.9,
+     "all": 99.3
+    },
+    "regex-all-parts": {
+     "present": 99.9,
+     "all": 99.6
+    },
+    "dom-all-parts": {
+     "present": 99.9,
+     "all": 99.6
+    }
+   },
+   {
+    "id": "scale-050p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 99.9,
+     "all": 99.6
+    },
+    "regex-body": {
+     "present": 99.9,
+     "all": 99.6
+    },
+    "regex-all-parts": {
+     "present": 99.9,
+     "all": 99.8
+    },
+    "dom-all-parts": {
+     "present": 99.9,
+     "all": 99.8
+    }
+   },
+   {
+    "id": "scale-100p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 100,
+     "all": 99.8
+    },
+    "regex-body": {
+     "present": 100,
+     "all": 99.8
+    },
+    "regex-all-parts": {
+     "present": 100,
+     "all": 99.9
+    },
+    "dom-all-parts": {
+     "present": 100,
+     "all": 99.9
+    }
+   },
+   {
+    "id": "scale-200p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 100,
+     "all": 99.9
+    },
+    "regex-body": {
+     "present": 100,
+     "all": 99.9
+    },
+    "regex-all-parts": {
+     "present": 100,
+     "all": 99.9
+    },
+    "dom-all-parts": {
+     "present": 100,
+     "all": 99.9
+    }
+   },
+   {
+    "id": "scale-500p-docx",
+    "ours": {
+     "present": 100,
+     "all": 100
+    },
+    "mammoth": {
+     "present": 100,
+     "all": 100
+    },
+    "regex-body": {
+     "present": 100,
+     "all": 100
+    },
+    "regex-all-parts": {
+     "present": 100,
+     "all": 100
+    },
+    "dom-all-parts": {
+     "present": 100,
+     "all": 100
+    }
+   }
+  ],
+  "note": "presentPct = mention form occurs at least once; allOccurrencesPct = extracted text has >= as many occurrences of the form as GT mentions (stricter). Metadata lines are deduplicated by our extractor, so 'all' undercounts metadata for 'ours' by design.",
+  "measuredAt": "2026-11-27T09:26:15.067Z"
+ },
+ "browser-perf": {
+  "rows": [
+   {
+    "id": "lean-0001p",
+    "pages": 1,
+    "kind": "lean",
+    "zipMB": 0,
+    "xmlMB": 0,
+    "extract": {
+     "medianMs": 1.8,
+     "runs": [
+      2,
+      1.8,
+      1.8,
+      1.7,
+      1.3
+     ],
+     "unzipMs": 0.7,
+     "parseMs": 1.1,
+     "chars": 1977,
+     "segments": 96,
+     "paragraphs": 17
+    },
+    "extractFflate": {
+     "medianMs": 1.2,
+     "unzipMs": 0.6
+    },
+    "scanOnly": {
+     "inflateMs": 0.1,
+     "decodeMs": 0,
+     "scanMs": 0.1,
+     "tags": 541
+    },
+    "rewrite": {
+     "medianMs": 2,
+     "runs": [
+      2.4,
+      2,
+      1.8
+     ],
+     "openMs": 1.3,
+     "matchMs": 0.2,
+     "editMs": 0.1,
+     "zipMs": 0.4,
+     "replacements": 38,
+     "outMB": 0
+    },
+    "rewriteFflate": {
+     "medianMs": 3.2,
+     "zipMs": 1.8,
+     "outMB": 0
+    },
+    "validate": {
+     "ms": 2.2,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 2167755,
+     "uasm": 4316212,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 1.2,
+     "walkMs": 0.1
+    },
+    "domParserMain": {
+     "unzipMs": 0.5,
+     "decodeMs": 0,
+     "domParseMs": 0.4,
+     "walkMs": 0.1,
+     "domTotalMs": 1,
+     "domHeapDeltaMB": 0.1,
+     "scannerOnMainMs": 2.5,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 275.3,
+     "peakRendererMB": 311,
+     "peakDuringExtractMB": 286.7,
+     "peakTotalMB": 676.3
+    }
+   },
+   {
+    "id": "lean-0010p",
+    "pages": 10,
+    "kind": "lean",
+    "zipMB": 0,
+    "xmlMB": 0.1,
+    "extract": {
+     "medianMs": 3.5,
+     "runs": [
+      4.4,
+      4,
+      3.5,
+      3,
+      3.3
+     ],
+     "unzipMs": 0.8,
+     "parseMs": 2.6,
+     "chars": 25422,
+     "segments": 940,
+     "paragraphs": 255
+    },
+    "extractFflate": {
+     "medianMs": 3.4,
+     "unzipMs": 1.3
+    },
+    "scanOnly": {
+     "inflateMs": 0.3,
+     "decodeMs": 0.1,
+     "scanMs": 0.8,
+     "tags": 8070
+    },
+    "rewrite": {
+     "medianMs": 13.9,
+     "runs": [
+      14.6,
+      13.9,
+      13.6
+     ],
+     "openMs": 3.4,
+     "matchMs": 8.1,
+     "editMs": 0.4,
+     "zipMs": 2,
+     "replacements": 381,
+     "outMB": 0
+    },
+    "rewriteFflate": {
+     "medianMs": 16,
+     "zipMs": 4.5,
+     "outMB": 0
+    },
+    "validate": {
+     "ms": 5,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 2908932,
+     "uasm": 9630231,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 9.6,
+     "walkMs": 1.8
+    },
+    "domParserMain": {
+     "unzipMs": 1.5,
+     "decodeMs": 0.1,
+     "domParseMs": 4.2,
+     "walkMs": 0.4,
+     "domTotalMs": 6.1,
+     "domHeapDeltaMB": 0.3,
+     "scannerOnMainMs": 6.2,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 282.2,
+     "peakRendererMB": 362.3,
+     "peakDuringExtractMB": 317.8,
+     "peakTotalMB": 731.8
+    }
+   },
+   {
+    "id": "word-0010p",
+    "pages": 10,
+    "kind": "word",
+    "zipMB": 0,
+    "xmlMB": 0.6,
+    "extract": {
+     "medianMs": 7.2,
+     "runs": [
+      8.5,
+      7.2,
+      7.5,
+      6.8,
+      6.7
+     ],
+     "unzipMs": 1.1,
+     "parseMs": 6,
+     "chars": 25422,
+     "segments": 1509,
+     "paragraphs": 255
+    },
+    "extractFflate": {
+     "medianMs": 10.8,
+     "unzipMs": 4.7
+    },
+    "scanOnly": {
+     "inflateMs": 0.5,
+     "decodeMs": 0.5,
+     "scanMs": 2.9,
+     "tags": 20520
+    },
+    "rewrite": {
+     "medianMs": 21.6,
+     "runs": [
+      22.1,
+      21.6,
+      21.6
+     ],
+     "openMs": 6.8,
+     "matchMs": 8.1,
+     "editMs": 0.5,
+     "zipMs": 6.2,
+     "replacements": 381,
+     "outMB": 0
+    },
+    "rewriteFflate": {
+     "medianMs": 30.6,
+     "zipMs": 14.3,
+     "outMB": 0
+    },
+    "validate": {
+     "ms": 14.1,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 2908940,
+     "uasm": 9657146,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 35.5,
+     "walkMs": 2.4
+    },
+    "domParserMain": {
+     "unzipMs": 6.4,
+     "decodeMs": 0.4,
+     "domParseMs": 16.1,
+     "walkMs": 0.6,
+     "domTotalMs": 23.5,
+     "domHeapDeltaMB": 1.2,
+     "scannerOnMainMs": 13.6,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 280.9,
+     "peakRendererMB": 385.6,
+     "peakDuringExtractMB": 322.8,
+     "peakTotalMB": 754.8
+    }
+   },
+   {
+    "id": "lean-0050p",
+    "pages": 50,
+    "kind": "lean",
+    "zipMB": 0.1,
+    "xmlMB": 0.7,
+    "extract": {
+     "medianMs": 11.4,
+     "runs": [
+      13.8,
+      11.4,
+      12.9,
+      10.6,
+      10.1
+     ],
+     "unzipMs": 1.4,
+     "parseMs": 9.6,
+     "chars": 133027,
+     "segments": 4716,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 12.7,
+     "unzipMs": 4.5
+    },
+    "scanOnly": {
+     "inflateMs": 0.7,
+     "decodeMs": 0.8,
+     "scanMs": 4,
+     "tags": 41149
+    },
+    "rewrite": {
+     "medianMs": 172.3,
+     "runs": [
+      174.2,
+      172.3,
+      172.1
+     ],
+     "openMs": 9.6,
+     "matchMs": 152.3,
+     "editMs": 2.2,
+     "zipMs": 8.5,
+     "replacements": 1897,
+     "outMB": 0.1
+    },
+    "rewriteFflate": {
+     "medianMs": 183.9,
+     "zipMs": 18.6,
+     "outMB": 0.1
+    },
+    "validate": {
+     "ms": 14.8,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 5272272,
+     "uasm": 27333486,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 44.4,
+     "walkMs": 3.3
+    },
+    "domParserMain": {
+     "unzipMs": 8.3,
+     "decodeMs": 0.7,
+     "domParseMs": 19,
+     "walkMs": 1.3,
+     "domTotalMs": 29.7,
+     "domHeapDeltaMB": 1.6,
+     "scannerOnMainMs": 15.9,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 294,
+     "peakRendererMB": 484.1,
+     "peakDuringExtractMB": 375.1,
+     "peakTotalMB": 855.7
+    }
+   },
+   {
+    "id": "word-0050p",
+    "pages": 50,
+    "kind": "word",
+    "zipMB": 0.2,
+    "xmlMB": 2.9,
+    "extract": {
+     "medianMs": 30.2,
+     "runs": [
+      30.2,
+      38.8,
+      30.2,
+      29.3,
+      28.7
+     ],
+     "unzipMs": 2.7,
+     "parseMs": 26.8,
+     "chars": 133027,
+     "segments": 7710,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 38.1,
+     "unzipMs": 11.4
+    },
+    "scanOnly": {
+     "inflateMs": 2.2,
+     "decodeMs": 2.5,
+     "scanMs": 14.9,
+     "tags": 105750
+    },
+    "rewrite": {
+     "medianMs": 214.6,
+     "runs": [
+      214.6,
+      215.5,
+      212.5
+     ],
+     "openMs": 29.2,
+     "matchMs": 153.2,
+     "editMs": 2.2,
+     "zipMs": 30.2,
+     "replacements": 1897,
+     "outMB": 0.2
+    },
+    "rewriteFflate": {
+     "medianMs": 254.2,
+     "zipMs": 58.6,
+     "outMB": 0.2
+    },
+    "validate": {
+     "ms": 51,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 5272272,
+     "uasm": 27560585,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 145.7,
+     "walkMs": 10.1
+    },
+    "domParserMain": {
+     "unzipMs": 15.9,
+     "decodeMs": 2.3,
+     "domParseMs": 92.6,
+     "walkMs": 2.8,
+     "domTotalMs": 120.1,
+     "domHeapDeltaMB": 6.2,
+     "scannerOnMainMs": 43.7,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 294.1,
+     "peakRendererMB": 555.5,
+     "peakDuringExtractMB": 394.7,
+     "peakTotalMB": 925.2
+    }
+   },
+   {
+    "id": "img-0050p",
+    "pages": 50,
+    "kind": "img",
+    "zipMB": 24.1,
+    "xmlMB": 0.7,
+    "extract": {
+     "medianMs": 12.2,
+     "runs": [
+      12.7,
+      11.6,
+      13.1,
+      12.2,
+      9.6
+     ],
+     "unzipMs": 1.4,
+     "parseMs": 10.4,
+     "chars": 133027,
+     "segments": 4716,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 12.7,
+     "unzipMs": 4.4
+    },
+    "scanOnly": {
+     "inflateMs": 0.7,
+     "decodeMs": 0.8,
+     "scanMs": 3.9,
+     "tags": 41149
+    },
+    "rewrite": {
+     "medianMs": 175.3,
+     "runs": [
+      176.8,
+      175.3,
+      175.1
+     ],
+     "openMs": 10.3,
+     "matchMs": 152.6,
+     "editMs": 1.8,
+     "zipMs": 11.1,
+     "replacements": 1897,
+     "outMB": 24.1
+    },
+    "rewriteFflate": {
+     "medianMs": 187,
+     "zipMs": 22,
+     "outMB": 24.1
+    },
+    "validate": {
+     "ms": 15,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 5272260,
+     "uasm": 77734466,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 43.6,
+     "walkMs": 3.2
+    },
+    "domParserMain": {
+     "unzipMs": 8.2,
+     "decodeMs": 0.8,
+     "domParseMs": 19,
+     "walkMs": 1.3,
+     "domTotalMs": 29.9,
+     "domHeapDeltaMB": 1.6,
+     "scannerOnMainMs": 15.8,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 293.9,
+     "peakRendererMB": 555,
+     "peakDuringExtractMB": 424.8,
+     "peakTotalMB": 1076.3
+    }
+   },
+   {
+    "id": "lean-0100p",
+    "pages": 100,
+    "kind": "lean",
+    "zipMB": 0.1,
+    "xmlMB": 1.6,
+    "extract": {
+     "medianMs": 21,
+     "runs": [
+      24.1,
+      23.1,
+      21,
+      20,
+      20.2
+     ],
+     "unzipMs": 2,
+     "parseMs": 18.3,
+     "chars": 267623,
+     "segments": 9699,
+     "paragraphs": 3020
+    },
+    "extractFflate": {
+     "medianMs": 25.4,
+     "unzipMs": 7.5
+    },
+    "scanOnly": {
+     "inflateMs": 1.5,
+     "decodeMs": 1.7,
+     "scanMs": 9.1,
+     "tags": 92928
+    },
+    "rewrite": {
+     "medianMs": 635.8,
+     "runs": [
+      635.8,
+      637.2,
+      635.3
+     ],
+     "openMs": 19.9,
+     "matchMs": 593.5,
+     "editMs": 4.4,
+     "zipMs": 18,
+     "replacements": 4001,
+     "outMB": 0.1
+    },
+    "rewriteFflate": {
+     "medianMs": 661.6,
+     "zipMs": 40.5,
+     "outMB": 0.1
+    },
+    "validate": {
+     "ms": 28.1,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 8532664,
+     "uasm": 10620739,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 86.6,
+     "walkMs": 6.5
+    },
+    "domParserMain": {
+     "unzipMs": 11.8,
+     "decodeMs": 1.5,
+     "domParseMs": 44.1,
+     "walkMs": 3,
+     "domTotalMs": 60.6,
+     "domHeapDeltaMB": 3.4,
+     "scannerOnMainMs": 28.2,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 309.8,
+     "peakRendererMB": 527.2,
+     "peakDuringExtractMB": 448.3,
+     "peakTotalMB": 897.7
+    }
+   },
+   {
+    "id": "word-0100p",
+    "pages": 100,
+    "kind": "word",
+    "zipMB": 0.4,
+    "xmlMB": 6.1,
+    "extract": {
+     "medianMs": 60.4,
+     "runs": [
+      71,
+      61.7,
+      59.6,
+      60.2,
+      60.4
+     ],
+     "unzipMs": 4.9,
+     "parseMs": 54.7,
+     "chars": 267623,
+     "segments": 15577,
+     "paragraphs": 3020
+    },
+    "extractFflate": {
+     "medianMs": 78.9,
+     "unzipMs": 23.4
+    },
+    "scanOnly": {
+     "inflateMs": 4.5,
+     "decodeMs": 5.7,
+     "scanMs": 31.2,
+     "tags": 222041
+    },
+    "rewrite": {
+     "medianMs": 722,
+     "runs": [
+      721.2,
+      724.3,
+      722
+     ],
+     "openMs": 61,
+     "matchMs": 593.5,
+     "editMs": 3.8,
+     "zipMs": 64.1,
+     "replacements": 4001,
+     "outMB": 0.4
+    },
+    "rewriteFflate": {
+     "medianMs": 791.1,
+     "zipMs": 113.9,
+     "outMB": 0.4
+    },
+    "validate": {
+     "ms": 103.1,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 8532664,
+     "uasm": 51027310,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 318,
+     "walkMs": 20.7
+    },
+    "domParserMain": {
+     "unzipMs": 30.3,
+     "decodeMs": 5.3,
+     "domParseMs": 167.4,
+     "walkMs": 5.6,
+     "domTotalMs": 217.2,
+     "domHeapDeltaMB": 13.1,
+     "scannerOnMainMs": 75.9,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 310.1,
+     "peakRendererMB": 874.2,
+     "peakDuringExtractMB": 505.5,
+     "peakTotalMB": 1245.4
+    }
+   },
+   {
+    "id": "lean-0200p",
+    "pages": 200,
+    "kind": "lean",
+    "zipMB": 0.3,
+    "xmlMB": 3.1,
+    "extract": {
+     "medianMs": 43.2,
+     "runs": [
+      48,
+      39.4,
+      43.2,
+      44,
+      42.9
+     ],
+     "unzipMs": 3.1,
+     "parseMs": 37.7,
+     "chars": 541953,
+     "segments": 19265,
+     "paragraphs": 5853
+    },
+    "extractFflate": {
+     "medianMs": 55.3,
+     "unzipMs": 14
+    },
+    "scanOnly": {
+     "inflateMs": 2.8,
+     "decodeMs": 3.5,
+     "scanMs": 17.7,
+     "tags": 180853
+    },
+    "rewrite": {
+     "medianMs": 2063.4,
+     "runs": [
+      2938.6,
+      2063.4,
+      2061.3
+     ],
+     "openMs": 42.9,
+     "matchMs": 1980.6,
+     "editMs": 5.6,
+     "zipMs": 34.6,
+     "replacements": 7803,
+     "outMB": 0.2
+    },
+    "rewriteFflate": {
+     "medianMs": 2101,
+     "zipMs": 69.7,
+     "outMB": 0.2
+    },
+    "validate": {
+     "ms": 50.7,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 14385520,
+     "uasm": 82869255,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 167.5,
+     "walkMs": 18.2
+    },
+    "domParserMain": {
+     "unzipMs": 17.8,
+     "decodeMs": 3.3,
+     "domParseMs": 98.5,
+     "walkMs": 5.5,
+     "domTotalMs": 128.4,
+     "domHeapDeltaMB": 6.7,
+     "scannerOnMainMs": 50.2,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 332.4,
+     "peakRendererMB": 725.1,
+     "peakDuringExtractMB": 549.9,
+     "peakTotalMB": 1094.8
+    }
+   },
+   {
+    "id": "word-0200p",
+    "pages": 200,
+    "kind": "word",
+    "zipMB": 0.8,
+    "xmlMB": 12.3,
+    "extract": {
+     "medianMs": 121.1,
+     "runs": [
+      128.5,
+      121.1,
+      130.3,
+      118.6,
+      119.1
+     ],
+     "unzipMs": 9.1,
+     "parseMs": 109.3,
+     "chars": 541953,
+     "segments": 31396,
+     "paragraphs": 5853
+    },
+    "extractFflate": {
+     "medianMs": 154.6,
+     "unzipMs": 45.6
+    },
+    "scanOnly": {
+     "inflateMs": 8.6,
+     "decodeMs": 11.6,
+     "scanMs": 62,
+     "tags": 443049
+    },
+    "rewrite": {
+     "medianMs": 257,
+     "runs": [
+      257.1,
+      257,
+      252.2
+     ],
+     "openMs": 117.1,
+     "matchMs": 0,
+     "editMs": 5.3,
+     "zipMs": 130.8,
+     "replacements": 7803,
+     "outMB": 0.7
+    },
+    "rewriteFflate": {
+     "medianMs": 406.1,
+     "zipMs": 230.1,
+     "outMB": 0.8
+    },
+    "validate": {
+     "ms": 201.8,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 14386768,
+     "uasm": 18140650,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 661.6,
+     "walkMs": 37.9
+    },
+    "domParserMain": {
+     "unzipMs": 62.1,
+     "decodeMs": 8.8,
+     "domParseMs": 333.9,
+     "walkMs": 10.3,
+     "domTotalMs": 416,
+     "domHeapDeltaMB": 25.8,
+     "scannerOnMainMs": 135.2,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 331.9,
+     "peakRendererMB": 1265.3,
+     "peakDuringExtractMB": 692.5,
+     "peakTotalMB": 1631
+    }
+   },
+   {
+    "id": "lean-0500p",
+    "pages": 500,
+    "kind": "lean",
+    "zipMB": 0.6,
+    "xmlMB": 7.4,
+    "extract": {
+     "medianMs": 93.9,
+     "runs": [
+      103,
+      93.9,
+      92.6,
+      93.7,
+      95
+     ],
+     "unzipMs": 6.5,
+     "parseMs": 82.7,
+     "chars": 1362365,
+     "segments": 47745,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 115.7,
+     "unzipMs": 32.4
+    },
+    "scanOnly": {
+     "inflateMs": 6.1,
+     "decodeMs": 9,
+     "scanMs": 42.6,
+     "tags": 426326
+    },
+    "rewrite": {
+     "medianMs": 181.7,
+     "runs": [
+      200.1,
+      181.7,
+      181.6
+     ],
+     "openMs": 92.3,
+     "matchMs": 0,
+     "editMs": 11.2,
+     "zipMs": 81.1,
+     "replacements": 18894,
+     "outMB": 0.6
+    },
+    "rewriteFflate": {
+     "medianMs": 304.8,
+     "zipMs": 157.3,
+     "outMB": 0.6
+    },
+    "validate": {
+     "ms": 121.7,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 31446880,
+     "uasm": 35635056,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 427.8,
+     "walkMs": 38.1
+    },
+    "domParserMain": {
+     "unzipMs": 41.9,
+     "decodeMs": 9.5,
+     "domParseMs": 224,
+     "walkMs": 15.5,
+     "domTotalMs": 298.7,
+     "domHeapDeltaMB": 15.6,
+     "scannerOnMainMs": 107.5,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 407.6,
+     "peakRendererMB": 900.9,
+     "peakDuringExtractMB": 811.4,
+     "peakTotalMB": 1278.7
+    }
+   },
+   {
+    "id": "word-0500p",
+    "pages": 500,
+    "kind": "word",
+    "zipMB": 1.9,
+    "xmlMB": 30.1,
+    "extract": {
+     "medianMs": 306.8,
+     "runs": [
+      304.8,
+      306.8,
+      310.2
+     ],
+     "unzipMs": 21.7,
+     "parseMs": 280.4,
+     "chars": 1362365,
+     "segments": 78370,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 395.7,
+     "unzipMs": 113.1
+    },
+    "scanOnly": {
+     "inflateMs": 19.5,
+     "decodeMs": 31.8,
+     "scanMs": 158.2,
+     "tags": 1084430
+    },
+    "rewrite": {
+     "medianMs": 668.2,
+     "runs": [
+      657,
+      668.2,
+      703.5
+     ],
+     "openMs": 311.4,
+     "matchMs": 0,
+     "editMs": 17.5,
+     "zipMs": 331.8,
+     "replacements": 18894,
+     "outMB": 1.8
+    },
+    "rewriteFflate": {
+     "medianMs": 955.8,
+     "zipMs": 548.4,
+     "outMB": 1.8
+    },
+    "validate": {
+     "ms": 488.8,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 31446856,
+     "uasm": 38528280,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 1558.9,
+     "walkMs": 91.3
+    },
+    "domParserMain": {
+     "unzipMs": 159.6,
+     "decodeMs": 27.9,
+     "domParseMs": 951.5,
+     "walkMs": 29.9,
+     "domTotalMs": 1192,
+     "domHeapDeltaMB": 63.2,
+     "scannerOnMainMs": 309.7,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 407.3,
+     "peakRendererMB": 2297.6,
+     "peakDuringExtractMB": 874.9,
+     "peakTotalMB": 2629.4
+    }
+   },
+   {
+    "id": "img-0500p",
+    "pages": 500,
+    "kind": "img",
+    "zipMB": 24.6,
+    "xmlMB": 7.4,
+    "extract": {
+     "medianMs": 92.3,
+     "runs": [
+      100,
+      92.3,
+      92.3,
+      92.1,
+      91.4
+     ],
+     "unzipMs": 6.9,
+     "parseMs": 80.9,
+     "chars": 1362365,
+     "segments": 47745,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 117.6,
+     "unzipMs": 32.1
+    },
+    "scanOnly": {
+     "inflateMs": 6.5,
+     "decodeMs": 8.8,
+     "scanMs": 41.3,
+     "tags": 426326
+    },
+    "rewrite": {
+     "medianMs": 194.1,
+     "runs": [
+      191.3,
+      194.1,
+      196.2
+     ],
+     "openMs": 94.2,
+     "matchMs": 0,
+     "editMs": 13,
+     "zipMs": 85.3,
+     "replacements": 18894,
+     "outMB": 24.6
+    },
+    "rewriteFflate": {
+     "medianMs": 293.8,
+     "zipMs": 163.2,
+     "outMB": 24.6
+    },
+    "validate": {
+     "ms": 115.6,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 31446876,
+     "uasm": 86076004,
+     "nodes": 9
+    },
+    "xmldomWorker": {
+     "parseMs": 427,
+     "walkMs": 36.1
+    },
+    "domParserMain": {
+     "unzipMs": 42.5,
+     "decodeMs": 8.4,
+     "domParseMs": 219.5,
+     "walkMs": 13.3,
+     "domTotalMs": 283.9,
+     "domHeapDeltaMB": 15.6,
+     "scannerOnMainMs": 103.4,
+     "parserErrors": 0
+    },
+    "rss": {
+     "baseRendererMB": 407.7,
+     "peakRendererMB": 1222.1,
+     "peakDuringExtractMB": 877,
+     "peakTotalMB": 1693.2
+    }
+   },
+   {
+    "id": "lean-1000p",
+    "pages": 1000,
+    "kind": "lean",
+    "zipMB": 1.3,
+    "xmlMB": 14.7,
+    "extract": {
+     "medianMs": 189.1,
+     "runs": [
+      189.1,
+      189.2,
+      187.5
+     ],
+     "unzipMs": 13.4,
+     "parseMs": 165.8,
+     "chars": 2724634,
+     "segments": 95486,
+     "paragraphs": 27061
+    },
+    "extractFflate": {
+     "medianMs": 239.1,
+     "unzipMs": 63.9
+    },
+    "scanOnly": {
+     "inflateMs": 12.4,
+     "decodeMs": 20.3,
+     "scanMs": 84,
+     "tags": 852641
+    },
+    "rewrite": {
+     "medianMs": 392.8,
+     "runs": [
+      399.6,
+      392.8,
+      365.5
+     ],
+     "openMs": 197.4,
+     "matchMs": 0,
+     "editMs": 22.3,
+     "zipMs": 173.4,
+     "replacements": 37786,
+     "outMB": 1.1
+    },
+    "rewriteFflate": {
+     "medianMs": 597.2,
+     "zipMs": 311.1,
+     "outMB": 1.1
+    },
+    "validate": {
+     "ms": 228.9,
+     "problems": 0
+    },
+    "memAfter": {
+     "heap": 31446872,
+     "uasm": 38769526,
+     "nodes": 9
+    },
+    "rss": {
+     "baseRendererMB": 407.3,
+     "peakRendererMB": 1076.7,
+     "peakDuringExtractMB": 917.8,
+     "peakTotalMB": 1452.9
+    }
+   },
+   {
+    "id": "word-1000p",
+    "pages": 1000,
+    "kind": "word",
+    "error": "page.evaluate: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> ~/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-compone"
+   }
+  ],
+  "measuredAt": "2026-11-27T09:56:51.082Z"
+ },
+ "viewer": {
+  "rows": [
+   {
+    "pages": 50,
+    "mode": "full",
+    "runs": 1,
+    "paragraphs": 1301,
+    "items": 585,
+    "marks": 1897,
+    "marksAfterSearch": 2115,
+    "extractMs": 22,
+    "cloneMs": 1.8,
+    "renderMs": 16.3,
+    "layoutMs": 41.3,
+    "firstPaintMs": 66.9,
+    "nodes": 5530,
+    "heapMB": 15.7,
+    "peakRendererMB": 371.8,
+    "scrollMsMedian": 30.1,
+    "scrollMsMax": 289.8,
+    "highlightUpdateMs": 28.9
+   },
+   {
+    "pages": 50,
+    "mode": "virtual",
+    "runs": 1,
+    "paragraphs": 1301,
+    "items": 585,
+    "marks": 1897,
+    "marksAfterSearch": 2115,
+    "extractMs": 23,
+    "cloneMs": 1.9,
+    "renderMs": 18.7,
+    "layoutMs": 0.1,
+    "firstPaintMs": 22.3,
+    "nodes": 181,
+    "heapMB": 13.7,
+    "peakRendererMB": 355.7,
+    "scrollMsMedian": 33.3,
+    "scrollMsMax": 33.3,
+    "highlightUpdateMs": 10.5
+   }
+  ],
+  "note": "lean variants (same text as corpus scale docs); GT mentions highlighted; times in ms; heapMB = main-thread JS heap growth after render (gc'd)",
+  "measuredAt": "2026-11-27T09:30:13.091Z"
+ },
+ "node-perf": {
+  "rows": [
+   {
+    "id": "lean-0001p",
+    "pages": 1,
+    "kind": "lean",
+    "zipMB": 0,
+    "xmlMB": 0,
+    "extract": {
+     "medianMs": 4.2,
+     "runs": [
+      10.8,
+      4.4,
+      4.1,
+      4.2,
+      3.7
+     ],
+     "peakDeltaMB": 2.9,
+     "retainedHeapMB": 1,
+     "chars": 1977,
+     "segments": 96,
+     "paragraphs": 17
+    },
+    "extractFflate": {
+     "medianMs": 3.4
+    },
+    "rewrite": {
+     "medianMs": 6,
+     "runs": [
+      30.7,
+      6,
+      5.4
+     ],
+     "peakDeltaMB": 3.7,
+     "replacements": 38,
+     "outMB": 0,
+     "lastBreakdown": {
+      "openMs": 4.3,
+      "matchMs": 0.2,
+      "editMs": 0.1,
+      "zipMs": 0.7
+     }
+    },
+    "mammoth": {
+     "medianMs": 9.7,
+     "peakDeltaMB": 5.9,
+     "chars": 1889
+    },
+    "xmldom": {
+     "medianMs": 3.1,
+     "peakDeltaMB": 1.5,
+     "retainedHeapMB": 0.5
+    }
+   },
+   {
+    "id": "lean-0010p",
+    "pages": 10,
+    "kind": "lean",
+    "zipMB": 0,
+    "xmlMB": 0.1,
+    "extract": {
+     "medianMs": 8.4,
+     "runs": [
+      16.2,
+      8.4,
+      7.5,
+      7.4,
+      10.8
+     ],
+     "peakDeltaMB": 11.1,
+     "retainedHeapMB": 1.5,
+     "chars": 25422,
+     "segments": 940,
+     "paragraphs": 255
+    },
+    "extractFflate": {
+     "medianMs": 7.2
+    },
+    "rewrite": {
+     "medianMs": 205.2,
+     "runs": [
+      219.8,
+      205.2,
+      18.3
+     ],
+     "peakDeltaMB": 26,
+     "replacements": 381,
+     "outMB": 0,
+     "lastBreakdown": {
+      "openMs": 9.3,
+      "matchMs": 5.1,
+      "editMs": 0.8,
+      "zipMs": 3.1
+     }
+    },
+    "mammoth": {
+     "medianMs": 36.7,
+     "peakDeltaMB": 37.4,
+     "chars": 25571
+    },
+    "xmldom": {
+     "medianMs": 20.1,
+     "peakDeltaMB": 25.6,
+     "retainedHeapMB": 4.6
+    }
+   },
+   {
+    "id": "word-0010p",
+    "pages": 10,
+    "kind": "word",
+    "zipMB": 0,
+    "xmlMB": 0.6,
+    "extract": {
+     "medianMs": 11,
+     "runs": [
+      26.4,
+      14.7,
+      11,
+      10.4,
+      9.7
+     ],
+     "peakDeltaMB": 20.1,
+     "retainedHeapMB": 2.5,
+     "chars": 25422,
+     "segments": 1509,
+     "paragraphs": 255
+    },
+    "extractFflate": {
+     "medianMs": 16.2
+    },
+    "rewrite": {
+     "medianMs": 221.3,
+     "runs": [
+      232.4,
+      221.3,
+      220
+     ],
+     "peakDeltaMB": 35.5,
+     "replacements": 381,
+     "outMB": 0,
+     "lastBreakdown": {
+      "openMs": 21.3,
+      "matchMs": 190.1,
+      "editMs": 1,
+      "zipMs": 7.6
+     }
+    },
+    "mammoth": {
+     "medianMs": 97.4,
+     "peakDeltaMB": 126.8,
+     "chars": 25571
+    },
+    "xmldom": {
+     "medianMs": 58.6,
+     "peakDeltaMB": 89.9,
+     "retainedHeapMB": 15.4
+    }
+   },
+   {
+    "id": "lean-0050p",
+    "pages": 50,
+    "kind": "lean",
+    "zipMB": 0.1,
+    "xmlMB": 0.7,
+    "extract": {
+     "medianMs": 17.6,
+     "runs": [
+      36.6,
+      20.2,
+      17.6,
+      16.6,
+      15.9
+     ],
+     "peakDeltaMB": 34.7,
+     "retainedHeapMB": 3.8,
+     "chars": 133027,
+     "segments": 4716,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 38.9
+    },
+    "rewrite": {
+     "medianMs": 891.9,
+     "runs": [
+      894.4,
+      891.9,
+      884.5
+     ],
+     "peakDeltaMB": 73.8,
+     "replacements": 1897,
+     "outMB": 0.1,
+     "lastBreakdown": {
+      "openMs": 28.5,
+      "matchMs": 842.2,
+      "editMs": 2.2,
+      "zipMs": 11.6
+     }
+    },
+    "mammoth": {
+     "medianMs": 132.5,
+     "peakDeltaMB": 166.7,
+     "chars": 134222
+    },
+    "xmldom": {
+     "medianMs": 83.1,
+     "peakDeltaMB": 139.4,
+     "retainedHeapMB": 22.2
+    }
+   },
+   {
+    "id": "word-0050p",
+    "pages": 50,
+    "kind": "word",
+    "zipMB": 0.2,
+    "xmlMB": 2.9,
+    "extract": {
+     "medianMs": 62.8,
+     "runs": [
+      72.2,
+      67.9,
+      45.9,
+      62.8,
+      42.4
+     ],
+     "peakDeltaMB": 53.5,
+     "retainedHeapMB": 2.7,
+     "chars": 133027,
+     "segments": 7710,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 71
+    },
+    "rewrite": {
+     "medianMs": 946.9,
+     "runs": [
+      952.5,
+      946.9,
+      932.3
+     ],
+     "peakDeltaMB": 101.8,
+     "replacements": 1897,
+     "outMB": 0.2,
+     "lastBreakdown": {
+      "openMs": 59,
+      "matchMs": 835.3,
+      "editMs": 3.9,
+      "zipMs": 34
+     }
+    },
+    "mammoth": {
+     "medianMs": 316.6,
+     "peakDeltaMB": 250.1,
+     "chars": 134222
+    },
+    "xmldom": {
+     "medianMs": 244.7,
+     "peakDeltaMB": 286.8,
+     "retainedHeapMB": 71.8
+    }
+   },
+   {
+    "id": "img-0050p",
+    "pages": 50,
+    "kind": "img",
+    "zipMB": 24.1,
+    "xmlMB": 0.7,
+    "extract": {
+     "medianMs": 19.6,
+     "runs": [
+      37.2,
+      20.3,
+      19.6,
+      17.4,
+      16.2
+     ],
+     "peakDeltaMB": 35.8,
+     "retainedHeapMB": 3.8,
+     "chars": 133027,
+     "segments": 4716,
+     "paragraphs": 1301
+    },
+    "extractFflate": {
+     "medianMs": 42.6
+    },
+    "rewrite": {
+     "medianMs": 883.8,
+     "runs": [
+      896.9,
+      883.8,
+      869.3
+     ],
+     "peakDeltaMB": 97.1,
+     "replacements": 1897,
+     "outMB": 24.1,
+     "lastBreakdown": {
+      "openMs": 26.7,
+      "matchMs": 829.8,
+      "editMs": 2.4,
+      "zipMs": 10.4
+     }
+    },
+    "mammoth": {
+     "medianMs": 165.9,
+     "peakDeltaMB": 166.5,
+     "chars": 134222
+    },
+    "xmldom": {
+     "medianMs": 82,
+     "peakDeltaMB": 139.5,
+     "retainedHeapMB": 22.2
+    }
+   },
+   {
+    "id": "lean-0100p",
+    "pages": 100,
+    "kind": "lean",
+    "zipMB": 0.1,
+    "xmlMB": 1.6,
+    "extract": {
+     "medianMs": 45.6,
+     "runs": [
+      54.8,
+      45.6,
+      46.2,
+      42,
+      34.6
+     ],
+     "peakDeltaMB": 57.2,
+     "retainedHeapMB": 4,
+     "chars": 267623,
+     "segments": 9699,
+     "paragraphs": 3020
+    },
+    "extractFflate": {
+     "medianMs": 49.9
+    },
+    "rewrite": {
+     "medianMs": 1862.3,
+     "runs": [
+      1873.2,
+      1862.3,
+      1852.2
+     ],
+     "peakDeltaMB": 128.6,
+     "replacements": 4001,
+     "outMB": 0.1,
+     "lastBreakdown": {
+      "openMs": 49.5,
+      "matchMs": 1774.2,
+      "editMs": 6.9,
+      "zipMs": 21.6
+     }
+    },
+    "mammoth": {
+     "medianMs": 216.9,
+     "peakDeltaMB": 208.3,
+     "chars": 270536
+    },
+    "xmldom": {
+     "medianMs": 163.1,
+     "peakDeltaMB": 218.6,
+     "retainedHeapMB": 47.1
+    }
+   },
+   {
+    "id": "word-0100p",
+    "pages": 100,
+    "kind": "word",
+    "zipMB": 0.4,
+    "xmlMB": 6.1,
+    "extract": {
+     "medianMs": 101.5,
+     "runs": [
+      130.9,
+      110.7,
+      98.9,
+      101.5,
+      83.1
+     ],
+     "peakDeltaMB": 107.3,
+     "retainedHeapMB": 4.5,
+     "chars": 267623,
+     "segments": 15577,
+     "paragraphs": 3020
+    },
+    "extractFflate": {
+     "medianMs": 125.1
+    },
+    "rewrite": {
+     "medianMs": 1994.9,
+     "runs": [
+      1994.9,
+      2003.5,
+      1946.4
+     ],
+     "peakDeltaMB": 197.6,
+     "replacements": 4001,
+     "outMB": 0.4,
+     "lastBreakdown": {
+      "openMs": 108.9,
+      "matchMs": 1766.1,
+      "editMs": 5,
+      "zipMs": 66.4
+     }
+    },
+    "mammoth": {
+     "medianMs": 615.7,
+     "peakDeltaMB": 390.3,
+     "chars": 270536
+    },
+    "xmldom": {
+     "medianMs": 476.6,
+     "peakDeltaMB": 463.5,
+     "retainedHeapMB": 150
+    }
+   },
+   {
+    "id": "lean-0200p",
+    "pages": 200,
+    "kind": "lean",
+    "zipMB": 0.3,
+    "xmlMB": 3.1,
+    "extract": {
+     "medianMs": 69.4,
+     "runs": [
+      99.1,
+      79.8,
+      69.4,
+      62.8,
+      63.6
+     ],
+     "peakDeltaMB": 94.5,
+     "retainedHeapMB": 6.7,
+     "chars": 541953,
+     "segments": 19265,
+     "paragraphs": 5853
+    },
+    "extractFflate": {
+     "medianMs": 89.3
+    },
+    "rewrite": {
+     "medianMs": 3539.3,
+     "runs": [
+      3525.3,
+      3539.3,
+      3719.7
+     ],
+     "peakDeltaMB": 227.1,
+     "replacements": 7803,
+     "outMB": 0.2,
+     "lastBreakdown": {
+      "openMs": 77.8,
+      "matchMs": 3587.7,
+      "editMs": 11.7,
+      "zipMs": 42.5
+     }
+    },
+    "mammoth": {
+     "medianMs": 408.2,
+     "peakDeltaMB": 300,
+     "chars": 547699
+    },
+    "xmldom": {
+     "medianMs": 280.6,
+     "peakDeltaMB": 332.9,
+     "retainedHeapMB": 90.8
+    }
+   },
+   {
+    "id": "word-0200p",
+    "pages": 200,
+    "kind": "word",
+    "zipMB": 0.8,
+    "xmlMB": 12.3,
+    "extract": {
+     "medianMs": 196.8,
+     "runs": [
+      220,
+      201.9,
+      191.5,
+      195.4,
+      196.8
+     ],
+     "peakDeltaMB": 163.8,
+     "retainedHeapMB": 6,
+     "chars": 541953,
+     "segments": 31396,
+     "paragraphs": 5853
+    },
+    "extractFflate": {
+     "medianMs": 215.4
+    },
+    "rewrite": {
+     "medianMs": 3760.7,
+     "runs": [
+      3760.7,
+      3742.7,
+      3863.3
+     ],
+     "peakDeltaMB": 352.4,
+     "replacements": 7803,
+     "outMB": 0.7,
+     "lastBreakdown": {
+      "openMs": 186.9,
+      "matchMs": 3532.3,
+      "editMs": 14,
+      "zipMs": 130.2
+     }
+    },
+    "mammoth": {
+     "medianMs": 1182.2,
+     "peakDeltaMB": 649.9,
+     "chars": 547699
+    },
+    "xmldom": {
+     "medianMs": 945.8,
+     "peakDeltaMB": 810.4,
+     "retainedHeapMB": 299
+    }
+   },
+   {
+    "id": "lean-0500p",
+    "pages": 500,
+    "kind": "lean",
+    "zipMB": 0.6,
+    "xmlMB": 7.4,
+    "extract": {
+     "medianMs": 161.5,
+     "runs": [
+      187,
+      166.7,
+      161.5,
+      161,
+      159.8
+     ],
+     "peakDeltaMB": 185.8,
+     "retainedHeapMB": 14,
+     "chars": 1362365,
+     "segments": 47745,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 184.6
+    },
+    "rewrite": {
+     "medianMs": 10178.6,
+     "runs": [
+      8879.5,
+      10178.6,
+      11191.8
+     ],
+     "peakDeltaMB": 420.9,
+     "replacements": 18894,
+     "outMB": 0.6,
+     "lastBreakdown": {
+      "openMs": 165.2,
+      "matchMs": 10908.5,
+      "editMs": 22.9,
+      "zipMs": 95.2
+     }
+    },
+    "mammoth": {
+     "medianMs": 889.7,
+     "peakDeltaMB": 575.1,
+     "chars": 1375790
+    },
+    "xmldom": {
+     "medianMs": 649.9,
+     "peakDeltaMB": 609.6,
+     "retainedHeapMB": 212
+    }
+   },
+   {
+    "id": "img-0500p",
+    "pages": 500,
+    "kind": "img",
+    "zipMB": 24.6,
+    "xmlMB": 7.4,
+    "extract": {
+     "medianMs": 164.6,
+     "runs": [
+      190,
+      176.8,
+      164.6,
+      164.6,
+      159.9
+     ],
+     "peakDeltaMB": 160.8,
+     "retainedHeapMB": 14,
+     "chars": 1362365,
+     "segments": 47745,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 190.5
+    },
+    "rewrite": {
+     "medianMs": 10097.5,
+     "runs": [
+      8902.6,
+      10097.5,
+      11166.1
+     ],
+     "peakDeltaMB": 431.7,
+     "replacements": 18894,
+     "outMB": 24.6,
+     "lastBreakdown": {
+      "openMs": 168.6,
+      "matchMs": 10874.9,
+      "editMs": 23.6,
+      "zipMs": 99
+     }
+    },
+    "mammoth": {
+     "medianMs": 912.1,
+     "peakDeltaMB": 574.9,
+     "chars": 1375790
+    },
+    "xmldom": {
+     "medianMs": 646.2,
+     "peakDeltaMB": 595.3,
+     "retainedHeapMB": 212
+    }
+   },
+   {
+    "id": "word-0001p",
+    "pages": 1,
+    "kind": "word",
+    "zipMB": 0,
+    "xmlMB": 0,
+    "extract": {
+     "medianMs": 3.7,
+     "runs": [
+      12.3,
+      3.7,
+      3.1,
+      2.8,
+      5.7
+     ],
+     "peakDeltaMB": 10.3,
+     "retainedHeapMB": 1.1,
+     "chars": 1977,
+     "segments": 124,
+     "paragraphs": 17
+    },
+    "extractFflate": {
+     "medianMs": 2.9
+    },
+    "rewrite": {
+     "medianMs": 7.3,
+     "runs": [
+      31.5,
+      7.3,
+      5
+     ],
+     "peakDeltaMB": 8.4,
+     "replacements": 38,
+     "outMB": 0,
+     "lastBreakdown": {
+      "openMs": 3.6,
+      "matchMs": 0.2,
+      "editMs": 0.1,
+      "zipMs": 1.1
+     }
+    },
+    "mammoth": {
+     "medianMs": 14.4,
+     "peakDeltaMB": 13.8,
+     "chars": 1889
+    },
+    "xmldom": {
+     "medianMs": 7.1,
+     "peakDeltaMB": 8.9,
+     "retainedHeapMB": 1.3
+    }
+   },
+   {
+    "id": "word-0500p",
+    "pages": 500,
+    "kind": "word",
+    "zipMB": 1.9,
+    "xmlMB": 30.1,
+    "extract": {
+     "medianMs": 438.9,
+     "runs": [
+      455.5,
+      438.9,
+      435.7
+     ],
+     "peakDeltaMB": 262.1,
+     "retainedHeapMB": 15.2,
+     "chars": 1362365,
+     "segments": 78370,
+     "paragraphs": 13532
+    },
+    "extractFflate": {
+     "medianMs": 479.3
+    },
+    "rewrite": {
+     "medianMs": 10578.8,
+     "runs": [
+      9453.2,
+      10578.8,
+      11681.7
+     ],
+     "peakDeltaMB": 716.9,
+     "replacements": 18894,
+     "outMB": 1.8,
+     "lastBreakdown": {
+      "openMs": 462.3,
+      "matchMs": 10870.2,
+      "editMs": 26,
+      "zipMs": 323.1
+     }
+    },
+    "mammoth": {
+     "medianMs": 2839.8,
+     "peakDeltaMB": 1427,
+     "chars": 1375790
+    },
+    "xmldom": {
+     "medianMs": 2266.3,
+     "peakDeltaMB": 1804.3,
+     "retainedHeapMB": 731.5
+    }
+   },
+   {
+    "id": "lean-1000p",
+    "pages": 1000,
+    "kind": "lean",
+    "zipMB": 1.3,
+    "xmlMB": 14.7,
+    "extract": {
+     "medianMs": 310.2,
+     "runs": [
+      332.7,
+      310.2,
+      301.7
+     ],
+     "peakDeltaMB": 250.6,
+     "retainedHeapMB": 25.6,
+     "chars": 2724634,
+     "segments": 95486,
+     "paragraphs": 27061
+    },
+    "extractFflate": {
+     "medianMs": 343.7
+    },
+    "rewrite": {
+     "medianMs": 14855.5,
+     "runs": [
+      12920.4,
+      14855.5,
+      16792.9
+     ],
+     "peakDeltaMB": 664,
+     "replacements": 37786,
+     "outMB": 1.1,
+     "lastBreakdown": {
+      "openMs": 294.7,
+      "matchMs": 16287.9,
+      "editMs": 36.8,
+      "zipMs": 173.5
+     }
+    }
+   },
+   {
+    "id": "word-1000p",
+    "pages": 1000,
+    "kind": "word",
+    "zipMB": 3.8,
+    "xmlMB": 60.2,
+    "extract": {
+     "medianMs": 816.5,
+     "runs": [
+      852.6,
+      816.5,
+      810.3
+     ],
+     "peakDeltaMB": 442.4,
+     "retainedHeapMB": 30.3,
+     "chars": 2724634,
+     "segments": 156789,
+     "paragraphs": 27061
+    },
+    "extractFflate": {
+     "medianMs": 932.2
+    },
+    "rewrite": {
+     "medianMs": 15873.2,
+     "runs": [
+      13874.3,
+      15873.2,
+      18091.1
+     ],
+     "peakDeltaMB": 1134.1,
+     "replacements": 37786,
+     "outMB": 3.6,
+     "lastBreakdown": {
+      "openMs": 834.7,
+      "matchMs": 16565,
+      "editMs": 45.6,
+      "zipMs": 645.8
+     }
+    }
+   },
+   {
+    "id": "lean-2000p",
+    "pages": 2000,
+    "kind": "lean",
+    "zipMB": 2.5,
+    "xmlMB": 29.4,
+    "extract": {
+     "medianMs": 602,
+     "runs": [
+      613.6,
+      602,
+      583.2
+     ],
+     "peakDeltaMB": 353.9,
+     "retainedHeapMB": 51.9,
+     "chars": 5449172,
+     "segments": 190968,
+     "paragraphs": 54119
+    },
+    "extractFflate": {
+     "medianMs": 641.7
+    },
+    "rewrite": {
+     "medianMs": 24385.5,
+     "runs": [
+      20880.7,
+      24385.5,
+      28170.7
+     ],
+     "peakDeltaMB": 778.8,
+     "replacements": 75570,
+     "outMB": 2.2,
+     "lastBreakdown": {
+      "openMs": 629.2,
+      "matchMs": 27110.4,
+      "editMs": 87.6,
+      "zipMs": 343.4
+     }
+    }
+   },
+   {
+    "id": "word-2000p",
+    "pages": 2000,
+    "kind": "word",
+    "zipMB": 7.6,
+    "xmlMB": 120.4,
+    "extract": {
+     "medianMs": 1601.7,
+     "runs": [
+      1667.4,
+      1601.7,
+      1589.5
+     ],
+     "peakDeltaMB": 671.3,
+     "retainedHeapMB": 61.3,
+     "chars": 5449172,
+     "segments": 313430,
+     "paragraphs": 54119
+    },
+    "extractFflate": {
+     "medianMs": 1756.2
+    },
+    "rewrite": {
+     "medianMs": 26596,
+     "runs": [
+      22954.4,
+      26596,
+      30263.4
+     ],
+     "peakDeltaMB": 1495.7,
+     "replacements": 75570,
+     "outMB": 7.2,
+     "lastBreakdown": {
+      "openMs": 1763.9,
+      "matchMs": 27130.5,
+      "editMs": 116.7,
+      "zipMs": 1252.2
+     }
+    }
+   }
+  ],
+  "node": "v24.14.1",
+  "measuredAt": "2026-11-27T09:52:01.820Z"
+ }
+}
