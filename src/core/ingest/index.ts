@@ -26,7 +26,14 @@ export {
   pdfRedactionItems,
   styleFor,
 } from "./export";
-export { detectFormatFromBytes, type FormatCheck, isPdfHeader, sniffFormat, zipEntryNames } from "./format";
+export {
+  detectFormatFromBytes,
+  type FormatCheck,
+  isPdfHeader,
+  markdownExtension,
+  sniffFormat,
+  zipEntryNames,
+} from "./format";
 export { ingestPdf, openPdf, type PdfIngestOptions, type Pdfium, pageList } from "./pdf";
 export { xmpValues } from "./pdf-meta";
 export { chunkText, DEFAULT_SEGMENT_CHARS, type TextSegment } from "./segments";

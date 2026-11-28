@@ -198,7 +198,7 @@ export function DocumentsSidebar({ onCollapse }: { onCollapse?(): void }) {
                 size="sm"
                 icon={<FileText />}
                 title="No documents yet"
-                description="Drop PDF or DOCX files anywhere in the window."
+                description="Drop PDF, DOCX, text or Markdown files anywhere in the window."
                 className="flex-1"
               />
             ) : (

@@ -6,6 +6,17 @@ export type FormatCheck = { format: DocFormat } | { format: null; reason: string
 
 const ext = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
 const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+const TEXT_EXTENSIONS = new Set(["txt", "text", "md", "markdown"]);
+const UNSUPPORTED = "Unsupported file type. Supported: PDF, DOCX, plain text (.txt) and Markdown (.md).";
+
+/**
+ * "md" or "markdown" when the file name says Markdown, else null. Markdown is a "txt" document: its syntax is read
+ * and written back as plain text, so the export keeps the extension and stays valid Markdown.
+ */
+export function markdownExtension(name: string): "md" | "markdown" | null {
+  const e = ext(name);
+  return e === "md" || e === "markdown" ? e : null;
+}
 
 function startsWith(b: Uint8Array, sig: number[], at = 0): boolean {
   if (b.length < at + sig.length) return false;
@@ -106,11 +117,13 @@ export function sniffFormat(head: Uint8Array, name: string, zipNames: string[] |
   }
   if (startsWith(head, [0x7b, 0x5c, 0x72, 0x74, 0x66]))
     return { format: null, reason: "RTF files are not supported. Save the document as .docx or PDF." };
-  if ((e === "txt" || e === "text" || e === "md") && looksLikeText(head)) return { format: "txt" };
+  if (TEXT_EXTENSIONS.has(e) && looksLikeText(head)) return { format: "txt" };
   if (e === "pdf") return { format: null, reason: "The file has a .pdf extension but is not a PDF (no %PDF header)." };
   if (e === "docx")
     return { format: null, reason: "The file has a .docx extension but is not a Word document (not a ZIP package)." };
-  return { format: null, reason: "Unsupported file type. Supported: PDF, DOCX and plain text (.txt)." };
+  if (TEXT_EXTENSIONS.has(e))
+    return { format: null, reason: "The file has a text extension but contains binary data." };
+  return { format: null, reason: UNSUPPORTED };
 }
 
 /** Format detection on complete file bytes (used by the document worker). */

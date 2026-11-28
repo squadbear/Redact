@@ -145,6 +145,24 @@ describe("exportDocuments", () => {
     await expect(exportDocuments(p.id, { ...OPTS, docIds: [] })).rejects.toThrow(/at least one/);
   });
 
+  it("exports Markdown as Markdown and text as .txt, without a second plain-text copy", async () => {
+    const p = await createProject("A");
+    const { accepted } = await addFiles(p.id, [
+      makeFile("notatka.md", "# Notatka\n\n**Jan Kowalski** mieszka w Krakowie."),
+      makeFile("pismo.txt", "Pan Jan Kowalski"),
+    ]);
+    await whenIdle();
+    const summary = await exportDocuments(p.id, { ...OPTS, docIds: accepted, includeText: true });
+    expect(fx.exportRequests.map((r) => r.format)).toEqual(["txt", "txt"]);
+    const files = await unzip(summary.blob);
+    expect(Object.keys(files).sort()).toEqual(["notatka.anon.md", "pismo.anon.txt"]);
+    expect(files["notatka.anon.md"]).toBe("EXPORTED txt\n# Notatka\n\n**[PERSON_NAME]** mieszka w [LOCATION].");
+
+    const single = await exportDocuments(p.id, { ...OPTS, docIds: [accepted[0]], bundle: "auto" });
+    expect(single.fileName).toBe("notatka.anon.md");
+    expect(single.blob.type).toBe("text/markdown;charset=utf-8");
+  });
+
   it("de-duplicates entry names and encrypts the CSV key", async () => {
     const p = await createProject("A");
     const { accepted } = await addFiles(p.id, [

@@ -7,6 +7,7 @@ import {
   boundedIncludes,
   checkLeaks,
   detectFormatFromBytes,
+  markdownExtension,
   normalizeForMatch,
   sniffFormat,
   xmpValues,
@@ -43,13 +44,26 @@ describe("format detection", () => {
     expect(sniffFormat(docx.subarray(0, 8), "x.docx", null)).toEqual({ format: "docx" });
   });
 
-  it("accepts text files by extension unless they look binary", () => {
+  it("accepts text and Markdown files by extension unless they look binary", () => {
     expect(detectFormatFromBytes(enc("Jan Kowalski"), "n.txt")).toEqual({ format: "txt" });
-    expect(detectFormatFromBytes(new Uint8Array([1, 0, 2]), "n.txt").format).toBeNull();
+    for (const name of ["n.text", "README.md", "notatka.MARKDOWN"])
+      expect(detectFormatFromBytes(enc("# Umowa\n\n**Jan Kowalski**"), name)).toEqual({ format: "txt" });
+    expect(detectFormatFromBytes(new Uint8Array([1, 0, 2]), "n.txt")).toMatchObject({
+      format: null,
+      reason: expect.stringMatching(/binary data/),
+    });
+    expect(detectFormatFromBytes(new Uint8Array([1, 0, 2]), "n.md").format).toBeNull();
     expect(detectFormatFromBytes(enc("{\\rtf1"), "n.rtf")).toMatchObject({ reason: expect.stringMatching(/RTF/) });
     expect(detectFormatFromBytes(enc("GIF89a"), "photo.gif")).toMatchObject({
-      reason: expect.stringMatching(/Unsupported file type/),
+      reason: expect.stringMatching(/Unsupported file type.*Markdown/),
     });
+  });
+
+  it("tells Markdown file names from other text files", () => {
+    expect(markdownExtension("notatka.md")).toBe("md");
+    expect(markdownExtension("Notatka.Markdown")).toBe("markdown");
+    expect(markdownExtension("notatka.txt")).toBeNull();
+    expect(markdownExtension("md")).toBeNull();
   });
 });
 

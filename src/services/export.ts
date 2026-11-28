@@ -4,6 +4,7 @@
 // browser can move it out of the JS heap. With bundle "auto" (added for incognito) a single document without extras
 // is returned as the bare file instead of a one-entry ZIP.
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
+import { markdownExtension } from "../core/ingest/format";
 import { areaTextRanges, withAreaMasks } from "../core/pdf/areas";
 import { stripRemovedSettings } from "../core/pseudo/policy";
 import type { OutputMode, PiiLabel } from "../core/types";
@@ -246,10 +247,12 @@ async function exportOne(doc: DocumentRecord, opts: ExportOptions, zip: ExportSi
   const res = await exportDocumentTransfer(req);
 
   const base = baseName(doc.name);
-  const ext = doc.format === "txt" ? "txt" : doc.format;
+  // A Markdown file comes back as Markdown (same extension); other text files as .txt.
+  const md = doc.format === "txt" ? markdownExtension(doc.name) : null;
+  const ext = md ?? doc.format;
   const suffix = fileSuffixOf(opts);
   const entry = zip.uniqueName(base, `.${suffix}.${ext}`);
-  zip.add(entry, res.bytes, doc.format === "txt", res.mime);
+  zip.add(entry, res.bytes, doc.format === "txt", md ? "text/markdown;charset=utf-8" : res.mime);
   if (opts.includeText && doc.format !== "txt") {
     const plain = applyToText(content.text, withAreaMasks(replacements, areaRanges)).replace(/\f/g, "\n\n");
     zip.add(zip.uniqueName(base, `.${suffix}.txt`), strToU8(plain), true, "text/plain");

@@ -506,7 +506,7 @@ function DocCheckRow({
         aria-label={doc.name}
       />
       <span className="origin-left scale-[0.7]">
-        <FormatIcon format={doc.format} />
+        <FormatIcon format={doc.format} name={doc.name} />
       </span>
       <span className="-ml-1.5 min-w-0 flex-1 truncate text-[13px]">{doc.name}</span>
       <span className="tnum shrink-0 text-xs text-muted">

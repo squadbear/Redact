@@ -31,17 +31,21 @@ export const DICT: ReadonlyArray<readonly [string, PiiLabel]> = [
   ["jan@example.com", "EMAIL_ADDRESS"],
 ];
 
-const MAGIC: Record<"pdf" | "docx", string> = { pdf: "%PDF-1.7\n", docx: "PK\u0003\u0004\n" };
+// Text files have no magic bytes: the fake reads anything without one as text, like the real sniffer does by extension.
+const MAGIC: Record<DocFormat, string> = { pdf: "%PDF-1.7\n", docx: "PK\u0003\u0004\n", txt: "" };
+const MIME: Record<DocFormat, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
+};
+const TEXT_NAME = /\.(txt|text|md|markdown)$/i;
 
 export function makeFile(
   name: string,
   body: string,
-  format: "pdf" | "docx" = name.endsWith(".docx") ? "docx" : "pdf",
+  format: DocFormat = name.endsWith(".docx") ? "docx" : TEXT_NAME.test(name) ? "txt" : "pdf",
 ): File {
-  return new File([MAGIC[format] + body], name, {
-    type:
-      format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  });
+  return new File([MAGIC[format] + body], name, { type: MIME[format] });
 }
 
 class Gate {
@@ -138,7 +142,7 @@ function decode(bytes: ArrayBuffer): { format: DocFormat; body: string } {
   const raw = new TextDecoder().decode(bytes);
   if (raw.startsWith(MAGIC.pdf)) return { format: "pdf", body: raw.slice(MAGIC.pdf.length) };
   if (raw.startsWith(MAGIC.docx)) return { format: "docx", body: raw.slice(MAGIC.docx.length) };
-  throw new Error("Unknown fake format");
+  return { format: "txt", body: raw };
 }
 
 export async function fakeIngest(bytes: ArrayBuffer, name: string, opts: IngestOptions): Promise<IngestResult> {
@@ -183,7 +187,8 @@ function ingestNow(bytes: ArrayBuffer, name: string, _opts: IngestOptions): Prom
     text,
     pageCount: parts.length,
     segments,
-    ...(format === "pdf" ? { pdf: { pages, encrypted: false } } : { docx: { viewer: { paragraphs: [] } as never } }),
+    ...(format === "pdf" ? { pdf: { pages, encrypted: false } } : {}),
+    ...(format === "docx" ? { docx: { viewer: { paragraphs: [] } as never } } : {}),
     metadata: [{ field: "pdf.Info.Author", value: "Jan Kowalski" }],
     needsOcrPages,
     warnings: [],
@@ -215,7 +220,7 @@ export function fakeExport(req: ExportRequest): Promise<ExportResult> {
 export const docApi = { ingest: fakeIngest, exportDocument: fakeExport };
 
 const formatOf = (file: File): DocFormat | null =>
-  file.name.endsWith(".pdf") ? "pdf" : file.name.endsWith(".docx") ? "docx" : null;
+  file.name.endsWith(".pdf") ? "pdf" : file.name.endsWith(".docx") ? "docx" : TEXT_NAME.test(file.name) ? "txt" : null;
 
 export const documentsModule = {
   getDocuments: () => docApi,
@@ -226,7 +231,7 @@ export const documentsModule = {
     if (!format)
       return Promise.resolve({
         format: null,
-        reason: "Unsupported file type. Supported: PDF, DOCX and plain text (.txt).",
+        reason: "Unsupported file type. Supported: PDF, DOCX, plain text (.txt) and Markdown (.md).",
       });
     if (file.size > (format === "pdf" ? 200 : 100) * 1024 * 1024)
       return Promise.resolve({ format: null, reason: `The file is too large (limit for ${format.toUpperCase()}).` });

@@ -12,6 +12,7 @@ import {
   Spinner,
   Tooltip,
 } from "@/app/ui";
+import { markdownExtension } from "@/core/ingest/format";
 import type { DocumentRecord, JobProgress } from "@/services";
 import { docProgress, isProcessing, STATUS_TEXT } from "./doc-status";
 
@@ -39,7 +40,8 @@ const FORMAT_STYLE = {
   txt: "bg-subtle text-muted",
 } as const;
 
-export function FormatIcon({ format }: { format: DocumentRecord["format"] }) {
+/** Format badge; a Markdown file (a "txt" document) shows "md". */
+export function FormatIcon({ format, name }: { format: DocumentRecord["format"]; name: string }) {
   return (
     <span
       aria-hidden
@@ -48,7 +50,7 @@ export function FormatIcon({ format }: { format: DocumentRecord["format"] }) {
         FORMAT_STYLE[format] ?? FORMAT_STYLE.txt,
       )}
     >
-      {format}
+      {format === "txt" && markdownExtension(name) ? "md" : format}
     </span>
   );
 }
@@ -85,7 +87,7 @@ export const DocumentRow = memo(function DocumentRow({
             selected ? "bg-accent/10 dark:bg-accent/15" : "hover:bg-subtle",
           )}
         >
-          <FormatIcon format={doc.format} />
+          <FormatIcon format={doc.format} name={doc.name} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex min-w-0 items-center gap-1.5">
               <span

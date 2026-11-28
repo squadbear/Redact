@@ -1,5 +1,6 @@
-// Plain-text ingest (.txt): decoding (BOM, UTF-8, Windows-1250 fallback for legacy Polish files) and line-ending
-// normalization. The normalized text is what all offsets refer to; TXT export writes it back with replacements.
+// Plain-text ingest (.txt, and Markdown .md as plain text): decoding (BOM, UTF-8, Windows-1250 fallback for legacy
+// Polish files) and line-ending normalization. The normalized text is what all offsets refer to; TXT export writes it
+// back with replacements, so Markdown syntax around the replaced text is kept as it was.
 import type { IngestOptions, IngestResult } from "../../services/contracts";
 import { LimitError } from "./errors";
 import { chunkText, DEFAULT_SEGMENT_CHARS } from "./segments";

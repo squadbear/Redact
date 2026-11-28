@@ -13,7 +13,8 @@ export function IncognitoOnboarding() {
         <header className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance">Quick redact</h1>
           <p className="text-[14px] leading-relaxed text-muted text-pretty">
-            Drop a PDF or Word file and download the redacted copy. Closing this tab discards everything.
+            Drop a PDF, Word, text or Markdown file and download the redacted copy. Closing this tab discards
+            everything.
           </p>
         </header>
 

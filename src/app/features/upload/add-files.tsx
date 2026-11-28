@@ -6,8 +6,10 @@ import { useUi } from "@/app/state/ui";
 import { toast } from "@/app/ui";
 import { services } from "@/services";
 
-export const ACCEPT =
-  ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const ACCEPT = [
+  ".pdf,.docx,.txt,.text,.md,.markdown",
+  "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown",
+].join(",");
 
 /** Doc ids added in this page session whose post-ingest checks (page count, OCR) haven't run yet. */
 export const pendingIngestChecks = new Set<string>();
@@ -47,7 +49,7 @@ export async function addFilesWithFeedback(files: File[]): Promise<string[]> {
   }
 }
 
-/** Opens the native file picker (multiple PDF/DOCX) and adds the chosen files. */
+/** Opens the native file picker (multiple PDF, DOCX, text and Markdown files) and adds the chosen files. */
 export function openFilePicker(): void {
   const input = document.createElement("input");
   input.type = "file";

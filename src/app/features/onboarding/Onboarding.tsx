@@ -10,7 +10,7 @@ import { BRAND, MODEL_CREDIT } from "@/config/brand";
 import { LIMITS } from "@/config/limits";
 
 /** Big file dropzone shared by the collection and incognito empty states. */
-export function Dropzone({ title = "Drop PDF or DOCX files" }: { title?: string }) {
+export function Dropzone({ title = "Drop PDF, DOCX, text or Markdown files" }: { title?: string }) {
   const [over, setOver] = useState(false);
   const onDrop = (e: DragEvent) => {
     // The window-level DropOverlay handles the drop; this only drives the hover style.

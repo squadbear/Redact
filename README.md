@@ -21,8 +21,8 @@ text and a way to tell one person from another. So remove the personal data firs
 
 ## How to use it with ChatGPT, Claude, Codex or Claude Code
 
-1. Open <https://redact.squadbear.com> (or [run it locally](#run-locally)) and drop in your PDF, DOCX or text
-   files. Detection runs in the browser.
+1. Open <https://redact.squadbear.com> (or [run it locally](#run-locally)) and drop in your PDF, DOCX, text or
+   Markdown files. Detection runs in the browser.
 2. Review the highlights and mark anything that was missed: select text, search, or draw a box over a signature
    or stamp.
 3. Export. Tick *Plain-text copies* if you want to paste text into a chat instead of attaching a file.
@@ -55,7 +55,8 @@ cannot be mapped back.
   collection.
 - **Lets you review:** a PDF and DOCX viewer where you can search, mark more text, draw boxes over pictures, and
   merge or reject entities.
-- **Exports** PDFs with true redaction (the text is removed, not covered), rewritten DOCX files and plain text.
+- **Exports** PDFs with true redaction (the text is removed, not covered), rewritten DOCX files, and text and
+  Markdown files with their layout kept.
   Every exported file is read back and checked for leaked originals.
 - **Incognito tab** for a one-off redaction: nothing is stored.
 

@@ -225,7 +225,7 @@ export function CommandPalette() {
                         className="flex h-10 cursor-default select-none items-center gap-2.5 rounded-md px-2 text-[13px] outline-none data-[selected=true]:bg-subtle"
                       >
                         <span className="scale-[0.8]">
-                          <FormatIcon format={d.format} />
+                          <FormatIcon format={d.format} name={d.name} />
                         </span>
                         <span className="min-w-0 flex-1 truncate">{d.name}</span>
                         <span className="tnum shrink-0 text-xs text-muted">
