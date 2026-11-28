@@ -72,8 +72,8 @@ npm run dev             # http://localhost:5173
 ## Deploy
 
 `npm run build` writes a static site to `dist/`. The server has to send cross-origin isolation headers and serve
-the model files under `/models/`. [`docs/deployment.md`](docs/deployment.md) has the requirements and nginx and
-Caddy examples. Each `v*` tag gets a GitHub release with the built site attached.
+the model files under `/models/`. [`docs/deployment.md`](docs/deployment.md) has the requirements and nginx,
+Caddy and Cloudflare Workers examples. Each `v*` tag gets a GitHub release with the built site attached.
 
 ## Before you share an export
 

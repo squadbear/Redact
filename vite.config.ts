@@ -168,14 +168,9 @@ function localAssets(): Plugin {
       // Ship ORT runtime files with the build; model weights are deployed separately (see scripts/fetch-model.mjs).
       const out = resolve(opts.dir ?? "dist", "ort");
       mkdirSync(out, { recursive: true });
-      for (const f of [
-        "ort-wasm-simd-threaded.jsep.mjs",
-        "ort-wasm-simd-threaded.jsep.wasm",
-        "ort-wasm-simd-threaded.mjs",
-        "ort-wasm-simd-threaded.wasm",
-        "ort-wasm-simd-threaded.asyncify.mjs",
-        "ort-wasm-simd-threaded.asyncify.wasm",
-      ]) {
+      // Only the asyncify build: it is the one `onnxruntime-web/webgpu` (what transformers.js imports) loads, for
+      // the WebGPU and the WASM backend alike. The jsep and plain builds (41 MiB) were never fetched.
+      for (const f of ["ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm"]) {
         if (existsSync(join(ORT_DIR, f))) cpSync(join(ORT_DIR, f), join(out, f));
       }
       for (const d of PDFJS_ASSET_DIRS) {

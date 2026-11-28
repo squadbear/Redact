@@ -105,4 +105,28 @@ redact.example.com {
 }
 ```
 
+**Cloudflare Workers**
+
+Static assets on Workers are limited to 25 MiB per file, which rules out the model files and the ONNX runtime as
+plain assets. [`wrangler.jsonc`](../wrangler.jsonc) and [`deploy/cloudflare/`](../deploy/cloudflare) take care of
+it: a small Worker serves the model from an R2 bucket at `/models/` and the runtime from a gzipped copy, and
+`dist/_headers` gives every other file the headers from the table above.
+
+1. Enable R2 on the account and create the bucket once (its name is set in `wrangler.jsonc`):
+   `npx wrangler r2 bucket create redact-models`
+2. Upload the model files. The object key is the path below `/models/`:
+
+   ```bash
+   M=bardsai/eu-pii-anonimization-multilang-v3
+   for f in config.json tokenizer.json tokenizer_config.json onnx/model_ext_quantized.onnx onnx/model_ext_quantized.onnx_data; do
+     npx wrangler r2 object put "redact-models/$M/$f" --file "models/$M/$f" --remote
+   done
+   ```
+
+   Wrangler uploads files up to 315 MB. The WebGPU variant (`onnx/model_ext_fp16.onnx` and its 587 MiB `_data`
+   file) is larger: upload it with [rclone](https://developers.cloudflare.com/r2/examples/rclone/) or another S3
+   client. Until then every browser uses the WASM variant.
+3. Deploy with `npm run build && npx wrangler deploy`. For Workers Builds (deploys from Git) set the build command
+   to `npm run build` and the deploy command to `npx wrangler deploy`.
+
 `npm run preview` serves `dist/` locally with the right headers and the local `models/`.

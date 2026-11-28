@@ -22,6 +22,7 @@ coverage/
 .benchlock
 __pycache__/
 .claude/settings.local.json
+.wrangler/
 graphify-out/
 
 # Keep scripts/ even where a global ignore file excludes it
