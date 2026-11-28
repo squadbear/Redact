@@ -11,12 +11,12 @@ import {
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { quickFileSuffix, quickPdfStyle, selfCheckPassed } from "@/app/features/incognito/quick-export";
 import { useSessionDownloads } from "@/app/features/incognito/store";
-import { MODE_NAME, MODE_ORDER } from "@/app/features/settings/output-preview";
+import { MODE_NAME, MODE_ORDER, samplePreview } from "@/app/features/settings/output-preview";
 import { cn } from "@/app/lib/cn";
 import { downloadBlob } from "@/app/lib/download";
 import { errorMessage, formatBytes, formatInt, formatMs, plural } from "@/app/lib/format";
 import { isIncognito } from "@/app/lib/incognito";
-import { FormatIcon } from "@/app/shell/documents/DocumentRow";
+import { FormatIcon, ScanBadge } from "@/app/shell/documents/DocumentRow";
 import { STATUS_TEXT } from "@/app/shell/documents/doc-status";
 import { useUi } from "@/app/state/ui";
 import {
@@ -52,23 +52,32 @@ type Phase =
   | { kind: "done"; summary: ExportSummary }
   | { kind: "error"; message: string };
 
-const PDF_STYLES: Array<{ value: PdfExportStyle; title: string; description: string }> = [
-  {
-    value: "replacement",
-    title: "Redact + replacement",
-    description: "Text removed from the file, pseudonym or label drawn in its place.",
-  },
-  {
-    value: "box",
-    title: "Redact, black boxes",
-    description: "Text removed from the file and covered with solid boxes.",
-  },
-  {
-    value: "raster",
-    title: "Rasterized pages",
-    description: "Pages become images with boxes burnt in. No text layer at all.",
-  },
-];
+const PDF_STYLE_ORDER: readonly PdfExportStyle[] = ["replacement", "box", "raster"];
+
+/**
+ * How each PDF style uses the replacement chosen above. `sample` is what a name becomes ("[PERSON_NAME_1]"), or null
+ * when the replacement is Redact: then "replacement" and "raster" draw black boxes too.
+ */
+function pdfStyles(sample: string | null): Array<{ value: PdfExportStyle; title: string; description: string }> {
+  const drawn = sample ? `the replacement (e.g. “${sample}”)` : "a black box";
+  return [
+    {
+      value: "replacement",
+      title: "Replacement text",
+      description: `Text removed from the file; ${drawn} drawn in its place.`,
+    },
+    {
+      value: "box",
+      title: "Black boxes",
+      description: "Text removed from the file; a black box in its place, whatever the replacement above.",
+    },
+    {
+      value: "raster",
+      title: "Rasterized pages",
+      description: `Pages become images with ${sample ? `the replacement (e.g. “${sample}”)` : "black boxes"} burnt in. No text layer at all.`,
+    },
+  ];
+}
 
 export function ExportDialog() {
   const open = useUi((s) => s.dialogs.export);
@@ -95,6 +104,8 @@ export function ExportDialog() {
   const incognito = isIncognito();
   const projectMode: OutputMode = project?.settings.output.mode ?? "indexed";
   const effectiveMode: OutputMode = mode === "default" ? projectMode : mode;
+  // What a name becomes with the replacement in effect, for the PDF options; Redact draws black boxes instead.
+  const sample = project && effectiveMode !== "redact" ? samplePreview(effectiveMode, project.settings.output) : null;
   const keyOffered = !incognito || effectiveMode === "indexed" || effectiveMode === "pseudonym";
 
   // Each time the dialog opens: select every ready document and start at the config step.
@@ -259,7 +270,7 @@ export function ExportDialog() {
             <Block title="Replacement">
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-panel px-3 py-2.5">
                 <span className="text-xs leading-relaxed text-muted">
-                  Override the {incognito ? "session's" : "collection's"} output for this export only.
+                  How personal data is written into exported documents.
                 </span>
                 <Select<OutputMode | "default">
                   size="sm"
@@ -279,7 +290,7 @@ export function ExportDialog() {
             </Block>
 
             {(hasPdf || !hasDocx) && (
-              <Block title="PDF">
+              <Block title="PDF files">
                 <div
                   role="radiogroup"
                   aria-label="PDF style"
@@ -293,13 +304,13 @@ export function ExportDialog() {
                           : 0;
                     if (!step) return;
                     e.preventDefault();
-                    const i = PDF_STYLES.findIndex((x) => x.value === pdfStyle);
-                    const next = PDF_STYLES[(i + step + PDF_STYLES.length) % PDF_STYLES.length].value;
+                    const i = PDF_STYLE_ORDER.indexOf(pdfStyle);
+                    const next = PDF_STYLE_ORDER[(i + step + PDF_STYLE_ORDER.length) % PDF_STYLE_ORDER.length];
                     setPdfStyle(next);
                     (e.currentTarget.querySelector(`[data-value="${next}"]`) as HTMLElement | null)?.focus();
                   }}
                 >
-                  {PDF_STYLES.map((s) => (
+                  {pdfStyles(sample).map((s) => (
                     <button
                       key={s.value}
                       type="button"
@@ -508,7 +519,10 @@ function DocCheckRow({
       <span className="origin-left scale-[0.7]">
         <FormatIcon format={doc.format} name={doc.name} />
       </span>
-      <span className="-ml-1.5 min-w-0 flex-1 truncate text-[13px]">{doc.name}</span>
+      <span className="-ml-1.5 flex min-w-0 flex-1 items-center gap-1.5">
+        <span className="truncate text-[13px]">{doc.name}</span>
+        <ScanBadge doc={doc} />
+      </span>
       <span className="tnum shrink-0 text-xs text-muted">
         {ready ? `${doc.stats ? plural(doc.stats.mentions, "mention") : ""}` : STATUS_TEXT[doc.status]}
       </span>

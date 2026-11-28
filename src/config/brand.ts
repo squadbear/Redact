@@ -1,6 +1,6 @@
 // Product identity, attribution and build provenance in one place. A fork or a self-hosted build rebrands here
 // (index.html repeats the name and the site's URL in its title, description, social-preview tags,
-// structured data and noscript text; public/ holds robots.txt and sitemap.xml with the URL, and og-image.png).
+// structured data and noscript text; public/ holds the social card, robots.txt and sitemap.xml).
 // Storage keys, database names and the key-file format keep the project's codename ("pseudoano"): they are
 // identifiers, not branding, and changing them would orphan data already stored in users' browsers.
 

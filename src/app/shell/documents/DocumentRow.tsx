@@ -55,6 +55,30 @@ export function FormatIcon({ format, name }: { format: DocumentRecord["format"];
   );
 }
 
+/**
+ * Icon for pages without a text layer (scans, pictures of text): they are not analysed, so personal data in them is
+ * not detected. Shown in the documents list and the export dialog; quiet once every such page is blacked out.
+ */
+export function ScanBadge({ doc }: { doc: Pick<DocumentRecord, "needsOcrPages" | "redactFullPages"> }) {
+  const pages = doc.needsOcrPages ?? [];
+  if (!pages.length) return null;
+  const blackedOut = new Set(doc.redactFullPages ?? []);
+  const open = pages.filter((p) => !blackedOut.has(p));
+  const content = open.length
+    ? `${plural(open.length, "page")} without a text layer (page ${formatPageList(open)}): personal data in images is not detected. Black ${open.length === 1 ? "it" : "them"} out on export (open the document) or OCR the file first.`
+    : `${plural(pages.length, "scanned page")} (page ${formatPageList(pages)}) blacked out on export.`;
+  return (
+    <Tooltip content={content}>
+      <span
+        className={cn("inline-flex shrink-0", open.length ? "text-warn" : "text-muted/80")}
+        aria-label={open.length ? "Scanned pages not analysed" : "Scanned pages blacked out"}
+      >
+        <ScanText className="size-3.5" />
+      </span>
+    </Tooltip>
+  );
+}
+
 export const DocumentRow = memo(function DocumentRow({
   doc,
   job,
@@ -67,7 +91,6 @@ export const DocumentRow = memo(function DocumentRow({
   const processing = isProcessing(doc.status);
   const status = job?.status ?? doc.status;
   const progress = docProgress(doc, job);
-  const ocr = doc.needsOcrPages?.length ?? 0;
   const meta = doc.metadata?.length ?? 0;
 
   return (
@@ -96,15 +119,7 @@ export const DocumentRow = memo(function DocumentRow({
               >
                 {doc.name}
               </span>
-              {ocr > 0 && (
-                <Tooltip
-                  content={`${plural(ocr, "page")} without a text layer (${formatPageList(doc.needsOcrPages ?? [])}). Not analysed — black out on export or OCR first.`}
-                >
-                  <span className="inline-flex shrink-0 text-warn" aria-label="Needs OCR">
-                    <ScanText className="size-3.5" />
-                  </span>
-                </Tooltip>
-              )}
+              <ScanBadge doc={doc} />
             </div>
             <div className="flex min-w-0 items-center gap-2">
               <div className="min-w-0 flex-1">

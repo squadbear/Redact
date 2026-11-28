@@ -272,7 +272,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
     await expect(dialog).toBeVisible();
     await dialog.getByRole("combobox", { name: "Output mode" }).click();
     await page.getByRole("option", { name: "Pseudonym", exact: true }).click();
-    await dialog.getByRole("radio", { name: /Redact \+ replacement/ }).click();
+    await dialog.getByRole("radio", { name: /Replacement text/ }).click();
     await dialog.getByRole("radio", { name: "JSON" }).click();
     await dialog.locator("#x-txt").click();
     await shot("09-export-config");
