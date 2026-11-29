@@ -1,5 +1,5 @@
 import { CommandPalette, ShortcutsDialog, useGlobalShortcuts } from "@/app/features/command";
-import { ExportDialog } from "@/app/features/export";
+import { ExportDialog, RestoreReplyDialog } from "@/app/features/export";
 import { useProjectBootstrap } from "@/app/features/projects";
 import { SettingsDialog } from "@/app/features/settings";
 import { DropOverlay, useIngestWarnings } from "@/app/features/upload";
@@ -13,14 +13,16 @@ export function App() {
   useProjectBootstrap();
   useGlobalShortcuts();
   useIngestWarnings(useUi((s) => s.projectId));
+  const restoringReply = useUi((s) => s.dialogs.restoreReply);
   return (
     <TooltipProvider>
       <AppShell />
       <SettingsDialog />
       <ExportDialog />
+      <RestoreReplyDialog />
       <CommandPalette />
       <ShortcutsDialog />
-      <DropOverlay />
+      <DropOverlay disabled={restoringReply} />
       <Toaster />
     </TooltipProvider>
   );

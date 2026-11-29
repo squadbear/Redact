@@ -30,8 +30,10 @@ import {
   Segmented,
   Select,
   Switch,
+  TextLink,
   Tooltip,
 } from "@/app/ui";
+import { BRAND } from "@/config/brand";
 import type { OutputMode } from "@/core/types";
 import {
   type DocumentRecord,
@@ -551,6 +553,11 @@ function ExportResults({ summary }: { summary: ExportSummary }) {
   const leakTotal = leaked.reduce((n, d) => n + d.leaked, 0);
   const boxed = ok.some((d) => d.areas);
   const replacedTotal = ok.reduce((n, d) => n + (d.replaced ?? 0), 0);
+  const cleanExport =
+    summary.documents.length > 0 &&
+    summary.documents.every(
+      (d) => d.ok && !d.leaked && !d.warnings.length && (Boolean(d.replaced) || Boolean(d.areas)),
+    );
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 rounded-lg border border-border bg-panel p-3">
@@ -616,6 +623,12 @@ function ExportResults({ summary }: { summary: ExportSummary }) {
           </div>
         ))}
       </div>
+      {cleanExport && (
+        <p className="text-xs leading-relaxed text-muted">
+          <TextLink href={BRAND.ownerUrl}>{BRAND.owner}</TextLink> also makes tools for leave approvals, time and
+          attendance.
+        </p>
+      )}
     </div>
   );
 }

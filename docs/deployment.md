@@ -19,7 +19,9 @@ You can override the backend, variant, batch size and idle unload in *Settings â
 
 ## Serving the build
 
-`pnpm run build` produces a static site in `dist/` (app, workers, `ort/` runtime, `pdfjs/` assets). The model is
+`pnpm run build` produces a static site in `dist/`. The homepage is at `/`, the guides are under `/guides/` and the
+workspace is at `/app/`. Each public page has its own HTML file and appears in the generated `sitemap.xml`. The
+workspace, workers, `ort/` runtime and `pdfjs/` assets ship together. The model is
 **not** part of the build: deploy `models/bardsai/eu-pii-anonimization-multilang-v3/` so that it is served at
 `/models/bardsai/eu-pii-anonimization-multilang-v3/`. Only `config.json`, `tokenizer*.json` and the `onnx/` variants
 you want to offer are needed. The recommended set is `model_ext_fp16.onnx(+_data)` and
@@ -39,7 +41,7 @@ Requirements for the server:
 | `repository` in `package.json`, or `VITE_SOURCE_URL` at build time (optional) | *Settings â†’ About* links to the source of the build; without it the row says the source location is unknown |
 
 Long cache lifetimes are safe for `/assets/` (content-hashed) and `/models/`. Browsers also keep the model in Cache
-Storage, so if you replace a model file under the same name, users must clear site data. `index.html` contains a
+Storage, so if you replace a model file under the same name, users must clear site data. `app/index.html` contains a
 small inline script (theme before first paint), so a strict CSP needs its hash.
 
 **nginx**
@@ -76,7 +78,7 @@ server {
   location / {
     include snippets/redact-headers.conf;
     add_header Cache-Control "no-cache" always;
-    try_files $uri /index.html;
+    try_files $uri $uri/ =404;
   }
 }
 ```
@@ -101,7 +103,6 @@ redact.example.com {
 		root * /srv/redact/dist
 		@hashed path /assets/*
 		header @hashed Cache-Control "public, max-age=31536000, immutable"
-		try_files {path} /index.html
 		file_server
 	}
 }

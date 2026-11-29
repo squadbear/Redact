@@ -16,6 +16,7 @@ import { basename, dirname, extname, join, normalize, resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { type Connect, defineConfig, type Plugin } from "vite";
+import { renderPages } from "./site/pages.mjs";
 
 const ROOT = import.meta.dirname;
 // Model weights live outside /public so they are not duplicated into dist/ (1.5 GB). Served at /models/.
@@ -228,8 +229,71 @@ function localAssets(): Plugin {
   };
 }
 
+function publicPages(): Plugin {
+  const pages = renderPages();
+  const previousWalkthrough = "/guides/review-two-documents-with-a-local-model";
+  const walkthrough = "/guides/review-documents-with-a-hosted-ai-agent/";
+  const home = pages.get("/");
+  if (!home) throw new Error("The public site needs a homepage.");
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...Array.from(pages.keys(), (route) => `  <url><loc>https://redact.squadbear.com${route}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n");
+  return {
+    name: "redact-public-pages",
+    transformIndexHtml: {
+      order: "pre",
+      handler(_, context) {
+        if (context.filename !== resolve(ROOT, "index.html")) return;
+        return {
+          html: home,
+          tags: [{ tag: "script", attrs: { type: "module", src: "/site/legacy-session.ts" }, injectTo: "head" }],
+        };
+      },
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url || (req.method !== "GET" && req.method !== "HEAD")) return next();
+        const { pathname, search } = new URL(req.url, "http://localhost");
+        if (pathname === previousWalkthrough || pathname === previousWalkthrough + "/") {
+          res.writeHead(308, { ...ISOLATION_HEADERS, Location: walkthrough + search });
+          return res.end();
+        }
+        if (pathname === "/sitemap.xml") {
+          res.writeHead(200, { ...ISOLATION_HEADERS, "Content-Type": "application/xml; charset=utf-8" });
+          return res.end(sitemap);
+        }
+        if (pathname === "/") return next();
+        if (pages.has(`${pathname}/`) || pathname === "/app") {
+          res.writeHead(308, { ...ISOLATION_HEADERS, Location: `${pathname}/${search}` });
+          return res.end();
+        }
+        const html = pages.get(pathname);
+        if (!html) return next();
+        res.writeHead(200, { ...ISOLATION_HEADERS, "Content-Type": "text/html; charset=utf-8" });
+        res.end(html);
+      });
+    },
+    generateBundle() {
+      for (const [path, html] of pages) {
+        if (path !== "/") this.emitFile({ type: "asset", fileName: `${path.slice(1)}index.html`, source: html });
+      }
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap });
+      this.emitFile({
+        type: "asset",
+        fileName: "_redirects",
+        source: [previousWalkthrough, previousWalkthrough + "/"].map((path) => `${path} ${walkthrough} 301\n`).join(""),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localAssets()],
+  appType: "mpa",
+  plugins: [react(), tailwindcss(), localAssets(), publicPages()],
   resolve: { alias: { "@": resolve(ROOT, "src") } },
   define: {
     __APP_VERSION__: JSON.stringify(PKG.version),
@@ -242,7 +306,12 @@ export default defineConfig({
   // Served as they are, not pre-bundled: a dependency the dev server discovers late (the document worker imports PDFium
   // on the first PDF) would otherwise make it re-optimise and reload the page.
   optimizeDeps: { exclude: ["@huggingface/transformers", "@embedpdf/pdfium", "onnxruntime-web"] },
-  build: { target: "es2023", sourcemap: true, chunkSizeWarningLimit: 4000 },
+  build: {
+    target: "es2023",
+    sourcemap: true,
+    chunkSizeWarningLimit: 4000,
+    rolldownOptions: { input: [resolve(ROOT, "index.html"), resolve(ROOT, "app/index.html")] },
+  },
   // Unit tests only; browser end-to-end specs in tests/e2e run under Playwright (playwright.config.ts).
   test: { include: ["tests/unit/**/*.test.ts"] },
 });

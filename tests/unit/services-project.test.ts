@@ -24,8 +24,8 @@ beforeEach(clearDb);
 
 describe("projects", () => {
   it("creates a project with default settings and a random secret", async () => {
-    const p = await createProject("  Sprawa   Kowalski ");
-    expect(p.name).toBe("Sprawa Kowalski");
+    const p = await createProject("  Smith   v.  Jones ");
+    expect(p.name).toBe("Smith v. Jones");
     expect(p.secret).toMatch(/^[0-9a-f]{64}$/);
     expect(p.allowList).toEqual([]);
     const d = p.settings.detection;

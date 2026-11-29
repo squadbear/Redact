@@ -38,6 +38,8 @@ const API_METHODS = [
   "findMore",
   "previewReplacements",
   "exportDocuments",
+  "restoreAgentReply",
+  "restoreReplyWithKey",
   "exportKey",
   "importKey",
   "storageEstimate",

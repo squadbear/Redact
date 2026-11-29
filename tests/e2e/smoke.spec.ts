@@ -61,7 +61,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
 
   // ------------------------------------------------------------------------------------------------ open app
   await test.step("open the app: default collection exists, output defaults to Indexed", async () => {
-    await page.goto("/");
+    await page.goto("/app/");
     await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
     const s = await snapshot(page);
     expect(s.projects).toHaveLength(1);

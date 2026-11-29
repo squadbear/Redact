@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { INCOGNITO_TITLE } from "@/app/lib/incognito";
 import incognitoIcon from "@/assets/brand/squadbear-incognito.png";
+import { WORKSPACE_URL } from "@/services/workspace";
 
 let ending = false;
 
@@ -27,7 +28,7 @@ export function endIncognitoSession(): void {
     /* not closable */
   }
   if (window.closed) return;
-  location.replace("/");
+  location.replace(WORKSPACE_URL);
 }
 
 /** Asks before the tab is closed or reloaded while the session holds documents (they can't be recovered). */

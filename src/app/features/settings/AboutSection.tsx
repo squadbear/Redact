@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/app/ui";
+import { Button, TextLink } from "@/app/ui";
 import { BRAND, BUILD, LICENSES_URL, MODEL_CREDIT } from "@/config/brand";
 import { SettingCard, SettingRow, SettingsSection } from "./parts";
 
@@ -54,18 +54,5 @@ function LinkButton({ href, children }: { href: string; children: ReactNode }) {
         {children} <ExternalLink />
       </a>
     </Button>
-  );
-}
-
-function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="focus-ring rounded font-medium text-text underline-offset-2 hover:underline"
-    >
-      {children}
-    </a>
   );
 }

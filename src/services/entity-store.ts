@@ -286,8 +286,20 @@ export class EntityStore {
         return { rec, gen, live };
       },
     );
+    const { st, restored } = this.decodeState(project, rec, gen);
+    if ((rec && !restored) || live !== st.resolver.mentionCount) await this.rebuild(st, project);
+    const ents = st.resolver.entities();
+    st.registry.registerReal(ents);
+    st.registry.relink(ents);
+    const weak = new Set((rec?.registry as RegistryBlob | undefined)?.weak ?? []);
+    for (const e of ents) for (const v of e.variants) if (!weak.has(v)) st.strong.add(v);
+    for (const w of weak) if (!st.strong.has(w)) st.weak.add(w);
+    return st;
+  }
+
+  private decodeState(project: ProjectRecord, rec: ResolverRecord | undefined, gen: number) {
     const st: ProjectState = {
-      projectId: pid,
+      projectId: project.id,
       resolver: new EntityResolver(),
       registry: this.newRegistry(project),
       imported: [],
@@ -314,13 +326,18 @@ export class EntityStore {
         // corrupt / old record: rebuilt from the mentions below
       }
     }
-    if ((rec && !restored) || live !== st.resolver.mentionCount) await this.rebuild(st, project);
-    const ents = st.resolver.entities();
-    st.registry.registerReal(ents);
-    st.registry.relink(ents);
-    const weak = new Set((rec?.registry as RegistryBlob | undefined)?.weak ?? []);
-    for (const e of ents) for (const v of e.variants) if (!weak.has(v)) st.strong.add(v);
-    for (const w of weak) if (!st.strong.has(w)) st.weak.add(w);
+    return { st, restored };
+  }
+
+  /** Decode a detached snapshot for a read-only reply lookup. Repairing or saving a resolver belongs to the workspace. */
+  async readOutputState(project: ProjectRecord) {
+    const rec = await this.db.resolvers.get(project.id);
+    const { st, restored } = this.decodeState(project, rec, genOf(project));
+    if (restored) {
+      const entities = st.resolver.entities();
+      st.registry.registerReal(entities);
+      st.registry.relink(entities);
+    }
     return st;
   }
 

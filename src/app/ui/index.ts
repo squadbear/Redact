@@ -79,5 +79,6 @@ export { LabelCommandList, type LabelCommandListProps, LabelPicker, type LabelPi
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 export { Sheet, type SheetProps } from "./sheet";
 export { Tabs, TabsContent, TabsList, type TabsListProps, TabsTrigger } from "./tabs";
+export { TextLink } from "./text-link";
 export { Toaster, toast } from "./toaster";
 export { Tooltip, type TooltipProps, TooltipProvider } from "./tooltip";

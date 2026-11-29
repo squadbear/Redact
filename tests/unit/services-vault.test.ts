@@ -87,7 +87,7 @@ describe("key files", () => {
 
   it("explains CSV and garbage inputs", async () => {
     await expect(readKeyFile("\uFEFFentity_id,label\n1,PERSON_NAME")).rejects.toThrow(
-      /CSV key files are for reading only/,
+      /To use a CSV key, open Restore agent reply/,
     );
     await expect(readKeyFile("{not json")).rejects.toThrow(/not a key file exported by this app/);
     await expect(readKeyFile('{"kind":"pseudoano.key","v":2,"data":{}}')).rejects.toThrow(

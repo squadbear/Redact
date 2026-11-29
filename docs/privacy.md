@@ -7,11 +7,15 @@
   IndexedDB in the user's browser profile. Inference results are cached by content hash in a second database, and
   model files in Cache Storage. Deleting a collection removes its data. *Settings → Storage* shows usage and can
   clear the inference cache. Treat the workstation profile as holding the original documents.
-- **Incognito sessions** (`/?incognito`) keep everything in the tab's memory: the same schema on fake-indexeddb
+- **Incognito sessions** (`/app/?incognito`) keep everything in the tab's memory: the same schema on fake-indexeddb
   (loaded only there), no detection cache reads or writes, no localStorage writes (the tab only reads the main app's
   theme and model preferences), no persistence request, and no BroadcastChannel post leaves the tab (this mutes
   Dexie's cross-tab change feed whatever its channel is called). Only the model
   files stay in Cache Storage / the HTTP cache. `tests/e2e/incognito.spec.ts` checks this after a full session.
+- **Restoring an agent reply happens in the browser.** The dialog can use the current collection or read a CSV or JSON
+  key from the original export. File mode keeps the key and any passphrase in memory for the dialog and leaves
+  the workspace unchanged. Closing the dialog clears the pasted text and its restored copy. If you copy the result,
+  the clipboard contains the restored personal details.
 - **The key file contains the original personal data.** It maps every original to its pseudonym (under the export's
   output mode, so an Indexed collection exported as Pseudonym gets the realistic stand-ins). Give it a
   passphrase: it is then encrypted with PBKDF2-SHA256 (600,000 iterations) and AES-GCM-256. Store it separately from

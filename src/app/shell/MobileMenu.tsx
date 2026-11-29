@@ -1,4 +1,14 @@
-import { Cpu, Ellipsis, HardDrive, LogOut, Search, Settings, SlidersHorizontal, VenetianMask } from "lucide-react";
+import {
+  Cpu,
+  Ellipsis,
+  HardDrive,
+  LogOut,
+  Replace,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  VenetianMask,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { EndSessionControl } from "@/app/features/incognito";
 import { openIncognito } from "@/app/lib/incognito";
@@ -56,6 +66,9 @@ export function MobileMenu({ incognito, canExport }: { incognito: boolean; canEx
       >
         <DropdownMenuItem icon={<Search />} onSelect={selectDialog(() => openDialog("command"))}>
           Search or jump to…
+        </DropdownMenuItem>
+        <DropdownMenuItem icon={<Replace />} onSelect={selectDialog(() => openDialog("restoreReply"))}>
+          Restore agent reply
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Settings />} onSelect={selectDialog(() => openSettings())}>
           Settings

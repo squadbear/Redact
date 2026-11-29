@@ -1,16 +1,17 @@
 // Which kind of workspace this page is (added for incognito).
 //
-//   normal     "/"            collections persisted in IndexedDB ("pseudoano"), detection cache, UI prefs in localStorage
-//   incognito  "/?incognito"  one-off session, like a browser incognito window: the whole services layer runs on an
-//                             in-memory IndexedDB (src/services/db.ts), the detection cache is bypassed, the UI stores
-//                             nothing, and everything dies with the tab
+//   normal     "/app/"            collections persisted in IndexedDB ("pseudoano"), detection cache, UI prefs in localStorage
+//   incognito  "/app/?incognito"  one-off session, like a browser incognito window: the whole services layer runs on an
+//                                 in-memory IndexedDB (src/services/db.ts), the detection cache is bypassed, the UI stores
+//                                 nothing, and everything dies with the tab
 //
 // The flag is computed once per page from the URL (detectIncognito). Outside a browser page (workers, Node, tests) it
 // is false unless a test overrides it.
 
 export const INCOGNITO_PARAM = "incognito";
+export const WORKSPACE_URL = "/app/";
 /** URL of a new incognito session (same origin; opened in a new tab by the UI). */
-export const INCOGNITO_URL = `/?${INCOGNITO_PARAM}`;
+export const INCOGNITO_URL = `${WORKSPACE_URL}?${INCOGNITO_PARAM}`;
 
 let detected: boolean | undefined;
 let override: boolean | undefined;

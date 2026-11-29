@@ -5,7 +5,7 @@ import { cn } from "@/app/lib/cn";
 import { formatBytes, formatInt } from "@/app/lib/format";
 import { openIncognito } from "@/app/lib/incognito";
 import { useUi } from "@/app/state/ui";
-import { Button, Kbd } from "@/app/ui";
+import { Button, Kbd, TextLink } from "@/app/ui";
 import { BRAND, MODEL_CREDIT } from "@/config/brand";
 import { LIMITS } from "@/config/limits";
 
@@ -102,11 +102,12 @@ export function Credits() {
   return (
     <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted">
       <span>
-        Built by <CreditLink href={BRAND.ownerUrl}>{BRAND.owner}</CreditLink>
+        Built by <TextLink href={BRAND.ownerUrl}>{BRAND.owner}</TextLink>
       </span>
       <span>
-        Detection model by <CreditLink href={MODEL_CREDIT.authorUrl}>{MODEL_CREDIT.author}</CreditLink>
+        Detection model by <TextLink href={MODEL_CREDIT.authorUrl}>{MODEL_CREDIT.author}</TextLink>
       </span>
+      <TextLink href="/guides/">Redaction guides</TextLink>
       <button
         type="button"
         onClick={() => useUi.getState().openSettings("about")}
@@ -115,18 +116,5 @@ export function Credits() {
         Source and licences
       </button>
     </footer>
-  );
-}
-
-function CreditLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="focus-ring rounded font-medium text-text underline-offset-2 hover:underline"
-    >
-      {children}
-    </a>
   );
 }

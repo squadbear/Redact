@@ -27,7 +27,7 @@ const OPTS: Omit<ExportOptions, "docIds"> = {
 };
 
 async function setup() {
-  const p = await createProject("Sprawa Kowalski");
+  const p = await createProject("Smith v. Jones");
   const { accepted } = await addFiles(p.id, [makeFile("umowa.pdf", PDF_TEXT), makeFile("pismo.docx", DOCX_TEXT)]);
   await whenIdle();
   return { p, accepted };
@@ -188,9 +188,9 @@ describe("exportDocuments", () => {
       .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n");
-    expect(rows[0]).toBe("original,replacement,label,entity_id,entity_pseudonym,documents");
+    expect(rows[0]).toBe("original,replacement,label,entity_id,entity_pseudonym,documents,restore_status,restore_as");
     expect(rows).toContain(
-      `Jan Kowalski,[PERSON_NAME],PERSON_NAME,${p.id}:PERSON_NAME:Jan Kowalski,Pseudo-PERSON_NAME-1,2`,
+      `Jan Kowalski,[PERSON_NAME],PERSON_NAME,${p.id}:PERSON_NAME:Jan Kowalski,Pseudo-PERSON_NAME-1,2,irreversible,`,
     );
   });
 });
@@ -258,8 +258,8 @@ describe("export helpers", () => {
       .split("\r\n")
       .slice(1);
     expect(rows).toEqual([
-      "'+48 600,[PHONE_NUMBER],PHONE_NUMBER,e1,'+48 700,1",
-      '"say ""hi"", ok",[PHONE_NUMBER],PHONE_NUMBER,e1,\'+48 700,1',
+      "'+48 600,[PHONE_NUMBER],PHONE_NUMBER,e1,'+48 700,1,irreversible,",
+      '"say ""hi"", ok",[PHONE_NUMBER],PHONE_NUMBER,e1,\'+48 700,1,irreversible,',
     ]);
   });
 });

@@ -164,19 +164,27 @@ function parseJson(text: string): unknown {
 
 const NOT_A_KEY = "This is not a key file exported by this app.";
 
+function collectionKeyFormatError(text: string): Error {
+  return new Error(
+    /^(?:original|entity_id),/.test(text.trimStart())
+      ? "Use a JSON key to import collection settings. To use a CSV key, open Restore agent reply."
+      : NOT_A_KEY,
+  );
+}
+
 export async function readKeyFile(text: string, passphrase?: string): Promise<KeyFileData> {
   let parsed = parseJson(text.replace(/^\uFEFF/, ""));
-  if (parsed === undefined) {
-    throw new Error(
-      /^\uFEFF?[^{[]/.test(text) ? "CSV key files are for reading only. Import the JSON key file instead." : NOT_A_KEY,
-    );
-  }
+  if (parsed === undefined) throw collectionKeyFormatError(text);
   if (isEnvelope(parsed)) {
     if (!passphrase) throw new Error("This key file is encrypted. Enter its passphrase.");
     const inner = new TextDecoder().decode(await decrypt(parsed, passphrase));
     parsed = parseJson(inner);
-    if (parsed === undefined) throw new Error("CSV key files are for reading only. Import the JSON key file instead.");
+    if (parsed === undefined) throw collectionKeyFormatError(inner);
   }
+  return unwrapKeyFile(parsed);
+}
+
+export function unwrapKeyFile(parsed: unknown): KeyFileData {
   if (typeof parsed !== "object" || parsed === null) throw new Error(NOT_A_KEY);
   const wrapped = parsed as Partial<KeyFile>;
   if (wrapped.kind === "pseudoano.key") {

@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures/app";
 test.use({ viewport: { width: 320, height: 568 }, hasTouch: true });
 
 test("phone navigation keeps workspace actions reachable in regular and incognito tabs", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
   const more = page.getByRole("button", { name: "More actions" });
   await more.tap();

@@ -1,6 +1,6 @@
-// Product identity, attribution and build provenance in one place. A fork or a self-hosted build rebrands here
-// (index.html repeats the name and the site's URL in its title, description, social-preview tags,
-// structured data and noscript text; public/ holds the social card, robots.txt and sitemap.xml).
+// Product identity, attribution and build provenance for the workspace at app/index.html.
+// The public pages and their metadata come from site/pages.mjs. Vite builds the sitemap from those routes.
+// A rebrand also needs to update the workspace HTML, public pages, social card and public/robots.txt.
 // Storage keys, database names and the key-file format keep the project's codename ("pseudoano"): they are
 // identifiers, not branding, and changing them would orphan data already stored in users' browsers.
 
@@ -9,7 +9,7 @@ export const BRAND = {
   product: "Redact",
   /** Full product name: tab title, about screen, documentation. */
   name: "SquadBear Redact",
-  ownerUrl: "https://squadbear.com",
+  ownerUrl: "https://squadbear.com/?utm_source=redact",
 } as const;
 
 /** The detection model and its authors. Credited on the start screen, in the model popover and in Settings → About. */

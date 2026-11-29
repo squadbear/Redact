@@ -1,4 +1,4 @@
-// Incognito (one-off) sessions: "/?incognito" in a new tab, everything in memory, quick redact + download.
+// Incognito (one-off) sessions: "/app/?incognito" in a new tab, everything in memory, quick redact + download.
 export { EndSessionButton, EndSessionControl, IncognitoButton, IncognitoPill, LeakAlert } from "./IncognitoChrome";
 export { QuickDownloadButton, triggerQuickDownload } from "./QuickDownload";
 export {

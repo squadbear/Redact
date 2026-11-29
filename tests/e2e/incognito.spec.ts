@@ -108,7 +108,7 @@ test("incognito: quick-redact a PDF from the main app, nothing persisted", async
   let before!: PersistentState;
 
   await test.step("main app: a fresh profile with the default collection", async () => {
-    await page.goto("/");
+    await page.goto("/app/");
     await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
     await expect(page.getByText("Choose files")).toBeVisible();
     before = await persistentState(page);
@@ -271,11 +271,11 @@ test("incognito: quick-redact Word files, comments removed, end session", async 
   const errors: string[] = [];
   collectErrors(page, errors);
   const shot = screenshotter(page, testInfo, "docx-");
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
   const before = await persistentState(page);
 
-  await page.goto("/?incognito");
+  await page.goto("/#Incognito"); // bookmarked before the workspace moved to /app/
   await expect(page.getByTestId("incognito-pill")).toBeVisible();
   await expect.poll(async () => (await snapshot(page)).projects.map((p) => p.name)).toEqual(["Incognito session"]);
 
@@ -347,11 +347,11 @@ test("incognito: quick-redact Word files, comments removed, end session", async 
     await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(confirm).toHaveCount(0);
-    expect(new URL(page.url()).search).toBe("?incognito");
+    expect(new URL(page.url()).hash).toBe("#Incognito");
     await page.getByRole("button", { name: "End session" }).click();
     await shot("03-end-confirm");
     await Promise.all([
-      page.waitForURL((u) => u.pathname === "/" && u.search === ""),
+      page.waitForURL((u) => u.pathname === "/app/" && u.search === "" && u.hash === ""),
       confirm.getByRole("button", { name: "Discard and end" }).click(),
     ]);
     await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
@@ -367,7 +367,7 @@ test("incognito: a scanned page is blacked out by default, and kept only after a
   const errors: string[] = [];
   collectErrors(page, errors);
   const shot = screenshotter(page, testInfo, "scan-");
-  await page.goto("/?incognito");
+  await page.goto("/app/?incognito");
   await expect(page.getByTestId("incognito-pill")).toBeVisible();
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByText("Choose files").click()]);
   await chooser.setFiles(resolve(CORPUS, SCAN_PDF));

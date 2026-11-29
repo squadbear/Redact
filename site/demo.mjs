@@ -1,0 +1,187 @@
+import {
+  ArrowLeftRight,
+  Check,
+  CheckCheck,
+  ClipboardCheck,
+  Download,
+  Eye,
+  FileText,
+  FolderClosed,
+  Highlighter,
+  MessageSquareText,
+  PanelLeft,
+  ShieldCheck,
+  Undo2,
+  Users,
+  X,
+} from "lucide-react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const entities = [
+  {
+    id: "consultant",
+    original: "Robin Ellis",
+    indexed: "[PERSON_NAME_1]",
+    pseudonym: "Alex Ward",
+    role: "The consultant",
+    group: "person",
+  },
+  {
+    id: "editor",
+    original: "Mika Hart",
+    indexed: "[PERSON_NAME_2]",
+    pseudonym: "Sam Morris",
+    role: "the editor",
+    group: "person",
+  },
+  {
+    id: "client",
+    original: "Halden Studio",
+    indexed: "[ORGANIZATION_NAME_1]",
+    pseudonym: "Willow Works",
+    group: "org",
+  },
+];
+
+const shortName = "R. Ellis";
+
+const documents = [
+  {
+    id: "agreement",
+    title: "Consulting agreement",
+    filename: "Agreement.pdf",
+    format: "PDF",
+    clause: "Clause 3",
+    mentions: 4,
+    body: (
+      mark,
+    ) => `<p>${mark("consultant")} (the consultant) will send the draft report to ${mark("editor")} (the editor) by <strong>12 June</strong>.</p>
+      <p>The editor has five working days to return comments to ${mark("consultant", shortName)}.</p>`,
+  },
+  {
+    id: "amendment",
+    title: "Delivery amendment",
+    filename: "Amendment.docx",
+    format: "DOCX",
+    clause: "Amendment 1",
+    mentions: 3,
+    body: (
+      mark,
+    ) => `<p>${mark("consultant")} will send the draft report to ${mark("editor")} by <strong>19 June</strong>.</p>
+      <p>This replaces the delivery date in clause 3 of the consulting agreement. All other terms of that clause stay the same.</p>`,
+  },
+];
+
+function icon(shape, size = 16) {
+  return renderToStaticMarkup(createElement(shape, { size, strokeWidth: 1.7, "aria-hidden": true, focusable: false }));
+}
+
+function mention(id, surface, suggestedForm) {
+  const entity = entities.find((item) => item.id === id);
+  const classes = [`rd-mark rd-${entity.group} rd-${surface}-mark`];
+  let suggestion = "";
+  if (suggestedForm) {
+    classes.push("rd-suggestion");
+    if (surface === "shared") classes.push("rd-kept");
+    suggestion = ` data-short-name="${suggestedForm}" data-decision="pending"${surface === "original" ? ' tabindex="-1"' : ""}`;
+  }
+  return `<span class="${classes.join(" ")}" data-entity="${id}" data-surface="${surface}"${suggestion}>${suggestedForm ?? (surface === "original" ? entity.original : entity.indexed)}</span>`;
+}
+
+function documentCopy(doc, surface) {
+  const original = surface === "original";
+  const label = original ? "Original" : "Copy for your agent";
+  return `<div class="rd-copy" data-rd-surface="${surface}">
+    <div class="rd-copy-label">${icon(original ? Highlighter : Eye, 14)} ${label}</div>
+    <article class="rd-paper" aria-label="${label} of ${doc.title.toLowerCase()}">
+      <div class="rd-client">${mention("client", surface)}</div>
+      <h3>${doc.title}</h3><div class="rd-clause">${doc.clause} · Delivery schedule</div>
+      <div class="rd-doc-body">${doc.body((id, suggestedForm) => mention(id, surface, suggestedForm))}</div>
+    </article></div>`;
+}
+
+function entityField(entity) {
+  return `<label class="rd-entity rd-${entity.group}">
+    <input type="checkbox" checked aria-label="Replace ${entity.original}" data-rd-field="${entity.id}" data-original="${entity.original}" data-indexed="${entity.indexed}" data-pseudonym="${entity.pseudonym}" data-role="${entity.role ?? ""}" data-group="${entity.group}">
+    <span><strong>${entity.original}</strong><small data-rd-mapping="${entity.id}">${entity.indexed}</small></span></label>`;
+}
+
+export function renderDemo() {
+  const agreement = documents[0];
+  const tabs = documents.map(
+    (
+      doc,
+      index,
+    ) => `<button type="button" role="tab" id="rd-tab-${doc.id}" aria-controls="rd-panel-${doc.id}" aria-selected="${index === 0}" aria-label="${doc.filename}" tabindex="${index ? -1 : 0}" data-filename="${doc.filename}">
+    <span aria-hidden="true" class="rd-format rd-format-${doc.format.toLowerCase()}">${doc.format}</span><span class="rd-file-meta"><strong>${doc.filename.slice(0, doc.filename.lastIndexOf("."))}<span class="rd-file-extension">.${doc.format.toLowerCase()}</span></strong><small>1 page · ${doc.mentions} mentions</small></span></button>`,
+  );
+  const panels = documents.map(
+    (
+      doc,
+      index,
+    ) => `<div class="rd-pair" id="rd-panel-${doc.id}" role="tabpanel" aria-labelledby="rd-tab-${doc.id}" tabindex="0"${index ? " hidden" : ""}>
+    ${documentCopy(doc, "original")}${documentCopy(doc, "shared")}</div>`,
+  );
+
+  return `<div class="rd-demo" data-redact-demo>
+    <div class="rd-shell">
+      <div class="rd-appbar"><div class="rd-app-name"><span class="rd-bear" aria-hidden="true"></span><strong>SquadBear<small>Redact</small></strong></div>
+        <span class="rd-slash" aria-hidden="true">/</span><div class="rd-collection">${icon(FolderClosed, 15)} Contract review</div>
+        <span class="rd-sample">Sample collection</span>
+        <button type="button" class="rd-export" data-rd-export title="Download the selected sample as redacted text">${icon(Download, 15)} Export sample</button>
+      </div>
+      <div class="rd-workbench">
+        <div class="rd-files"><div class="rd-pane-heading">${icon(PanelLeft, 15)} <strong>Documents</strong><span class="rd-count">2</span></div>
+          <dl class="rd-stats"><div><dt>Docs</dt><dd>2</dd></div><div><dt>Pages</dt><dd>2</dd></div><div><dt>Entities</dt><dd>3</dd></div><div><dt>Mentions</dt><dd>${documents.reduce((sum, doc) => sum + doc.mentions, 0)}</dd></div></dl>
+          <div class="rd-file-tabs" role="tablist" aria-label="Sample documents" aria-orientation="vertical">${tabs.join("")}</div>
+        </div>
+        <div class="rd-viewer"><div class="rd-phone-output"></div><div class="rd-viewbar"><span class="rd-filename">${icon(FileText, 15)}<strong data-rd-filename>Agreement.pdf</strong></span>
+          <div class="rd-views rd-phone-views" role="group" aria-label="Document view">
+            <button type="button" data-rd-view="original" aria-pressed="false">${icon(Highlighter, 14)} Original</button>
+            <button type="button" data-rd-view="shared" aria-pressed="true">${icon(Eye, 14)} Agent copy</button>
+          </div></div>
+          ${panels.join("")}
+        </div>
+        <div class="rd-entities"><div class="rd-inspector-tabs" role="tablist" aria-label="Collection inspector">
+            <button type="button" role="tab" class="rd-inspector-tab" id="rd-entities-tab" aria-selected="false" aria-controls="rd-entity-fields" tabindex="-1">${icon(Users, 14)} Entities</button>
+            <button type="button" role="tab" class="rd-inspector-tab" id="rd-review-tab" aria-selected="true" aria-controls="rd-review-panel" aria-describedby="rd-review-summary">${icon(ClipboardCheck, 14)} Review <span aria-hidden="true" class="rd-count" data-rd-pending>1</span></button>
+          </div>
+          <span class="rd-sr" id="rd-review-summary">1 suggestion to review</span>
+          <div class="rd-review-panel" role="tabpanel" id="rd-review-panel" aria-labelledby="rd-review-tab" data-decision="pending">
+            <button class="rd-review-file" type="button" data-rd-context="rd-tab-${agreement.id}" aria-label="Show ${shortName} in ${agreement.filename}">${icon(FileText, 13)} ${agreement.filename}</button>
+            <strong class="rd-review-name">${shortName}</strong>
+            <p class="rd-review-reason">Does this shortened name refer to Robin Ellis? Accept to use the same replacement.</p>
+            <p class="rd-review-status" hidden></p>
+            <div class="rd-review-actions">
+              <button type="button" class="rd-accept" data-rd-decision="accepted">${icon(Check, 14)} Accept</button>
+              <button type="button" class="rd-reject" data-rd-decision="rejected">${icon(X, 14)} Reject</button>
+              <button type="button" class="rd-undo" data-rd-decision="pending" hidden>${icon(Undo2, 14)} Undo</button>
+            </div>
+          </div>
+          <div class="rd-entity-body" role="tabpanel" id="rd-entity-fields" aria-labelledby="rd-entities-tab" hidden><div class="rd-group"><span class="rd-swatch rd-person" aria-hidden="true"></span>People</div>${entities
+            .filter((e) => e.group === "person")
+            .map(entityField)
+            .join("")}
+          <div class="rd-group"><span class="rd-swatch rd-org" aria-hidden="true"></span>Organizations</div>${entities
+            .filter((e) => e.group === "org")
+            .map(entityField)
+            .join("")}</div>
+        </div>
+      </div>
+      <div class="rd-statusbar"><span>${icon(ShieldCheck, 15)} Processed in your browser</span>
+        <label class="rd-output">Output style <select data-rd-output><option value="indexed">Indexed placeholders</option><option value="pseudonym">Realistic pseudonyms</option><option value="boxes">Black boxes</option></select></label>
+      </div>
+    </div>
+    <div class="rd-chat">
+      <div class="rd-question"><span class="rd-chat-label">${icon(MessageSquareText)} Your question</span><p>Compare the agreement and amendment. Who sends the draft, to whom, and when?</p></div>
+      <div class="rd-answer"><div class="rd-answer-head"><h3>${icon(CheckCheck)} <span data-rd-answer-title>Sample agent reply</span></h3>
+        <button type="button" class="rd-restore" data-rd-restore aria-controls="rd-answer-text">${icon(ArrowLeftRight, 14)} <span>Restore names locally</span></button></div>
+        <p id="rd-answer-text">${mention("consultant", "reply")} must send the draft to ${mention("editor", "reply")} by <strong>19 June</strong>, seven days later than the original 12 June deadline. The editor still has five working days to comment.</p>
+        <p class="rd-answer-note" data-rd-note hidden></p>
+      </div>
+    </div>
+    <span class="rd-sr" role="status" data-rd-status></span>
+    <noscript><p class="rd-noscript">Enable JavaScript to review suggestions, switch documents and restore the example reply.</p></noscript>
+  </div>`;
+}

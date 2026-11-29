@@ -75,7 +75,7 @@ export function ProjectNameDialog({
               autoFocus
               value={name}
               maxLength={200}
-              placeholder="e.g. Sprawa Kowalski"
+              placeholder="e.g. Smith v. Jones"
               aria-invalid={!!error || undefined}
               onChange={(e) => {
                 setName(e.target.value);

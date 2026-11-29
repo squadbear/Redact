@@ -13,7 +13,6 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Filename-safe slug ("Sprawa Kowalski / 2025" -> "sprawa-kowalski-2025"). */
 export function slugify(name: string, fallback = "project"): string {
   const s = name
     .normalize("NFKD")

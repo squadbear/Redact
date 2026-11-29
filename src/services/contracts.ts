@@ -8,8 +8,13 @@
 import type { DocxViewerModel } from "../core/docx";
 import type { PageGeometry, Rect } from "../core/pdf/geometry";
 import type { PseudoSettings } from "../core/pseudo/policy";
+import type { RestoreReplyResult } from "../core/pseudo/restore";
 import type { LinkReason } from "../core/resolve/cluster";
+
 import type { DocFormat, Entity, Mention, MentionSource, OutputMode, PiiLabel, Span } from "../core/types";
+
+export type { RestoreReplyResult } from "../core/pseudo/restore";
+export type RestoreReplyMode = "indexed" | "pseudonym";
 
 // =================================================================================================================
 // Inference worker  (owner: src/workers/inference.worker.ts + src/services/inference.ts)
@@ -587,6 +592,8 @@ export interface ServicesApi {
     opts: ExportOptions,
     onProgress?: (done: number, total: number) => void,
   ): Promise<ExportSummary>;
+  restoreAgentReply(projectId: string, text: string, mode?: RestoreReplyMode): Promise<RestoreReplyResult>;
+  restoreReplyWithKey(file: File, reply: string, passphrase?: string): Promise<RestoreReplyResult>;
   exportKey(projectId: string, passphrase?: string): Promise<Blob>;
   importKey(projectId: string, file: File, passphrase?: string): Promise<{ entities: number }>;
   // storage

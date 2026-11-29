@@ -71,7 +71,7 @@ export interface UiState {
   panel: SidePanel;
   /** Label groups hidden in the viewer (empty = show all). */
   hiddenGroups: LabelGroup[];
-  dialogs: { settings: boolean; export: boolean; command: boolean; shortcuts: boolean };
+  dialogs: { settings: boolean; export: boolean; restoreReply: boolean; command: boolean; shortcuts: boolean };
   theme: Theme;
   // ---- added by viewer/review UI ----
   /** Show rejected mentions faintly struck through in the viewer. */
@@ -169,7 +169,7 @@ export const useUi = create<UiState>((set, get) => ({
   zoom: saved.zoom ?? 1,
   panel: saved.panel ?? "entities",
   hiddenGroups: [],
-  dialogs: { settings: false, export: false, command: false, shortcuts: false },
+  dialogs: { settings: false, export: false, restoreReply: false, command: false, shortcuts: false },
   theme: saved.theme ?? "system",
   showRejected: false,
   searchPrefill: undefined,

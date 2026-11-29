@@ -13,6 +13,7 @@ import {
   PanelLeft,
   PanelRight,
   Power,
+  Replace,
   Search,
   Settings,
   SlidersHorizontal,
@@ -151,6 +152,14 @@ export function CommandPalette() {
                     onSelect={run(() => openDialog("export"))}
                   >
                     Export…
+                  </Item>
+                  <Item
+                    value="restore agent reply"
+                    keywords={["pseudonym", "placeholder", "markdown", "original names", "CSV", "JSON", "key file"]}
+                    icon={<Replace />}
+                    onSelect={run(() => openDialog("restoreReply"))}
+                  >
+                    Restore agent reply
                   </Item>
                   {!incognito && (
                     <Item

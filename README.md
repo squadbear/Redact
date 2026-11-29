@@ -21,14 +21,19 @@ text and a way to tell one person from another. So remove the personal data firs
 
 ## How to use it with ChatGPT, Claude, Codex or Claude Code
 
-1. Open <https://redact.squadbear.com> (or [run it locally](#run-locally)) and drop in your PDF, DOCX, text or
+1. Open the [Redact workspace](https://redact.squadbear.com/app/) (or [run it locally](#run-locally)) and drop in your PDF, DOCX, text or
    Markdown files. Detection runs in the browser.
 2. Review the highlights and mark anything that was missed: select text, search, or draw a box over a signature
    or stamp.
 3. Export. Tick *Plain-text copies* if you want to paste text into a chat instead of attaching a file.
-4. Give the exported files to the model.
-5. Export the key file if you want to map answers back, and keep it to yourself. It links every placeholder to
-   the original, so you can put the real names back into the answer. Never give it to the model.
+4. Give the reviewed copies to your agent and ask it to keep placeholders or pseudonyms exactly as written.
+5. Open *Restore agent reply* and paste the agent’s text or Markdown. Choose *Current collection* and the replacement
+   setting used for export, or choose *Key file* and select the CSV or JSON saved with those documents.
+   Review the restored details before copying the internal version.
+
+To restore a reply on another device or after closing an incognito session, include a key when exporting the
+documents. Extract only the reviewed copies for the agent. Keep the key separately and open it in Redact when the reply is ready.
+Black boxes and shared labels carry no unique identity to restore.
 
 It works the same for Gemini, Copilot and local models, and before documents enter anything an AI tool reads
 from: a repository a coding agent (Codex, Claude Code, Cursor) works in, a RAG index or vector store, a
@@ -71,6 +76,8 @@ pnpm run fetch-model    # downloads the model (309 MB) into models/
 pnpm run dev            # http://localhost:5173
 ```
 
+Open `/app/` for the workspace or `/guides/` for the redaction guides. The homepage and guides are static HTML.
+
 ## Deploy
 
 `pnpm run build` writes a static site to `dist/`. The server has to send cross-origin isolation headers and serve
@@ -87,6 +94,8 @@ Caddy and Cloudflare Workers examples. Each `v*` tag gets a GitHub release with 
 Details are in [`docs/privacy.md`](docs/privacy.md).
 
 ## Development
+
+The public pages are rendered at build time by [the site templates](site/pages.mjs). Add an English article to [the guide collection](site/guides.mjs) to generate its page, directory entry and sitemap URL. The workspace has a separate Vite entry at `/app/`.
 
 ```bash
 pnpm run lint           # formatting and lint

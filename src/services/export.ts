@@ -366,9 +366,32 @@ export function buildReport(
 export async function buildKeyCsv(projectId: string, mode?: OutputMode): Promise<string> {
   const data = await exportKeyData(projectId, mode);
   const pseudonyms = new Map(data.entities.map((e) => [e.id, e.pseudonym] as const));
-  const rows = [csvLine(["original", "replacement", "label", "entity_id", "entity_pseudonym", "documents"])];
+  const rows = [
+    csvLine([
+      "original",
+      "replacement",
+      "label",
+      "entity_id",
+      "entity_pseudonym",
+      "documents",
+      "restore_status",
+      "restore_as",
+    ]),
+  ];
   for (const m of data.mappings) {
-    rows.push(csvLine([m.original, m.replacement, m.label, m.entityId, pseudonyms.get(m.entityId), m.documents]));
+    const status = typeof m.restoreAs === "string" ? "matched" : m.restoreAs === null ? "ambiguous" : "irreversible";
+    const fields = [
+      m.original,
+      m.replacement,
+      m.label,
+      m.entityId,
+      pseudonyms.get(m.entityId),
+      m.documents,
+      status,
+      typeof m.restoreAs === "string" ? m.restoreAs : "",
+    ];
+    // Distinguish an original leading apostrophe from the one csvField inserts to protect a spreadsheet cell.
+    rows.push(csvLine(fields.map((v) => (typeof v === "string" && v.startsWith("'") ? "'" + v : v))));
   }
   return `\uFEFF${rows.join("\r\n")}\r\n`;
 }

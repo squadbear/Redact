@@ -2,7 +2,7 @@
 // Large data is split into separate tables so lists never load it: files (original bytes), contents (full text +
 // DOCX viewer model), pages (PDF geometry, ~12 bytes/char).
 //
-// Incognito sessions ("/?incognito", src/services/workspace.ts) get the same schema on an in-memory IndexedDB
+// Incognito sessions ("/app/?incognito", src/services/workspace.ts) get the same schema on an in-memory IndexedDB
 // (fake-indexeddb, loaded only then), so every service works unchanged while nothing reaches the browser's storage.
 import Dexie, { type DexieOptions, type Table, type Transaction } from "dexie";
 import type { PseudoSettings } from "../core/pseudo/policy";

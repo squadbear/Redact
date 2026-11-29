@@ -16,7 +16,19 @@ export function DropOverlay({ disabled }: { disabled?: boolean }) {
   const depth = useRef(0);
 
   useEffect(() => {
-    if (disabled) return;
+    if (disabled) {
+      // Keep file drops with the restore dialog. Its file input handles a drop natively.
+      const guard = (e: DragEvent) => {
+        if (!hasFiles(e) || (e.target instanceof HTMLInputElement && e.target.type === "file")) return;
+        e.preventDefault();
+      };
+      window.addEventListener("dragover", guard);
+      window.addEventListener("drop", guard);
+      return () => {
+        window.removeEventListener("dragover", guard);
+        window.removeEventListener("drop", guard);
+      };
+    }
     const enter = (e: DragEvent) => {
       if (!hasFiles(e)) return;
       e.preventDefault();
@@ -51,6 +63,7 @@ export function DropOverlay({ disabled }: { disabled?: boolean }) {
     window.addEventListener("drop", drop);
     window.addEventListener("blur", reset);
     return () => {
+      reset();
       window.removeEventListener("dragenter", enter);
       window.removeEventListener("dragover", over);
       window.removeEventListener("dragleave", leave);

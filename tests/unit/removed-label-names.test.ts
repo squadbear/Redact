@@ -54,7 +54,7 @@ async function exportZip(projectId: string, opts: Partial<ExportOptions> & Pick<
 
 describe("stored Polish label names (removed option)", () => {
   it("exports, key file and report use the label ids", async () => {
-    const p = await createProject("Sprawa Kowalski");
+    const p = await createProject("Smith v. Jones");
     const { accepted } = await addFiles(p.id, [makeFile("umowa.pdf", "Jan Kowalski mieszka w Krakowie.")]);
     await whenIdle();
     await storeLegacy(p.id);
@@ -93,7 +93,7 @@ describe("stored Polish label names (removed option)", () => {
   });
 
   it("previews and mode hints show the label ids", async () => {
-    const p = await createProject("Sprawa Kowalski");
+    const p = await createProject("Smith v. Jones");
     await addFiles(p.id, [makeFile("umowa.pdf", "Jan Kowalski mieszka w Krakowie.")]);
     await whenIdle();
     const stored = (await storeLegacy(p.id)).settings.output;

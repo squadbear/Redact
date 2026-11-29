@@ -9,7 +9,15 @@
 //  - entity-output.ts    replacements and key-file data
 
 import type { OutputMode, PiiLabel } from "../core/types";
-import type { DetectedSpan, DocReplacement, MarkRequest, MentionRecord, SearchHit, SearchQuery } from "./contracts";
+import type {
+  DetectedSpan,
+  DocReplacement,
+  MarkRequest,
+  MentionRecord,
+  RestoreReplyMode,
+  SearchHit,
+  SearchQuery,
+} from "./contracts";
 import { db as defaultDb, type PseudoanoDB } from "./db";
 import type { KeyFileData } from "./entity-output";
 import * as output from "./entity-output";
@@ -89,6 +97,9 @@ export class EntityService {
   computeReplacements(docId: string, modeOverride?: OutputMode): Promise<DocReplacement[]> {
     return output.computeReplacements(this.store, docId, modeOverride);
   }
+  restoreAgentReply(projectId: string, text: string, mode?: RestoreReplyMode) {
+    return output.restoreAgentReply(this.store, projectId, text, mode);
+  }
   exportKeyData(projectId: string, modeOverride?: OutputMode): Promise<KeyFileData> {
     return output.exportKeyData(this.store, projectId, modeOverride);
   }
@@ -160,6 +171,8 @@ export const search = (projectId: string, q: SearchQuery, limit?: number): Promi
 export const findMore = (entityId: string): Promise<SearchHit[]> => service.findMore(entityId);
 export const computeReplacements = (docId: string, modeOverride?: OutputMode): Promise<DocReplacement[]> =>
   service.computeReplacements(docId, modeOverride);
+export const restoreAgentReply = (projectId: string, text: string, mode?: RestoreReplyMode) =>
+  service.restoreAgentReply(projectId, text, mode);
 export const exportKeyData = (projectId: string, modeOverride?: OutputMode): Promise<KeyFileData> =>
   service.exportKeyData(projectId, modeOverride);
 export const importKeyData = (projectId: string, data: KeyFileData): Promise<{ entities: number }> =>

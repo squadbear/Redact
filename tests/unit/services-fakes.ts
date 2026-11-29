@@ -399,6 +399,10 @@ export const entitiesModule = {
         mode: m.label === "DATE_TIME" ? "keep" : (modeOverride ?? "label"),
       }));
   },
+  // This fake exports shared labels, which have no unique reverse mapping.
+  async restoreAgentReply(_projectId: string, text: string) {
+    return { text, restored: 0, ambiguous: 0, unmapped: 0 };
+  },
   async exportKeyData(projectId: string): Promise<FakeKeyData> {
     const p = await db.projects.get(projectId);
     const es = await db.entities.where("projectId").equals(projectId).toArray();

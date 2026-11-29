@@ -7,6 +7,7 @@ import { exportDocuments } from "./export";
 import { ensureModel, getInference } from "./inference";
 import * as pipeline from "./pipeline";
 import * as project from "./project";
+import { restoreReplyWithKey } from "./restore-key";
 import {
   clearInferenceCache,
   removeModelFiles,
@@ -30,6 +31,7 @@ export {
   ensureIncognitoProject,
   INCOGNITO_PROJECT_NAME,
 } from "./project";
+export { KeyPassphraseRequiredError } from "./restore-key";
 export { type DeletedData, onDataDeleted, onStorageChanged } from "./storage-events"; // added for cleanup
 export { MIN_PASSPHRASE_LENGTH } from "./vault";
 export { INCOGNITO_URL, isIncognito } from "./workspace";
@@ -82,6 +84,8 @@ export const services: ServicesApi = {
   // output
   previewReplacements: (docId) => entities.computeReplacements(docId),
   exportDocuments,
+  restoreAgentReply: entities.restoreAgentReply,
+  restoreReplyWithKey,
   exportKey,
   importKey,
 

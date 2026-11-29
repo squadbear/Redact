@@ -1,4 +1,4 @@
-import { Download, PanelLeft, PanelRight, Search, Settings } from "lucide-react";
+import { Download, PanelLeft, PanelRight, Replace, Search, Settings } from "lucide-react";
 import { EndSessionButton, IncognitoButton, IncognitoPill, QuickDownloadButton } from "@/app/features/incognito";
 import { ProjectSwitcher } from "@/app/features/projects";
 import { useReviewTotal } from "@/app/features/review";
@@ -79,6 +79,16 @@ export function TopBar({ showPanelToggles, canExport }: { showPanelToggles: bool
             {!incognito && <StorageIndicator />}
             {!incognito && <IncognitoButton />}
             <Separator orientation="vertical" className="mx-1 h-5" />
+            <Tooltip content="Restore agent reply">
+              <Button
+                id="restore-reply-action"
+                variant="secondary"
+                size="sm"
+                onClick={() => openDialog("restoreReply")}
+              >
+                <Replace /> <span className="max-xl:sr-only">Restore agent reply</span>
+              </Button>
+            </Tooltip>
           </>
         )}
         {incognito ? (

@@ -98,7 +98,7 @@ const OPTS: Omit<ExportOptions, "docIds"> = {
 
 describe("export key file vs. the export's mode override", () => {
   it("maps originals to the replacements actually written into the exported documents", async () => {
-    const p = await createProject("Sprawa Kowalski");
+    const p = await createProject("Smith v. Jones");
     expect(p.settings.output.mode).toBe("indexed"); // new default
     const { accepted } = await addFiles(p.id, [
       makeFile("umowa.pdf", "Jan Kowalski mieszka w Krakowie. Jan Kowalski podpisał."),

@@ -281,13 +281,13 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
       {project && (
         <SettingsSection
           title="Pseudonym key"
-          description="Restore the original ↔ pseudonym mapping from a key file exported earlier (e.g. to continue a collection in another browser)."
+          description="Import a JSON key to continue a collection in this browser. To restore a single reply with a CSV or JSON key, open Restore agent reply."
         >
           <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-panel p-3">
             <input
               ref={fileRef}
               type="file"
-              accept=".csv,.json,.enc,.key,application/json,text/csv"
+              accept=".json,.enc,.key,application/json"
               className="hidden"
               onChange={(e) => setImportFile(e.target.files?.[0])}
             />

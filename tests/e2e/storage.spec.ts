@@ -146,7 +146,7 @@ async function run(
     bDocs: string[] = [];
 
   await test.step("collection A: a PDF and a DOCX; collection B: the same PDF", async () => {
-    await page.goto("/");
+    await page.goto("/app/");
     await expect(page.getByRole("button", { name: "Switch collection" })).toContainText("My first collection");
     aId = await page.evaluate(
       async (dbUrl) =>
