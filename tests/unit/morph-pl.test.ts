@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import * as LX from "../../src/core/pseudo/lexicon.ts";
 import { firstNameLexicon } from "../../src/core/resolve/lexicon-pl.ts";
 import {
   adjFeminine,
   adjMasculine,
   analyzeFirstName,
-  analyzeSurname,
   analyzeSurnameCompound,
   type Case,
   casesOf,
@@ -29,8 +27,7 @@ const { PL_PERSONS } = (await import(/* @vite-ignore */ NAMES_MODULE)) as { PL_P
 const C6: Case[] = ["nom", "gen", "dat", "acc", "ins", "loc"];
 
 /**
- * Gold paradigms written by hand (nom, gen, dat, acc, ins, loc, voc) for names used as SURROGATES — the forms the
- * pseudonymizer will print. Covers every alternation the generator implements.
+ * Gold paradigms written by hand (nom, gen, dat, acc, ins, loc, voc) for names matched by the entity resolver. Covers every alternation the generator implements.
  */
 const GOLD: Array<[string, DeclClass, string | undefined, string]> = [
   ["Piotr", "m-cons", undefined, "Piotr Piotra Piotrowi Piotra Piotrem Piotrze Piotrze"],
@@ -143,7 +140,7 @@ describe("corpus declension tables (28 persons × 6 cases)", () => {
   }
 });
 
-describe("analysis ↔ generation round trip for every lexicon / surrogate-pool name", () => {
+describe("analysis round trip for known first names", () => {
   it("first-name lexicon: each generated form analyses back to (lemma, case)", () => {
     let n = 0;
     for (const entries of firstNameLexicon().values())
@@ -158,27 +155,6 @@ describe("analysis ↔ generation round trip for every lexicon / surrogate-pool 
         }
       }
     expect(n).toBeGreaterThan(2500);
-  });
-  it("surname pools: each generated form analyses back to the lemma", () => {
-    const pools: Array<[readonly string[], DeclClass]> = [
-      [LX.PL_SUR_ADJ, "m-adj"],
-      [LX.PL_SUR_CONS, "m-cons"],
-      [LX.PL_SUR_A, "a-noun"],
-    ];
-    for (const [pool, cls] of pools)
-      for (const raw of pool) {
-        const [lemma, obl] = raw.split(":");
-        const forms = [paradigm(lemma, cls, obl)];
-        if (cls === "m-adj") forms.push(paradigm(adjFeminine(lemma), "f-adj"));
-        for (const p of forms)
-          for (const c of C6) {
-            const as = analyzeSurname(p[c]);
-            expect(
-              as.some((a) => (a.lemma === p.nom || a.lemma === lemma) && casesOf(a.cases).includes(c)),
-              `${lemma} ${c}=${p[c]}`,
-            ).toBe(true);
-          }
-      }
   });
 });
 

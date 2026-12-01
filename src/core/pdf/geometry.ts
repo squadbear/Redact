@@ -37,10 +37,6 @@ export interface SpanQuadOptions {
   padVRel?: number;
 }
 
-export function lineCount(g: PageGeometry): number {
-  return g.lines.length / LINE_STRIDE;
-}
-
 /** Quad of line `l` between baseline positions u0..u1 and heights v0..v1 (user space). */
 export function lineQuad(g: PageGeometry, l: number, u0: number, u1: number, v0?: number, v1?: number): Quad {
   const o = l * LINE_STRIDE;

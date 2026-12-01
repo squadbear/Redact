@@ -23,6 +23,8 @@ jobs:
       - run: pnpm exec biome ci . # formatting and lint
       - run: pnpm run build # type check + production build
       - run: pnpm test # unit tests; suites that need the generated corpus skip themselves
+      - run: pnpm run build:local
+      - run: pnpm run test:local
 
   # A tag such as v0.1.0 publishes the built site as a release asset. The model is not part of it: docs/deployment.md.
   release:

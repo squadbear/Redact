@@ -11,7 +11,7 @@ export const LABEL_INFO: Record<PiiLabel, LabelInfo> = {
   PERSON_NAME: { name: "Person name", description: "First names, surnames and full names of people." },
   PERSON_ALIAS: {
     name: "Alias / nickname",
-    description: "Nicknames, pseudonyms and usernames that point to a person.",
+    description: "Nicknames, aliases and usernames that identify a person.",
   },
   PERSON_IDENTIFIER: { name: "Personal ID number", description: "PESEL, national ID and social security numbers." },
   PERSON_ATTRIBUTE: {

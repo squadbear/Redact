@@ -1,4 +1,5 @@
 import { hostedAgentGuide } from "./hosted-agent-guide.mjs";
+import { terminalGuide } from "./terminal-guide.mjs";
 
 export const guides = [
   {
@@ -85,6 +86,7 @@ export const guides = [
       },
     ],
   },
+  terminalGuide,
   {
     slug: "restore-names-in-ai-responses",
     related: [hostedAgentGuide.slug, "redact-documents-before-using-ai"],
@@ -99,15 +101,15 @@ export const guides = [
       {
         id: "choose-reversible-output",
         heading: "Choose reversible replacements before sharing",
-        html: `<p>Add both files to one collection. Use <strong>Indexed</strong> for distinct tokens or <strong>Pseudonym</strong> for realistic stand-ins. For PDFs, choose <strong>Replacement text</strong> so those values appear in the copy the agent reads. A black box contains no name or unique token to bring back. A shared label such as <code>[PERSON_NAME]</code> cannot distinguish two people.</p>
+        html: `<p>Add both files to one collection. Choose <strong>Indexed</strong> to give each person a distinct placeholder. For PDFs, choose <strong>Replacement text</strong> so those values appear in the copy the agent reads. A black box contains no name or unique token to bring back. A shared label such as <code>[PERSON_NAME]</code> cannot distinguish two people.</p>
           <p>Send the reviewed documents or excerpts and ask the agent to preserve the replacements exactly. Keep the original files and the optional key on your device. If you want to restore the reply after closing an incognito session, save a key with your export.</p>`,
       },
       {
         id: "restore-in-the-collection",
         heading: "Paste the reply into the matching collection",
         html: `<ol><li>Open the collection that produced the files. The token <code>[PERSON_NAME_1]</code> can refer to a different person in another collection.</li>
-          <li>Choose <strong>Restore agent reply</strong> beside Export, or under <strong>More actions</strong> on a phone. Paste the answer as text or Markdown and choose <strong>Current collection</strong>. If you changed the replacement mode in the Export dialog, select that mode here too.</li>
-          <li>Choose <strong>Restore original details</strong>. Review the result, especially any names the agent shortened, translated or rewrote. Copy the restored reply when it reads correctly.</li></ol>
+          <li>Choose <strong>Restore agent reply</strong> beside Export, or under <strong>More actions</strong> on a phone. Paste the answer as text or Markdown and choose <strong>Current collection</strong>.</li>
+          <li>Choose <strong>Restore original details</strong>. Review the result, especially any placeholders the agent changed. Copy the restored reply when it reads correctly.</li></ol>
           <blockquote><p><strong>Agent’s reply</strong><br><code>[PERSON_NAME_1]</code> must deliver the draft by 19 June. <code>[PERSON_NAME_2]</code> still has five working days to give feedback.</p>
           <p><strong>Internal copy</strong><br>Robin Ellis must deliver the draft by 19 June. Mika Hart still has five working days to give feedback.</p></blockquote>
           <p>This example uses made-up names. Redact looks up matching values in the selected collection and leaves unrecognized or ambiguous text as written. If you’ve edited the mappings since exporting the documents, use the key saved with that export. The restored copy contains the original details again.</p>`,
@@ -180,7 +182,6 @@ export const guides = [
         heading: "Choose the detail your reader needs",
         html: `<ul>
           <li><strong>Indexed placeholders</strong> give two witnesses different tokens, such as <code>[PERSON_NAME_1]</code> and <code>[PERSON_NAME_2]</code>. Use them when an account needs to stay traceable across several files.</li>
-          <li><strong>Realistic pseudonyms</strong> make dialogue and examples easier to read aloud. Tell the reader that the names are substitutes.</li>
           <li><strong>Labels</strong> show the kind of information removed, such as <code>[PERSON_NAME]</code>. Two people can have the same label.</li>
           <li><strong>Black boxes</strong> conceal selected details in a disclosure copy. Other sentences can still give someone’s identity away.</li>
           </ul>`,
@@ -194,7 +195,7 @@ export const guides = [
       {
         id: "keep-the-key-separate",
         heading: "Decide who needs the key",
-        html: `<p>For reversible work, Redact can export a mapping for indexed placeholders or pseudonyms. Give the key a passphrase and store it separately with the person responsible for resolving identities. Share only the reviewed documents with readers who need to follow the story. If nobody will need to resolve the tokens, leave the key-file option off.</p>`,
+        html: `<p>For reversible work, Redact can export a mapping from indexed placeholders to the originals. Give the key a passphrase and store it separately with the person responsible for resolving identities. Share only the reviewed documents with readers who need to follow the story. If nobody will need to resolve the tokens, leave the key-file option off.</p>`,
       },
     ],
   },

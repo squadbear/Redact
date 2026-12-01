@@ -1,18 +1,4 @@
-// Value parsing for dates and amounts: canonical keys for matching ("31 maja 2023 r." ≡ "31.05.2023") and
-// format templates for re-rendering shifted / scaled values in exactly the original style.
-//
-//   parseDate("31 maja 2023 r.")  → { y: 2023, m: 5, d: 31, template: "{d} {MON} {yyyy} r.", month: {lang:"pl",form:"gen"} }
-//   formatDate(shifted, parsed)   → "14 czerwca 2023 r."
-//   parseAmount("16 205,25 zł")   → { value: 16205.25, currency: "PLN", template: "{n} zł", num: {...} }
-//   parseAmount("szesnaście tysięcy dwieście pięć złotych 25/100") → { value: 16205.25, currency: "PLN", words: true }
-
-// ---------------------------------------------------------------------------------------------------------------
-// Months
-// ---------------------------------------------------------------------------------------------------------------
-
-type MonthLang = "pl" | "en" | "de";
-type MonthForm = "nom" | "gen" | "loc" | "full" | "abbr";
-
+// Normalize date and amount spellings so the resolver can match equivalent values.
 const PL_NOM = [
   "styczeń",
   "luty",
@@ -85,30 +71,12 @@ const DE_FULL = [
   "Dezember",
 ];
 
-const MONTH_TABLES: Record<string, readonly string[]> = {
-  "pl:nom": PL_NOM,
-  "pl:gen": PL_GEN,
-  "pl:loc": PL_LOC,
-  "en:full": EN_FULL,
-  "en:abbr": EN_ABBR,
-  "de:full": DE_FULL,
-};
-
-interface MonthHit {
-  m: number;
-  lang: MonthLang;
-  form: MonthForm;
-}
-const MONTHS = new Map<string, MonthHit>();
-for (const [k, arr] of Object.entries(MONTH_TABLES)) {
-  const [lang, form] = k.split(":") as [MonthLang, MonthForm];
-  arr.forEach((name, i) => {
-    if (!MONTHS.has(name.toLowerCase())) MONTHS.set(name.toLowerCase(), { m: i + 1, lang, form });
-  });
-}
-MONTHS.set("sept", { m: 9, lang: "en", form: "abbr" });
-MONTHS.set("jänner", { m: 1, lang: "de", form: "full" });
-MONTHS.set("maerz", { m: 3, lang: "de", form: "full" });
+const MONTHS = new Map<string, number>();
+for (const names of [PL_NOM, PL_GEN, PL_LOC, EN_FULL, EN_ABBR, DE_FULL])
+  names.forEach((name, i) => MONTHS.set(name.toLowerCase(), i + 1));
+MONTHS.set("sept", 9);
+MONTHS.set("jänner", 1);
+MONTHS.set("maerz", 3);
 const MONTH_ALT = [...MONTHS.keys()].sort((a, b) => b.length - a.length).join("|");
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -121,10 +89,6 @@ export interface ParsedDate {
   d?: number;
   hh?: number;
   mi?: number;
-  ss?: number;
-  /** Original text with placeholders: {d} {dd} {m} {mm} {MON} {yyyy} {yy} {HH} {H} {MI} {SS}. */
-  template: string;
-  month?: MonthHit & { upper: boolean; title: boolean };
 }
 
 interface DatePattern {
@@ -138,29 +102,29 @@ const SUFFIX = "(\\s*r\\.|\\s*roku|\\s*rok)?";
 const DATE_PATTERNS: DatePattern[] = [
   // 2023-05-31[T09:14[:00]]
   {
-    re: new RegExp(`^${LEAD}(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:[T\\s](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$`, "iud"),
-    groups: { 1: "y", 2: "m", 3: "d", 4: "H", 5: "MI", 6: "SS" },
+    re: new RegExp(`^${LEAD}(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:[T\\s](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$`, "iu"),
+    groups: { 1: "y", 2: "m", 3: "d", 4: "H", 5: "MI" },
   },
   // 31.05.2023 / 31-05-2023 / 31/05/23 [r.] [09:14]
   {
-    re: new RegExp(`^${LEAD}(\\d{1,2})([./-])(\\d{1,2})\\2(\\d{4}|\\d{2})${SUFFIX}${TIME}$`, "iud"),
-    groups: { 1: "d", 3: "m", 4: "y", 6: "H", 7: "MI", 8: "SS" },
+    re: new RegExp(`^${LEAD}(\\d{1,2})([./-])(\\d{1,2})\\2(\\d{4}|\\d{2})${SUFFIX}${TIME}$`, "iu"),
+    groups: { 1: "d", 3: "m", 4: "y", 6: "H", 7: "MI" },
   },
   // 31 maja 2023 r. / 22. Mai 2025 / 11 March 2025 / 1st of March 2025 [09:14]
   {
     re: new RegExp(
       `^${LEAD}(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_ALT})\\.?,?\\s+(\\d{4})${SUFFIX}${TIME}$`,
-      "iud",
+      "iu",
     ),
-    groups: { 1: "d", 2: "MON", 3: "y", 5: "H", 6: "MI", 7: "SS" },
+    groups: { 1: "d", 2: "MON", 3: "y", 5: "H", 6: "MI" },
   },
   // March 11, 2025
   {
-    re: new RegExp(`^${LEAD}(${MONTH_ALT})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})${TIME}$`, "iud"),
-    groups: { 1: "MON", 2: "d", 3: "y", 4: "H", 5: "MI", 6: "SS" },
+    re: new RegExp(`^${LEAD}(${MONTH_ALT})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})${TIME}$`, "iu"),
+    groups: { 1: "MON", 2: "d", 3: "y", 4: "H", 5: "MI" },
   },
   // maj 2023 / lipcu 2023 r. / March 2025
-  { re: new RegExp(`^${LEAD}(${MONTH_ALT})\\.?\\s+(\\d{4})${SUFFIX}$`, "iud"), groups: { 1: "MON", 2: "y" } },
+  { re: new RegExp(`^${LEAD}(${MONTH_ALT})\\.?\\s+(\\d{4})${SUFFIX}$`, "iu"), groups: { 1: "MON", 2: "y" } },
 ];
 
 const validYmd = (y: number, m: number, d?: number): boolean =>
@@ -176,63 +140,37 @@ export function parseDate(textIn: string): ParsedDate | null {
   for (const p of DATE_PATTERNS) {
     const m = p.re.exec(text);
     if (!m) continue;
-    const out: Partial<ParsedDate> & { template: string } = { template: "" };
-    const parts: Array<{ s: number; e: number; ph: string }> = [];
-    let month: ParsedDate["month"];
+    const out: Partial<ParsedDate> = {};
     for (const [gi, name] of Object.entries(p.groups)) {
       const v = m[Number(gi)];
-      const idx = (m as RegExpExecArray & { indices?: Array<[number, number]> }).indices?.[Number(gi)];
-      if (v === undefined || !idx) continue;
-      let ph = name;
+      if (v === undefined) continue;
       switch (name) {
         case "y":
           out.y = v.length === 2 ? 2000 + Number(v) - (Number(v) > 69 ? 100 : 0) : Number(v);
-          ph = v.length === 2 ? "yy" : "yyyy";
           break;
         case "m":
           out.m = Number(v);
-          ph = v.length === 2 ? "mm" : "m";
           break;
         case "d":
           out.d = Number(v);
-          ph = v.length === 2 ? "dd" : "d";
           break;
         case "H":
           out.hh = Number(v);
-          ph = v.length === 2 ? "HH" : "H";
           break;
         case "MI":
           out.mi = Number(v);
           break;
-        case "SS":
-          out.ss = Number(v);
-          break;
         case "MON": {
           const hit = MONTHS.get(v.toLowerCase());
           if (!hit) return null;
-          out.m = hit.m;
-          const letters = v.replace(/[^\p{L}]/gu, "");
-          month = {
-            ...hit,
-            upper: letters.length > 1 && letters === letters.toUpperCase(),
-            title: v[0] === v[0].toUpperCase(),
-          };
+          out.m = hit;
           break;
         }
       }
-      parts.push({ s: idx[0], e: idx[1], ph: `{${ph}}` });
     }
     if (out.y === undefined || out.m === undefined || !validYmd(out.y, out.m, out.d)) return null;
     if (out.hh !== undefined && (out.hh > 23 || (out.mi ?? 0) > 59)) return null;
-    parts.sort((a, b) => a.s - b.s);
-    let tpl = "",
-      pos = 0;
-    for (const x of parts) {
-      tpl += text.slice(pos, x.s) + x.ph;
-      pos = x.e;
-    }
-    tpl += text.slice(pos);
-    return { y: out.y, m: out.m, d: out.d, hh: out.hh, mi: out.mi, ss: out.ss, template: tpl, month };
+    return { y: out.y, m: out.m, d: out.d, hh: out.hh, mi: out.mi };
   }
   return null;
 }
@@ -246,72 +184,9 @@ export function dateKey(d: Pick<ParsedDate, "y" | "m" | "d" | "hh" | "mi">): str
   return k;
 }
 
-/** Shift a parsed date by whole days (month-only dates shift their 15th, keeping intervals in months coherent). */
-export function shiftDate(d: ParsedDate, days: number): ParsedDate {
-  const t = Date.UTC(d.y, d.m - 1, d.d ?? 15) + days * 86_400_000;
-  const nd = new Date(t);
-  return { ...d, y: nd.getUTCFullYear(), m: nd.getUTCMonth() + 1, d: d.d === undefined ? undefined : nd.getUTCDate() };
-}
-
-/** Render a (shifted) date with the template and month style of the original. */
-export function formatDate(d: ParsedDate): string {
-  const p2 = (n: number) => String(n).padStart(2, "0");
-  let monName = "";
-  if (d.month) {
-    const table = MONTH_TABLES[`${d.month.lang}:${d.month.form}`] ?? PL_GEN;
-    monName = table[d.m - 1];
-    if (d.month.upper) monName = monName.toUpperCase();
-    else if (!d.month.title) monName = monName.toLowerCase();
-    else monName = monName[0].toUpperCase() + monName.slice(1);
-  }
-  return d.template.replace(/\{(dd|d|mm|m|MON|yyyy|yy|HH|H|MI|SS)\}/g, (_, k: string) => {
-    switch (k) {
-      case "dd":
-        return p2(d.d ?? 1);
-      case "d":
-        return String(d.d ?? 1);
-      case "mm":
-        return p2(d.m);
-      case "m":
-        return String(d.m);
-      case "MON":
-        return monName;
-      case "yyyy":
-        return String(d.y);
-      case "yy":
-        return p2(d.y % 100);
-      case "HH":
-        return p2(d.hh ?? 0);
-      case "H":
-        return String(d.hh ?? 0);
-      case "MI":
-        return p2(d.mi ?? 0);
-      case "SS":
-        return p2(d.ss ?? 0);
-      default:
-        return "";
-    }
-  });
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Amounts
-// ---------------------------------------------------------------------------------------------------------------
-
-export interface NumberFormat {
-  thousands: string; // "", " ", ".", ",", "'", " "
-  decimal: string; // ",", "." or "" (integer)
-  decimals: number;
-}
-
 export interface ParsedAmount {
   value: number;
   currency?: string;
-  /** Written out in words ("słownie"); re-rendered with plAmountWords. */
-  words?: boolean;
-  /** Text with "{n}" in place of the number (numeric amounts only). */
-  template?: string;
-  num?: NumberFormat;
 }
 
 const CURRENCIES: ReadonlyArray<readonly [RegExp, string]> = [
@@ -417,7 +292,7 @@ export function parseAmount(textIn: string): ParsedAmount | null {
   const currency = detectCurrency(text);
   if (!/\d/.test(text.replace(/\d{1,2}\s*\/\s*100/, ""))) {
     const v = parsePlWords(text);
-    return v === null ? null : { value: v, currency, words: true };
+    return v === null ? null : { value: v, currency };
   }
   const m = /[-+]?\d(?:[\d\s .,']*\d)?/.exec(text);
   if (!m) return null;
@@ -443,118 +318,5 @@ export function parseAmount(textIn: string): ParsedAmount | null {
   else if (decimal === "") numStr = numStr.replace(/[.,]/g, "");
   const value = Number(numStr);
   if (!Number.isFinite(value)) return null;
-  const decimals = decimal ? raw.length - raw.lastIndexOf(decimal) - 1 : 0;
-  return {
-    value,
-    currency,
-    template: text.slice(0, m.index) + "{n}" + text.slice(m.index + raw.length),
-    num: { thousands, decimal, decimals },
-  };
-}
-
-/** Format a number with a NumberFormat ("1 500,00"). */
-export function formatNumber(value: number, f: NumberFormat): string {
-  const neg = value < 0;
-  const fixed = Math.abs(value).toFixed(f.decimals);
-  const [int, frac] = fixed.split(".");
-  const intFmt = f.thousands ? int.replace(/\B(?=(\d{3})+(?!\d))/g, f.thousands) : int;
-  return (neg ? "-" : "") + intFmt + (f.decimals ? f.decimal + frac : "");
-}
-
-/** Re-render an amount in the style of the original (numeric template or Polish words). */
-export function formatAmount(value: number, original: ParsedAmount): string {
-  if (original.words) return plAmountWords(value);
-  return (original.template ?? "{n}").replace(
-    "{n}",
-    formatNumber(value, original.num ?? { thousands: " ", decimal: ",", decimals: 2 }),
-  );
-}
-
-// ---- Polish number words ------------------------------------------------------------------------------------------
-
-const ONES = [
-  "",
-  "jeden",
-  "dwa",
-  "trzy",
-  "cztery",
-  "pięć",
-  "sześć",
-  "siedem",
-  "osiem",
-  "dziewięć",
-  "dziesięć",
-  "jedenaście",
-  "dwanaście",
-  "trzynaście",
-  "czternaście",
-  "piętnaście",
-  "szesnaście",
-  "siedemnaście",
-  "osiemnaście",
-  "dziewiętnaście",
-];
-const TENS = [
-  "",
-  "",
-  "dwadzieścia",
-  "trzydzieści",
-  "czterdzieści",
-  "pięćdziesiąt",
-  "sześćdziesiąt",
-  "siedemdziesiąt",
-  "osiemdziesiąt",
-  "dziewięćdziesiąt",
-];
-const HUNDREDS = [
-  "",
-  "sto",
-  "dwieście",
-  "trzysta",
-  "czterysta",
-  "pięćset",
-  "sześćset",
-  "siedemset",
-  "osiemset",
-  "dziewięćset",
-];
-
-function plural(n: number, one: string, few: string, many: string): string {
-  if (n === 1) return one;
-  const u = n % 10,
-    t = n % 100;
-  return u >= 2 && u <= 4 && !(t >= 12 && t <= 14) ? few : many;
-}
-function triple(n: number): string[] {
-  const h = Math.floor(n / 100),
-    r = n % 100;
-  return [HUNDREDS[h], ...(r < 20 ? [ONES[r]] : [TENS[Math.floor(r / 10)], ONES[r % 10]])].filter(Boolean);
-}
-
-/** 16205 → "szesnaście tysięcy dwieście pięć" */
-export function plNumberWords(n: number): string {
-  n = Math.floor(Math.abs(n));
-  if (n === 0) return "zero";
-  const out: string[] = [];
-  const scales: Array<[number, string, string, string]> = [
-    [1e9, "miliard", "miliardy", "miliardów"],
-    [1e6, "milion", "miliony", "milionów"],
-    [1e3, "tysiąc", "tysiące", "tysięcy"],
-  ];
-  for (const [v, one, few, many] of scales) {
-    const k = Math.floor(n / v);
-    if (k) {
-      out.push(...(k === 1 ? [] : triple(k)), plural(k, one, few, many));
-      n %= v;
-    }
-  }
-  out.push(...triple(n));
-  return out.join(" ");
-}
-
-/** 16205.25 → "szesnaście tysięcy dwieście pięć złotych 25/100" */
-export function plAmountWords(value: number): string {
-  const zl = Math.floor(value + 1e-9);
-  const gr = Math.round((value - zl) * 100);
-  return `${plNumberWords(zl)} ${plural(zl, "złoty", "złote", "złotych")} ${String(gr).padStart(2, "0")}/100`;
+  return { value, currency };
 }

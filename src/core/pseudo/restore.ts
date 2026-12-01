@@ -60,11 +60,28 @@ export function groupReplyAliases(aliases: Iterable<ReplyAlias>, exposed?: Reado
   return matches;
 }
 
+const tokenShape = /^\[[A-Z][A-Z0-9_]*_\d+\]$/;
+const escapedToken = /\\?\[([A-Z](?:[A-Z0-9_]|\\_)*)\\?\]/g;
+
+/**
+ * Markdown writers and converters such as pandoc escape placeholders as \[PERSON\_NAME\_1\]. Spell those plainly so they
+ * restore. Only clearly escaped forms change: both brackets escaped or an escaped underscore. A literal backslash before
+ * a placeholder, as in C:\Users\[USERNAME_1], is kept.
+ */
+export function unescapeTokens(text: string): string {
+  return text.replace(escapedToken, (whole: string, inner: string) => {
+    if (!(whole.startsWith("\\[") && whole.endsWith("\\]")) && !inner.includes("\\_")) return whole;
+    const token = `[${inner.replaceAll("\\_", "_")}]`;
+    return tokenShape.test(token) ? token : whole;
+  });
+}
+
 export function restoreAliases(
-  text: string,
+  input: string,
   aliases: Iterable<ReplyAlias>,
   exposed?: ReadonlySet<string>,
 ): RestoreReplyResult {
+  const text = unescapeTokens(input);
   const root: Node = { next: new Map() };
   for (const [replacement, match] of groupReplyAliases(aliases, exposed)) {
     let node = root;
@@ -79,7 +96,7 @@ export function restoreAliases(
     }
     node.match = match;
   }
-  const result: RestoreReplyResult = { text, restored: 0, ambiguous: 0, unmapped: 0 };
+  const result: RestoreReplyResult = { text: input, restored: 0, ambiguous: 0, unmapped: 0 };
   const pieces: string[] = [];
   const indexed = /\[[A-Z][A-Z0-9_]*_\d+\]/y;
   let copied = 0;

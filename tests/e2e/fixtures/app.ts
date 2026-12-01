@@ -159,9 +159,7 @@ export function projectOutput(
 export function projectEntities(
   page: Page,
 ): Promise<
-  Array<
-    Pick<EntityRecord, "id" | "index" | "label" | "canonical" | "variants" | "pseudonym" | "mentionCount" | "docCount">
-  >
+  Array<Pick<EntityRecord, "id" | "index" | "label" | "canonical" | "variants" | "mentionCount" | "docCount">>
 > {
   return page.evaluate(
     async ({ dbUrl }) => {
@@ -173,7 +171,6 @@ export function projectEntities(
         label: e.label,
         canonical: e.canonical,
         variants: e.variants,
-        pseudonym: e.pseudonym,
         mentionCount: e.mentionCount,
         docCount: e.docCount,
       }));
@@ -362,9 +359,9 @@ export function checkExportAgainstGt(
 }
 
 /**
- * Distinct pseudonym strings (>= 4 chars) of the replacements found in the exported text. PDF replacements are fitted
+ * Distinct indexed tokens (>= 4 chars) of the replacements found in the exported text. PDF replacements are fitted
  * into the original text's box and, when even ~4 pt is too wide, truncated with "…": those count as `truncated` when
- * the exported text holds a prefix (>= 2 chars) of the pseudonym followed by "…".
+ * the exported text holds a prefix (>= 2 chars) of the token followed by "…".
  */
 export function replacementsPresent(
   replacements: ReadonlyArray<DocReplacement>,
@@ -374,7 +371,7 @@ export function replacementsPresent(
   const distinct = [
     ...new Set(
       replacements
-        .filter((r) => r.mode === "pseudonym" && r.replacement.replace(/\s+/g, "").length >= 4)
+        .filter((r) => r.mode === "indexed" && r.replacement.replace(/\s+/g, "").length >= 4)
         .map((r) => r.replacement.replace(/\s+/g, "")),
     ),
   ];

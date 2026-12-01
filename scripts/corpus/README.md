@@ -1,7 +1,7 @@
 # Synthetic test corpus (PDF + DOCX + ground truth)
 
 A seeded generator of realistic legal documents and invoices, mostly in Polish, plus English and German. Each
-document comes with character-exact ground truth (GT) for PII anonymization and pseudonymization. Every person,
+document comes with character-exact ground truth (GT) for PII detection and replacement. Every person,
 company, address and ID is fictional. All IDs are checksum-valid unless GT marks them `valid: false`.
 
 ```bash
@@ -174,7 +174,7 @@ are:
 
 | Collection | What it is | Main test |
 |---|---|---|
-| `case-kowalski` | 8 documents from one dispute: contract (DOCX), 2 invoices (PDF and DOCX), e-mail thread (DOCX), demand letter (pdfkit PDF), power of attorney (DOCX), statement of defence (PDF), judgment with justification (PDF) | Consistent pseudonyms across documents: people in up to 7 inflected forms, company variants, shared IBAN, PESEL, case number, plates |
+| `case-kowalski` | 8 documents from one dispute: contract (DOCX), 2 invoices (PDF and DOCX), e-mail thread (DOCX), demand letter (pdfkit PDF), power of attorney (DOCX), statement of defence (PDF), judgment with justification (PDF) | Consistent placeholders across documents: people in up to 7 inflected forms, company variants, shared IBAN, PESEL, case number, plates |
 | `invoices-2025` | 16 short documents between 8 recurring companies: PL faktura VAT (incl. a correction invoice, KSeF numbers, a 2-page one), EN invoices, DE Rechnung and a DE Zahlungserinnerung. Mixed chrome-html, pdfkit and docx-lib | Tables, recurring NIP/IBAN/contacts, one invalid NIP |
 | `scale` | One long Polish commercial judgment at 1, 3, 10, 25, 50, 100, 200 and 500 pages. PDF and DOCX share content and pagination. Ids are `scale-NNNp-pdf` and `scale-NNNp-docx`. Each of the 28 hand-written persons appears in all 6 cases. 2,570–2,765 chars per page from 10 pages up; the 1-page document holds 1,919, mostly the operative part of the judgment. Each size has its own seed, so the text differs between sizes | Throughput and memory. Recurring entities across hundreds of pages |
 | `edge` | PDF: two-column page, header/footer PII on every page, a 6pt table, forced hyphenation inside PII, a page rotated 90°, PDF Author metadata (`edge-01`); one scanned page inside a text PDF (`edge-02`); a fully image-only PDF (`edge-03`); pdfkit/Georgia producer with running header/footer (`edge-04`). DOCX: split runs, header/footer, footnote, comment and author, tracked insertions and deletions with PII, text box, table, mailto link, core properties (`edge-05`); English NDA with tracked changes and a comment (`edge-06`) | Extraction robustness |

@@ -418,7 +418,7 @@ async function run(
     await del.focus();
     await page.keyboard.press("Enter");
     const confirm = page.getByRole("dialog", { name: "Delete “Third case”?" });
-    await expect(confirm).toContainText("The collection and its pseudonym key are deleted");
+    await expect(confirm).toContainText("The collection and its restore mappings are deleted");
     await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");

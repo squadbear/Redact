@@ -147,17 +147,15 @@ describe("quick download plan", () => {
     expect(quickDownloadPlan([doc("error")], "redact")).toMatchObject({ state: "failed", docIds: [] });
   });
 
-  it("names the result after what the mode does: redacted, anonymized (label), pseudonymized (reversible modes)", () => {
+  it("names the result after what the mode does: redacted, anonymized, or indexed", () => {
     const ready = doc("ready");
     expect(quickDownloadPlan([ready], "label").label).toBe("Download anonymized");
-    expect(quickDownloadPlan([ready], "indexed").label).toBe("Download pseudonymized");
-    expect(quickDownloadPlan([ready], "pseudonym").label).toBe("Download pseudonymized");
-    expect([
-      quickFileSuffix("redact"),
-      quickFileSuffix("label"),
-      quickFileSuffix("indexed"),
-      quickFileSuffix("pseudonym"),
-    ]).toEqual(["redacted", "anon", "pseudonymized", "pseudonymized"]);
+    expect(quickDownloadPlan([ready], "indexed").label).toBe("Download with placeholders");
+    expect([quickFileSuffix("redact"), quickFileSuffix("label"), quickFileSuffix("indexed")]).toEqual([
+      "redacted",
+      "anon",
+      "indexed",
+    ]);
   });
 
   it("describes the output per format instead of promising black boxes everywhere", () => {
@@ -235,8 +233,8 @@ describe("quick download plan", () => {
       fileSuffix: "redacted",
     });
     expect(quickExportOptions(["a", "b"], "redact", "all").bundle).toBe("zip");
-    expect(quickPdfStyle("pseudonym")).toBe("replacement");
-    expect(quickExportOptions(["a"], "indexed").fileSuffix).toBe("pseudonymized");
+    expect(quickPdfStyle("indexed")).toBe("replacement");
+    expect(quickExportOptions(["a"], "indexed").fileSuffix).toBe("indexed");
   });
 });
 
@@ -312,7 +310,7 @@ describe("quick download result", () => {
 
 describe("output mode choices", () => {
   it("offers Indexed first with a helper per mode from the current templates", () => {
-    expect(MODE_ORDER).toEqual(["indexed", "pseudonym", "label", "redact"]);
+    expect(MODE_ORDER).toEqual(["indexed", "label", "redact"]);
     const s = makeSettings();
     expect(modeHint("indexed", s)).toBe("[PERSON_NAME_1] — consistent token per person/company across all files");
     expect(modeHint("label", s)).toBe("[PERSON_NAME] — type only");
@@ -321,7 +319,6 @@ describe("output mode choices", () => {
     expect(modeHint("indexed", stored)).toMatch(/^\[PERSON_NAME_1\] — /);
     expect(modeHint("label", stored)).toBe("[PERSON_NAME] — type only");
     expect(modeHint("redact", s)).toBe("█████ / black boxes — irreversible");
-    expect(modeHint("pseudonym", s)).toBe("Realistic stand-ins, grammatically inflected");
   });
 });
 

@@ -1,4 +1,5 @@
 import { Download, PanelLeft, PanelRight, Replace, Search, Settings } from "lucide-react";
+import type { ReactNode } from "react";
 import { EndSessionButton, IncognitoButton, IncognitoPill, QuickDownloadButton } from "@/app/features/incognito";
 import { ProjectSwitcher } from "@/app/features/projects";
 import { useReviewTotal } from "@/app/features/review";
@@ -16,7 +17,7 @@ import { MQ_RIGHT_INLINE, showRightPanel, toggleLeftPanel, toggleRightPanel, use
 import { StorageIndicator } from "./StorageIndicator";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function Logo() {
+function Logo() {
   return (
     <span role="img" aria-label={BRAND.name} className="flex shrink-0 items-center text-text sm:pr-1">
       <svg aria-hidden="true" width="25" height="27" viewBox="0 0 36 38" className="sm:hidden">
@@ -29,10 +30,17 @@ export function Logo() {
   );
 }
 
-export function TopBar({ showPanelToggles, canExport }: { showPanelToggles: boolean; canExport: boolean }) {
-  const openDialog = useUi((s) => s.openDialog);
-  const incognito = isIncognito();
-  const compact = !useMediaQuery(MQ_RIGHT_INLINE);
+interface TopBarProps {
+  workspace: ReactNode;
+  compact: boolean;
+  showPanelToggles?: boolean;
+  incognito?: boolean;
+  search?: { label: string; key: string; onClick(): void };
+  menu?: ReactNode;
+  children?: ReactNode;
+}
+
+export function TopBar({ workspace, compact, showPanelToggles, incognito, search, menu, children }: TopBarProps) {
   return (
     <header
       data-workspace={incognito ? "incognito" : undefined}
@@ -54,85 +62,100 @@ export function TopBar({ showPanelToggles, canExport }: { showPanelToggles: bool
           />
         )}
         <Logo />
-        <span aria-hidden className="hidden select-none text-border-strong sm:inline">
-          /
-        </span>
-        {incognito ? <IncognitoPill /> : <ProjectSwitcher compact={compact} />}
+        {workspace && (
+          <span aria-hidden className="hidden select-none text-border-strong sm:inline">
+            /
+          </span>
+        )}
+        {workspace}
       </div>
 
-      {!compact && (
+      {!compact && search && (
         <button
           type="button"
-          onClick={() => openDialog("command")}
+          onClick={search.onClick}
           className="focus-ring group flex h-8 min-w-0 w-[min(380px,30vw)] items-center gap-2 rounded-md border border-border bg-bg px-2.5 text-[13px] text-muted transition-colors hover:border-border-strong hover:text-text"
         >
           <Search className="size-3.5" />
-          <span className="min-w-0 flex-1 truncate text-left">Search or jump to…</span>
-          <Kbd keys={["Mod", "K"]} />
+          <span className="min-w-0 flex-1 truncate text-left">{search.label}</span>
+          <Kbd keys={["Mod", search.key]} />
         </button>
       )}
 
       <div className={cn("flex items-center justify-end gap-1", compact ? "shrink-0" : "flex-1")}>
-        {!compact && (
-          <>
-            <ModelStatus />
-            {!incognito && <StorageIndicator />}
-            {!incognito && <IncognitoButton />}
-            <Separator orientation="vertical" className="mx-1 h-5" />
-            <Tooltip content="Restore agent reply">
-              <Button
-                id="restore-reply-action"
-                variant="secondary"
-                size="sm"
-                onClick={() => openDialog("restoreReply")}
-              >
-                <Replace /> <span className="max-xl:sr-only">Restore agent reply</span>
-              </Button>
-            </Tooltip>
-          </>
-        )}
-        {incognito ? (
-          <QuickDownloadButton compact={compact} />
-        ) : (
-          <Tooltip
-            content={
-              canExport ? (
-                <span className="flex items-center gap-2">
-                  Export documents <Kbd keys={["Mod", "E"]} />
-                </span>
-              ) : (
-                "Add documents to export"
-              )
-            }
-          >
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => canExport && openDialog("export")}
-              aria-label="Export"
-              aria-disabled={!canExport || undefined}
-              className={cn("aria-disabled:opacity-45", compact && "h-11 min-w-11")}
-            >
-              <Download /> <span className="hidden sm:inline">Export</span>
-            </Button>
-          </Tooltip>
-        )}
-        {!compact && (
-          <>
-            <IconButton
-              label="Settings"
-              shortcut={<Kbd keys={["Mod", ","]} />}
-              icon={<Settings />}
-              onClick={() => useUi.getState().openSettings()}
-            />
-            <ThemeToggle />
-            {incognito && <EndSessionButton />}
-          </>
-        )}
+        {children}
         {showPanelToggles && <ReviewPanelToggle compact={compact} />}
-        {compact && <MobileMenu incognito={incognito} canExport={canExport} />}
+        {menu}
       </div>
     </header>
+  );
+}
+
+export function BrowserTopBar({ showPanelToggles, canExport }: { showPanelToggles: boolean; canExport: boolean }) {
+  const openDialog = useUi((s) => s.openDialog);
+  const incognito = isIncognito();
+  const compact = !useMediaQuery(MQ_RIGHT_INLINE);
+  return (
+    <TopBar
+      compact={compact}
+      incognito={incognito}
+      showPanelToggles={showPanelToggles}
+      workspace={incognito ? <IncognitoPill /> : <ProjectSwitcher compact={compact} />}
+      search={{ label: "Search or jump to…", key: "K", onClick: () => openDialog("command") }}
+      menu={compact && <MobileMenu incognito={incognito} canExport={canExport} />}
+    >
+      {!compact && (
+        <>
+          <ModelStatus />
+          {!incognito && <StorageIndicator />}
+          {!incognito && <IncognitoButton />}
+          <Separator orientation="vertical" className="mx-1 h-5" />
+          <Tooltip content="Restore agent reply">
+            <Button id="restore-reply-action" variant="secondary" size="sm" onClick={() => openDialog("restoreReply")}>
+              <Replace /> <span className="max-xl:sr-only">Restore agent reply</span>
+            </Button>
+          </Tooltip>
+        </>
+      )}
+      {incognito ? (
+        <QuickDownloadButton compact={compact} />
+      ) : (
+        <Tooltip
+          content={
+            canExport ? (
+              <span className="flex items-center gap-2">
+                Export documents <Kbd keys={["Mod", "E"]} />
+              </span>
+            ) : (
+              "Add documents to export"
+            )
+          }
+        >
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => canExport && openDialog("export")}
+            aria-label="Export"
+            aria-disabled={!canExport || undefined}
+            className={cn("aria-disabled:opacity-45", compact && "h-11 min-w-11")}
+          >
+            <Download /> <span className="hidden sm:inline">Export</span>
+          </Button>
+        </Tooltip>
+      )}
+      {!compact && (
+        <>
+          <IconButton
+            label="Settings"
+            shortcut={<Kbd keys={["Mod", ","]} />}
+            icon={<Settings />}
+            onClick={() => useUi.getState().openSettings()}
+          />
+          <ThemeToggle />
+          {incognito && <EndSessionButton />}
+        </>
+      )}
+    </TopBar>
   );
 }
 

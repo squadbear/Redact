@@ -69,7 +69,7 @@ describe("stored Polish label names (removed option)", () => {
     });
     expect(files["umowa.anon.pdf"]).toContain(`[PERSON_NAME_${jan.index}] mieszka w [LOCATION_${city.index}].`);
     expect(files["umowa.anon.txt"]).toContain(`[PERSON_NAME_${jan.index}]`);
-    const key = JSON.parse(files["pseudonymization-key.json"]) as {
+    const key = JSON.parse(files["restoration-key.json"]) as {
       data: { mappings: Array<{ label: string; replacement: string }> };
     };
     expect(key.data.mappings.map((m) => m.replacement).sort()).toEqual(
@@ -100,8 +100,8 @@ describe("stored Polish label names (removed option)", () => {
     const jan = (await db.entities.where("projectId").equals(p.id).toArray()).find((e) => e.label === "PERSON_NAME")!;
     // Entities tab: makeSettings(project.settings.output); settings dialog: the stored object as is.
     expect(makeSettings(stored)).not.toHaveProperty("labelNames");
-    expect(replacementPreview(jan, makeSettings(stored)).text).toBe(`[PERSON_NAME_${jan.index}]`);
-    expect(replacementPreview(jan, makeSettings({ ...stored, mode: "label" })).text).toBe("[PERSON_NAME]");
+    expect(replacementPreview(jan, makeSettings(stored))).toBe(`[PERSON_NAME_${jan.index}]`);
+    expect(replacementPreview(jan, makeSettings({ ...stored, mode: "label" }))).toBe("[PERSON_NAME]");
     expect(modeHint("indexed", stored)).toMatch(/^\[PERSON_NAME_1\] — /);
     expect(modeHint("label", stored)).toBe("[PERSON_NAME] — type only");
     expect(samplePreview("indexed", stored)).toBe("[PERSON_NAME_1]");
@@ -120,11 +120,11 @@ describe("stored Polish label names (removed option)", () => {
     expect(legacyA.settings.output).toHaveProperty("labelNames"); // never mutates `cur`
 
     // Any settings write, output or not.
-    await updateProjectSettings(a.id, { pseudonymLocale: "en" });
+    await updateProjectSettings(a.id, { detection: { ...a.settings.detection, rules: false } });
     const afterA = (await db.projects.get(a.id))!.settings;
     expect(afterA.output).toEqual(clean);
     expect(afterA.output).not.toHaveProperty("labelNames");
-    expect(afterA.pseudonymLocale).toBe("en");
+    expect(afterA.detection.rules).toBe(false);
 
     const b = await createProject("B");
     const legacyB = await storeLegacy(b.id);

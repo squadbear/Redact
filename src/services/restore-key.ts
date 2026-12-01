@@ -7,7 +7,7 @@ export class KeyPassphraseRequiredError extends Error {
   }
 }
 
-const INVALID_KEY = "Choose a JSON or CSV pseudonymization key exported by Redact.";
+const INVALID_KEY = "Choose a JSON or CSV restoration key exported by Redact.";
 const invalid = (): never => {
   throw new Error(INVALID_KEY);
 };
@@ -54,7 +54,7 @@ function jsonAliases(parsed: unknown, exposed: Set<string>): ReplyAlias[] {
       !entity ||
       typeof entity.id !== "string" ||
       typeof entity.canonical !== "string" ||
-      typeof entity.pseudonym !== "string"
+      ("pseudonym" in entity && typeof entity.pseudonym !== "string")
     )
       return invalid();
     entities.set(entity.id, entity);

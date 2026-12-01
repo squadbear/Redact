@@ -60,7 +60,7 @@ describe("replacement text", () => {
     expect(cut?.size).toBe(6);
     expect(fitText(real, "[PERSON_NAME]", 1, 12, 6)).toBeNull();
   });
-  it("needs the font only for labels and pseudonyms", () => {
+  it("needs the font only for labels and plain text", () => {
     expect(needsReplacementFont([{ page: 0, quads: [], label: "[X]", style: "box" }])).toBe(false);
     expect(needsReplacementFont([{ page: 0, quads: [], label: "[X]", style: "label" }])).toBe(true);
     expect(needsReplacementFont([{ page: 0, quads: [], label: "[X]", area: true, style: "label" }])).toBe(false);
@@ -225,7 +225,38 @@ describe("hasUserUnit", () => {
 });
 
 describe("replacement text and output", () => {
-  it("draws labels and pseudonyms with the embedded font; the text is extractable; the font is embedded once", async () => {
+  it("uses spare box height for a complete review token and keeps it inside the original name's position", async () => {
+    const pdf = await PDFDocument.create();
+    const name = "Casey Samson Fisher";
+    const token = "[CRIMINAL_OFFENCE_DATA_12]";
+    pdf.addPage().drawText(`Filed by ${name}, per agreement.`, { x: 50, y: 600, size: 12 });
+    const bytes = await pdf.save();
+    const input = extractAll(pdfium, bytes);
+    const items = spanItems(
+      input,
+      needleSpans(input.text, [name]).map((s) => ({ ...s, label: token })),
+      "label",
+    );
+    const original = items[0].draw![0];
+    function tokenBox(minFontSize: number) {
+      const result = redactPdfiumSync(pdfium, bytes, items, { minFontSize });
+      const { text, pages } = extractAll(pdfium, result);
+      expect(text).toContain(token);
+      expect(text).toContain(", per agreement.");
+      expect(text).not.toContain(name);
+      const start = text.indexOf(token);
+      return spanToQuads(pages[0].geom, start, start + token.length)[0];
+    }
+    const normal = tokenBox(4);
+    const reviewed = tokenBox(0);
+    expect(reviewed[1] - reviewed[5]).toBeGreaterThan(1.3 * (normal[1] - normal[5]));
+    expect(reviewed[0]).toBeGreaterThanOrEqual(original[0]);
+    expect(reviewed[2]).toBeLessThanOrEqual(original[2]);
+    expect(reviewed[1]).toBeLessThanOrEqual(original[1]);
+    expect(reviewed[5]).toBeGreaterThanOrEqual(original[5]);
+  });
+
+  it("draws labels and plain text with the embedded font; the text is extractable; the font is embedded once", async () => {
     const d = await PDFDocument.create();
     const f = await d.embedFont(StandardFonts.Helvetica);
     for (let i = 0; i < 2; i++)
@@ -234,7 +265,7 @@ describe("replacement text and output", () => {
     const ex = extractAll(pdfium, bytes);
     const name = needleSpans(ex.text, ["Jan Testowy"]).map((s) => ({ ...s, label: "Osoba Łąkowa" }));
     const pesel = needleSpans(ex.text, ["44051401359"]).map((s) => ({ ...s, label: "[PERSON_IDENTIFIER]" }));
-    const items = [...spanItems(ex, name, "pseudonym"), ...spanItems(ex, pesel, "label")];
+    const items = [...spanItems(ex, name, "text"), ...spanItems(ex, pesel, "label")];
     const out = await redactPdfium(pdfium, bytes, items, { style: "label", font: replacementFont() });
     const text = outputText(pdfium, out);
     expect(text.match(/Osoba Łąkowa/g)?.length).toBe(2);

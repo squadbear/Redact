@@ -52,12 +52,3 @@ export function usePolled<T>(
   }, [ms, tick, ...deps]);
   return { value, error, refresh: useCallback(() => setTick((t) => t + 1), []) };
 }
-
-/** Value of `value` from the previous render. */
-export function usePrevious<T>(value: T): T | undefined {
-  const ref = useRef<T | undefined>(undefined);
-  useEffect(() => {
-    ref.current = value;
-  }, [value]);
-  return ref.current;
-}

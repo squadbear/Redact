@@ -340,7 +340,7 @@ async function render({ doc: id, pages, scale = 1, dpr = 2, returnBitmaps = true
  * PDFium true redaction the way the app exports (src/core/ingest/export.ts): removal quads from removalQuads() on the
  * kept geometry, drawn boxes unpadded, the clean output (scrub) or the edited file saved directly (scrub false).
  * mentions: [{page, text, k, label}] (GT) located in the kept PDFium geometry, or quadsOverride: [{page, quads, label}].
- * style: "box" (black box), "label" (dark box + white label), "pseudonym" (white box + black replacement text).
+ * style: "box" (black box), "label" (dark box + white label), "text" (white box + black replacement text).
  */
 async function redactDoc({ doc: id, mentions, quadsOverride, style = "label", scrub = true }) {
   const d = docs.get(id);
@@ -543,7 +543,7 @@ async function rasterRedact({
       : null;
     for (const it of items) {
       it.px.forEach((r, qi) => {
-        ctx2.fillStyle = style === "pseudonym" || style === "white" ? "#fff" : "#1f1f1f";
+        ctx2.fillStyle = style === "text" || style === "white" ? "#fff" : "#1f1f1f";
         ctx2.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
         if (style !== "box" && style !== "white" && qi === 0 && it.label) {
           const h = r[3] - r[1],
@@ -553,7 +553,7 @@ async function rasterRedact({
           const tw = ctx2.measureText(it.label).width;
           if (tw > w * 0.96) size = Math.max(4 * scale, (size * (w * 0.96)) / tw);
           ctx2.font = `${size}px sans-serif`;
-          ctx2.fillStyle = style === "pseudonym" ? "#000" : "#fff";
+          ctx2.fillStyle = style === "text" ? "#000" : "#fff";
           ctx2.textBaseline = "middle";
           ctx2.fillText(it.label, r[0] + w * 0.02, (r[1] + r[3]) / 2, w * 0.96);
         }

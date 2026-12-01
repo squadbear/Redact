@@ -1,23 +1,17 @@
-// Regressions found in review of the "indexed by default" + incognito change:
-//   1. DB v3 migration must keep "pseudonym" for collections whose users edited / locked realistic pseudonyms (only
-//      settings.output used to be compared with the old default).
-//   2. The export key file follows the export's mode override: "Export → Output mode: Pseudonym + key file" on an
-//      Indexed collection must map originals to the pseudonyms written into the documents (JSON and CSV).
-//   3. Incognito quick download of a PDF with a scanned page (no text layer, not blacked out) is not a silent
-//      one-click "Download redacted" (repro in a real browser: edge-02-zeskanowana-strona-pl.pdf).
+// Migration, exported restoration keys and incognito scan handling.
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
 import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clearDb, makeFile, resetFakes } from "./services-fakes";
 
-// Real entity service (pseudonyms, key file); only the workers are faked.
+// Real entity service (tokens and restoration key); only the workers are faked.
 vi.mock("@/services/documents", async () => (await import("./services-fakes")).documentsModule);
 vi.mock("@/services/inference", async () => (await import("./services-fakes")).inferenceModule);
 
 import { quickDownloadPlan } from "@/app/features/incognito/quick-export";
-import type { DocumentRecord, EntityRecord, ExportOptions, ProjectRecord } from "@/services/contracts";
-import { LEGACY_DEFAULT_OUTPUT_V2, PseudoanoDB } from "@/services/db";
+import type { DocumentRecord, ExportOptions } from "@/services/contracts";
+import { PseudoanoDB } from "@/services/db";
 import { exportDocuments } from "@/services/export";
 import { __resetPipelineForTests, addFiles, whenIdle } from "@/services/pipeline";
 import { createProject, defaultProjectSettings } from "@/services/project";
@@ -42,25 +36,33 @@ const V2 = {
   resolvers: "projectId",
 };
 
-describe("DB v3 migration vs. collections that rely on realistic pseudonyms", () => {
-  it("keeps 'pseudonym' for a collection whose user locked / edited an entity's pseudonym", async () => {
+describe("migration of saved output settings", () => {
+  it("converts custom replacements to numbered tokens and keeps existing entity indices and other overrides", async () => {
     const name = "pseudoano-review-migration-" + Math.random().toString(36).slice(2);
     const old = new Dexie(name);
     old.version(1).stores({ ...V2, documents: "id, projectId, [projectId+addedAt], status" });
     old.version(2).stores({ documents: V2.documents });
     await old.open();
-    const project: ProjectRecord = {
+    const project = {
       id: "edited",
       name: "Sprawa",
       createdAt: 1,
       updatedAt: 1,
       secret: "s",
       allowList: [],
-      // Output settings never touched (still the pre-v3 default) ...
-      settings: { ...defaultProjectSettings(), output: structuredClone(LEGACY_DEFAULT_OUTPUT_V2) },
+      settings: {
+        ...defaultProjectSettings(),
+        pseudonymLocale: "pl",
+        output: {
+          ...defaultProjectSettings().output,
+          mode: "pseudonym",
+          dates: { shift: true },
+          perLabel: { PERSON_NAME: "pseudonym", EMAIL_ADDRESS: "redact" },
+        },
+      },
     };
-    // ... but the user typed and locked a pseudonym in the entity panel (only used in "pseudonym" mode).
-    const entity: EntityRecord = {
+    // Earlier builds also stored manually assigned substitutes with the entity.
+    const entity = {
       id: "e1",
       projectId: "edited",
       label: "PERSON_NAME",
@@ -74,14 +76,25 @@ describe("DB v3 migration vs. collections that rely on realistic pseudonyms", ()
     };
     await old.table("projects").add(project);
     await old.table("entities").add(entity);
+    await old
+      .table("resolvers")
+      .add({ projectId: project.id, resolver: {}, registry: { weak: ["example"] }, updatedAt: 1 });
     old.close();
 
     const upgraded = new PseudoanoDB(name);
     await upgraded.open();
     const p = await upgraded.projects.get("edited");
-    upgraded.close();
-    // Was "indexed": exports then showed "[PERSON_NAME_1]" instead of the locked "Adam Nowak", without notice.
-    expect(p!.settings.output.mode).toBe("pseudonym");
+    expect(p!.settings.output.mode).toBe("indexed");
+    expect(p!.settings.output.perLabel).toMatchObject({
+      DATE_TIME: "label",
+      HEALTH_DATA: "label",
+      PERSON_NAME: "indexed",
+      EMAIL_ADDRESS: "redact",
+    });
+    expect(p!.settings).not.toHaveProperty("pseudonymLocale");
+    expect((await upgraded.entities.get("e1"))?.index).toBe(1);
+    expect((await upgraded.resolvers.get(project.id))?.weak).toEqual(["example"]);
+    await upgraded.delete();
   });
 });
 
@@ -105,24 +118,23 @@ describe("export key file vs. the export's mode override", () => {
     ]);
     await whenIdle();
 
-    // Export dialog: Output mode "Pseudonym" + JSON key file (the smoke test's path).
+    // Override the collection’s numbered tokens for this export.
     const s = await exportDocuments(p.id, {
       ...OPTS,
       docIds: accepted,
-      mode: "pseudonym",
+      mode: "label",
       includeKey: { format: "json" },
     });
     const zip = unzipSync(new Uint8Array(await s.blob.arrayBuffer()));
     const exported = strFromU8(zip["umowa.anon.pdf"]);
-    const key = JSON.parse(strFromU8(zip["pseudonymization-key.json"])) as {
+    const key = JSON.parse(strFromU8(zip["restoration-key.json"])) as {
       data: { mappings: Array<{ original: string; replacement: string }> };
     };
     const jan = key.data.mappings.find((m) => m.original === "Jan Kowalski");
     expect(jan).toBeTruthy();
     expect(exported).not.toContain("Jan Kowalski");
-    // Was: the key said "[PERSON_NAME_1]" while the document contained the realistic pseudonym.
     expect(exported).toContain(jan!.replacement);
-    expect(key.data).toMatchObject({ mode: "pseudonym" });
+    expect(key.data).toMatchObject({ mode: "label" });
   });
 
   it("CSV key too, and without an override the collection's own mode", async () => {
@@ -140,18 +152,18 @@ describe("export key file vs. the export's mode override", () => {
     const s = await exportDocuments(p.id, {
       ...OPTS,
       docIds: accepted,
-      mode: "pseudonym",
+      mode: "label",
       includeKey: { format: "csv" },
     });
     const zip = unzipSync(new Uint8Array(await s.blob.arrayBuffer()));
     const exported = strFromU8(zip["pismo.anon.pdf"]);
-    const [, replacement] = csvRow(strFromU8(zip["pseudonymization-key.csv"]).replace(/^\uFEFF/, ""));
-    expect(replacement).not.toMatch(/^\[/);
+    const [, replacement] = csvRow(strFromU8(zip["restoration-key.csv"]).replace(/^\uFEFF/, ""));
+    expect(replacement).toBe("[PERSON_NAME]");
     expect(exported).toContain(replacement);
 
     const own = await exportDocuments(p.id, { ...OPTS, docIds: accepted, includeKey: { format: "csv" } });
     const ownZip = unzipSync(new Uint8Array(await own.blob.arrayBuffer()));
-    const [, indexed] = csvRow(strFromU8(ownZip["pseudonymization-key.csv"]).replace(/^\uFEFF/, ""));
+    const [, indexed] = csvRow(strFromU8(ownZip["restoration-key.csv"]).replace(/^\uFEFF/, ""));
     expect(indexed).toBe("[PERSON_NAME_1]");
     expect(strFromU8(ownZip["pismo.anon.pdf"])).toContain("[PERSON_NAME_1]");
   });

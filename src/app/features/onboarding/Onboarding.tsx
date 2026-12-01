@@ -10,7 +10,13 @@ import { BRAND, MODEL_CREDIT } from "@/config/brand";
 import { LIMITS } from "@/config/limits";
 
 /** Big file dropzone shared by the collection and incognito empty states. */
-export function Dropzone({ title = "Drop PDF, DOCX, text or Markdown files" }: { title?: string }) {
+export function Dropzone({
+  title = "Drop PDF, DOCX, text or Markdown files",
+  onChoose = openFilePicker,
+}: {
+  title?: string;
+  onChoose?(): void;
+}) {
   const [over, setOver] = useState(false);
   const onDrop = (e: DragEvent) => {
     // The window-level DropOverlay handles the drop; this only drives the hover style.
@@ -20,7 +26,7 @@ export function Dropzone({ title = "Drop PDF, DOCX, text or Markdown files" }: {
   return (
     <button
       type="button"
-      onClick={openFilePicker}
+      onClick={onChoose}
       onDragEnter={() => setOver(true)}
       onDragLeave={() => setOver(false)}
       onDragOver={(e) => e.preventDefault()}
@@ -45,9 +51,11 @@ export function Dropzone({ title = "Drop PDF, DOCX, text or Markdown files" }: {
         <Button asChild variant="primary" size="md">
           <span>Choose files</span>
         </Button>
-        <span className="hidden items-center gap-1 sm:inline-flex">
-          or press <Kbd keys={["Mod", "O"]} />
-        </span>
+        {onChoose === openFilePicker && (
+          <span className="hidden items-center gap-1 sm:inline-flex">
+            or press <Kbd keys={["Mod", "O"]} />
+          </span>
+        )}
       </span>
       <span className="tnum text-xs text-muted/90">
         Up to {formatInt(LIMITS.maxPagesPerDocument)} pages · PDF ≤ {formatBytes(LIMITS.maxPdfBytes, 0)} · DOCX ≤{" "}
@@ -57,38 +65,50 @@ export function Dropzone({ title = "Drop PDF, DOCX, text or Markdown files" }: {
   );
 }
 
-/** First-run / empty-collection screen: what the app does in one sentence, and the dropzone. */
-export function Onboarding() {
+export function StartScreen({
+  title,
+  description,
+  children,
+  footer,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-6 px-6 py-8">
         <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance">
-            Redact personal data from PDF and Word documents
-          </h1>
-          <p className="text-[14px] leading-relaxed text-muted text-pretty">
-            Names, IDs, addresses and contact details (PII) are replaced with consistent placeholders before you share
-            files or give them to ChatGPT, Claude or another AI assistant.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance">{title}</h1>
+          <p className="text-[14px] leading-relaxed text-muted text-pretty">{description}</p>
         </header>
-
-        <div className="flex flex-col gap-2.5">
-          <Dropzone />
-          <DropzoneCaption>
-            One file only?
-            <button
-              type="button"
-              onClick={openIncognito}
-              className="focus-ring rounded font-medium text-accent underline-offset-2 hover:underline"
-            >
-              Open an incognito tab
-            </button>
-          </DropzoneCaption>
-        </div>
-
-        <Credits />
+        <div className="flex flex-col gap-2.5">{children}</div>
+        {footer}
       </div>
     </div>
+  );
+}
+
+export function Onboarding() {
+  return (
+    <StartScreen
+      title="Redact personal data from PDF and Word documents"
+      description="Names, IDs, addresses and contact details (PII) are replaced with consistent placeholders before you share files or give them to ChatGPT, Claude or another AI assistant."
+      footer={<Credits />}
+    >
+      <Dropzone />
+      <DropzoneCaption>
+        One file only?
+        <button
+          type="button"
+          onClick={openIncognito}
+          className="focus-ring rounded font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Open an incognito tab
+        </button>
+      </DropzoneCaption>
+    </StartScreen>
   );
 }
 
@@ -108,6 +128,7 @@ export function Credits() {
         Detection model by <TextLink href={MODEL_CREDIT.authorUrl}>{MODEL_CREDIT.author}</TextLink>
       </span>
       <TextLink href="/guides/">Redaction guides</TextLink>
+      <TextLink href="/guides/redact-documents-from-your-terminal/">Use Redact with npx</TextLink>
       <button
         type="button"
         onClick={() => useUi.getState().openSettings("about")}

@@ -155,7 +155,7 @@ export function CommandPalette() {
                   </Item>
                   <Item
                     value="restore agent reply"
-                    keywords={["pseudonym", "placeholder", "markdown", "original names", "CSV", "JSON", "key file"]}
+                    keywords={["placeholder", "markdown", "original names", "CSV", "JSON", "key file"]}
                     icon={<Replace />}
                     onSelect={run(() => openDialog("restoreReply"))}
                   >
@@ -278,7 +278,7 @@ export function CommandPalette() {
                     Detection settings
                   </Item>
                   <Item
-                    value="output settings pseudonym redact mode"
+                    value="output settings placeholder redact mode"
                     icon={<SlidersHorizontal />}
                     onSelect={settings("output")}
                   >

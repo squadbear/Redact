@@ -1,6 +1,6 @@
 // Entities tab view model: grouping, filtering, row flattening (for the virtualizer) and replacement previews.
 
-import { actionFor, labelText, NO_SURROGATE, type PseudoSettings, redactText } from "@/core/pseudo/policy";
+import { type PseudoSettings, renderReplacement } from "@/core/pseudo/policy";
 import { LABEL_GROUP, type LabelGroup, type PiiLabel } from "@/core/types";
 
 export interface EntityLike {
@@ -8,7 +8,6 @@ export interface EntityLike {
   label: PiiLabel;
   canonical: string;
   variants: string[];
-  pseudonym: string;
   index: number;
   mentionCount: number;
   docCount: number;
@@ -23,11 +22,11 @@ export interface EntityGroup<E extends EntityLike> {
 
 const fold = (s: string) => s.toLocaleLowerCase("pl").normalize("NFD").replace(/\p{M}/gu, "");
 
-/** Case/diacritics-insensitive filter over canonical, variants, pseudonym and label id. */
+/** Case/diacritics-insensitive filter over canonical, variants and label id. */
 export function entityMatches(e: EntityLike, query: string): boolean {
   const q = fold(query.trim());
   if (!q) return true;
-  if (fold(e.canonical).includes(q) || fold(e.pseudonym).includes(q) || e.label.toLowerCase().includes(q)) return true;
+  if (fold(e.canonical).includes(q) || e.label.toLowerCase().includes(q)) return true;
   return e.variants.some((v) => fold(v).includes(q));
 }
 
@@ -94,36 +93,7 @@ export function rangeIds<E extends EntityLike>(rows: readonly EntityRow<E>[], fr
   return ids.slice(s, e + 1);
 }
 
-export interface ReplacementPreview {
-  /** Text the entity is replaced with in exports ("Adam Nowak", "[PERSON_NAME_3]", "█████"), or null when kept. */
-  text: string | null;
-  /** The entity's pseudonym is what gets used (so editing it changes the output). */
-  editable: boolean;
-}
-
 /** What the export will put in place of the entity's canonical form, under the project's output settings. */
-export function replacementPreview(e: EntityLike, s: PseudoSettings): ReplacementPreview {
-  if (e.ignored) return { text: null, editable: false };
-  const action = actionFor(e.label, s);
-  switch (action) {
-    case "keep":
-      return { text: null, editable: false };
-    case "redact":
-      return { text: redactText(e.canonical, s), editable: false };
-    case "label":
-      return { text: labelText(e.label, s), editable: false };
-    case "indexed":
-      return { text: labelText(e.label, s, e.index), editable: false };
-    case "pseudonym": {
-      const fb = s.pseudonymFallback;
-      const fallback =
-        fb === "redact" ? redactText(e.canonical, s) : labelText(e.label, s, fb === "indexed" ? e.index : undefined);
-      if (NO_SURROGATE.has(e.label)) return { text: fallback, editable: false };
-      // Dates / amounts are computed per mention (shift / scale), not from the entity pseudonym.
-      if (COMPUTED.has(e.label)) return { text: e.pseudonym || fallback, editable: false };
-      return { text: e.pseudonym || fallback, editable: true };
-    }
-  }
+export function replacementPreview(e: EntityLike, s: PseudoSettings): string | null {
+  return renderReplacement({ text: e.canonical, label: e.label, entity: e }, s);
 }
-
-const COMPUTED: ReadonlySet<PiiLabel> = new Set<PiiLabel>(["DATE_TIME", "DATE_OF_BIRTH", "FINANCIAL_AMOUNT"]);

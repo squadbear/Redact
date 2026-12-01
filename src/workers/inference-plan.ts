@@ -34,6 +34,35 @@ export interface GpuProbe {
   reason?: string;
 }
 
+interface GpuAdapterLike {
+  features: { has(f: string): boolean };
+  info?: { vendor?: string; architecture?: string };
+}
+interface GpuLike {
+  requestAdapter(opts?: { powerPreference?: string }): Promise<GpuAdapterLike | null>;
+}
+
+export async function probeGpu(): Promise<GpuProbe> {
+  const gpu = (navigator as Navigator & { gpu?: GpuLike }).gpu;
+  if (!gpu) return { available: false, f16: false, reason: "WebGPU is not available in this browser" };
+  try {
+    const a = await gpu.requestAdapter({ powerPreference: "high-performance" });
+    if (!a) return { available: false, f16: false, reason: "WebGPU adapter unavailable" };
+    return {
+      available: true,
+      f16: a.features.has("shader-f16"),
+      vendor: a.info?.vendor,
+      architecture: a.info?.architecture,
+    };
+  } catch (e) {
+    return {
+      available: false,
+      f16: false,
+      reason: `WebGPU adapter request failed: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+}
+
 /** Ordered list of (backend, variant) to try. Throws if an explicit request can never be satisfied. */
 export function planCandidates(opts: InferenceInitOptions, gpu: GpuProbe): { list: Candidate[]; note?: string } {
   const backend = opts.backend ?? "auto";

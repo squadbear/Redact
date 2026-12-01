@@ -79,7 +79,6 @@ const ent = (id: string, over: Partial<EntityLike> = {}): EntityLike => ({
   label: "PERSON_NAME",
   canonical: id,
   variants: [],
-  pseudonym: "Adam Nowak",
   index: 1,
   mentionCount: 1,
   docCount: 1,
@@ -91,7 +90,6 @@ describe("entities model", () => {
     const e = ent("Jan Kowalski", { variants: ["jana kowalskiego", "Żaneta"] });
     expect(entityMatches(e, "kowalskiego")).toBe(true);
     expect(entityMatches(e, "zaneta")).toBe(true);
-    expect(entityMatches(e, "nowak")).toBe(true); // pseudonym
     expect(entityMatches(e, "xyz")).toBe(false);
   });
 
@@ -112,20 +110,15 @@ describe("entities model", () => {
 
   it("previews replacements per output mode", () => {
     const e = ent("Jan Kowalski", { index: 3 });
-    // Default output (indexed): a numbered token, not editable; pseudonyms are what the user can edit.
-    expect(replacementPreview(e, makeSettings())).toEqual({ text: "[PERSON_NAME_3]", editable: false });
-    expect(replacementPreview(e, makeSettings({ mode: "pseudonym" }))).toEqual({ text: "Adam Nowak", editable: true });
-    expect(replacementPreview(e, makeSettings({ mode: "indexed" })).text).toBe("[PERSON_NAME_3]");
-    expect(replacementPreview(e, makeSettings({ mode: "label" })).text).toBe("[PERSON_NAME]");
+    expect(replacementPreview(e, makeSettings())).toBe("[PERSON_NAME_3]");
+    expect(replacementPreview(e, makeSettings({ mode: "indexed" }))).toBe("[PERSON_NAME_3]");
+    expect(replacementPreview(e, makeSettings({ mode: "label" }))).toBe("[PERSON_NAME]");
     // Polish label names stored by older builds are ignored: the English token.
     const stored = { ...makeSettings({ mode: "label" }), labelNames: { PERSON_NAME: "OSOBA" } } as PseudoSettings;
-    expect(replacementPreview(e, makeSettings(stored)).text).toBe("[PERSON_NAME]");
-    expect(replacementPreview(e, makeSettings({ mode: "redact" })).text).toBe("███ ████████");
-    expect(replacementPreview({ ...e, ignored: true }, makeSettings()).text).toBeNull();
-    expect(replacementPreview(ent("x", { label: "DATE_TIME" }), makeSettings()).text).toBeNull(); // kept by default
-    expect(replacementPreview(ent("x", { label: "HEALTH_DATA" }), makeSettings({ mode: "pseudonym" })).editable).toBe(
-      false,
-    );
+    expect(replacementPreview(e, makeSettings(stored))).toBe("[PERSON_NAME]");
+    expect(replacementPreview(e, makeSettings({ mode: "redact" }))).toBe("███ ████████");
+    expect(replacementPreview({ ...e, ignored: true }, makeSettings())).toBeNull();
+    expect(replacementPreview(ent("x", { label: "DATE_TIME" }), makeSettings())).toBeNull(); // kept by default
   });
 });
 

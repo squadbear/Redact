@@ -17,8 +17,8 @@ import {
   dropProjectEntityState,
   flushEntityState,
   search,
+  setEntityIgnored,
   setMentionStatus,
-  setPseudonym,
 } from "@/services/entities";
 import {
   __resetPipelineForTests,
@@ -182,7 +182,7 @@ describe("cross-tab delete channel", () => {
 });
 
 describe("entity-service calls that overlap services.deleteProject", () => {
-  for (const mode of ["pseudonym", "indexed"] as const) {
+  for (const mode of ["redact", "indexed"] as const) {
     it(`write nothing back for the deleted collection (${mode})`, async () => {
       for (let run = 0; run < 5; run++) {
         const p = await createProject(`P${run}`);
@@ -263,11 +263,10 @@ describe("startup sweep of orphaned rows", () => {
       canonical: "x",
       variants: ["x"],
       index: 1,
-      pseudonym: "y",
       mentionCount: 1,
       docCount: 1,
     } as never);
-    await db.resolvers.put({ projectId: "gone-project", resolver: {}, registry: {}, updatedAt: 1 });
+    await db.resolvers.put({ projectId: "gone-project", resolver: {}, updatedAt: 1 });
 
     expect(await sweepOrphans()).toBe(3); // gone-doc, orphan-doc, gone-project (entities + resolver)
     expect(await docRows("gone-doc")).toEqual(NOTHING);
@@ -289,7 +288,7 @@ describe("startup sweep of orphaned rows", () => {
 
 // Regression (review finding): removing one document must drop only the entities that document emptied. Entities of
 // documents being re-processed (all of them after "Reprocess all", or one whose re-processing was cancelled) and
-// entities a rejected mention points at keep their ids, numbers and the pseudonyms the user typed.
+// entities a rejected mention points at keep their ids, numbers and their review decisions.
 describe("removing one document keeps the entities other documents still need", () => {
   async function twoDocs() {
     const p = await createProject("Case");
@@ -304,7 +303,7 @@ describe("removing one document keeps the entities other documents still need", 
     const loc = ents.find((e) => e.label === "LOCATION")!;
     const person = ents.find((e) => e.label === "PERSON_NAME")!;
     expect(ents.some((e) => e.label === "EMAIL_ADDRESS")).toBe(true);
-    await setPseudonym(loc.id, "Gdańsku");
+    await setEntityIgnored(loc.id, true);
     return { p, a, b, loc, person };
   }
 
@@ -315,7 +314,7 @@ describe("removing one document keeps the entities other documents still need", 
   ) {
     await flushEntityState();
     const after = await db.entities.where("projectId").equals(projectId).toArray();
-    expect(after.find((e) => e.id === loc.id)).toMatchObject({ index: loc.index, pseudonym: "Gdańsku" });
+    expect(after.find((e) => e.id === loc.id)).toMatchObject({ index: loc.index, ignored: true });
     expect(after.find((e) => e.id === person.id)?.index).toBe(person.index);
     expect(after.some((e) => e.label === "EMAIL_ADDRESS")).toBe(false); // the removed document's own entity
     expect(after).toHaveLength(2);

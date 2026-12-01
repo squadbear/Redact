@@ -51,6 +51,10 @@ export async function addFilesWithFeedback(files: File[]): Promise<string[]> {
 
 /** Opens the native file picker (multiple PDF, DOCX, text and Markdown files) and adds the chosen files. */
 export function openFilePicker(): void {
+  chooseFiles((files) => void addFilesWithFeedback(files));
+}
+
+export function chooseFiles(onFiles: (files: File[]) => void): void {
   const input = document.createElement("input");
   input.type = "file";
   input.multiple = true;
@@ -61,7 +65,7 @@ export function openFilePicker(): void {
     () => {
       const files = Array.from(input.files ?? []);
       input.remove();
-      void addFilesWithFeedback(files);
+      onFiles(files);
     },
     { once: true },
   );

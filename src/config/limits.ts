@@ -35,5 +35,3 @@ export const LIMITS = {
   /** Unload the model after this much idle time to give back ~1.5-3 GB of memory (0 = never). */
   modelIdleUnloadMs: 10 * 60 * 1000,
 } as const;
-
-export type Limits = typeof LIMITS;

@@ -6,7 +6,7 @@
 //   box          true redaction (glyphs and picture pixels under the boxes removed from the content) + black boxes;
 //                the output is a rebuilt document holding only the page contents (no metadata, attachments,
 //                scripts, forms, annotations, earlier revisions or unreferenced objects)
-//   replacement  true redaction + replacement text: pseudonyms on white (reads like the original), [LABELS] on dark
+//   replacement  true redaction + replacement text: custom placeholder text on white, bracketed labels on dark
 //                boxes, block-character redactions as black boxes
 //   raster       true redaction as in "replacement", then every page is rendered to JPEG and a new image-only PDF is
 //                built (no text, fonts, metadata or hidden objects survive)
@@ -14,6 +14,7 @@
 // drawn as black boxes; the self-check then counts text still extractable under a box as a leak.
 import type { ExportReplacement, ExportRequest, ExportResult } from "../../services/contracts";
 import { extractDocx, openDocx, rewriteDocx, validateDocxPackage } from "../docx";
+import { AREA_TEXT_MARK, areaTextRanges, withAreaMasks } from "../pdf/areas";
 import { normalizeRect, type PageGeometry, quadBounds, type Rect, rectToQuad, spanToQuads } from "../pdf/geometry";
 import {
   applyRedactions,
@@ -38,6 +39,7 @@ import {
 } from "../pdf/pdfium";
 import { ExportError } from "./errors";
 import { openPdf, pageList } from "./pdf";
+import { reviewedPdfPages } from "./request-text";
 import { checkAreaLeaks, checkLeaks, type OutputPage } from "./verify";
 
 export type ExportProgress = (done: number, total: number) => void;
@@ -95,12 +97,24 @@ export function styleFor(replacement: string): RedactStyle {
   const t = replacement.trim();
   if (!t || /^[█▇■▮▉\s]+$/.test(t)) return "box";
   if (/^\[[^\]]*\]$/.test(t)) return "label";
-  return "pseudonym";
+  return "text";
 }
 
 // ------------------------------------------------------------------------------------------------- TXT ----------
 
-export function exportText(req: Pick<ExportRequest, "text" | "replacements">): ExportResult {
+/** Only complete assigned tokens present in a delivered file can be used to restore a reply. */
+function issuedTokens(req: Pick<ExportRequest, "reviewedCopy" | "replacements">, ...outputs: string[]) {
+  if (!req.reviewedCopy) return {};
+  const candidates = new Set(req.replacements.map((r) => r.replacement));
+  const found = new Set<string>();
+  for (const output of outputs)
+    for (const m of output.matchAll(/\[[A-Z][A-Z0-9_]*_\d+\]/g)) {
+      if (candidates.has(m[0])) found.add(m[0]);
+    }
+  return { issuedTokens: [...found] };
+}
+
+export function exportText(req: Pick<ExportRequest, "text" | "replacements" | "reviewedCopy">): ExportResult {
   const t0 = now();
   const warnings: string[] = [];
   const reps = normalizeReplacements(req.replacements, req.text, warnings);
@@ -110,6 +124,7 @@ export function exportText(req: Pick<ExportRequest, "text" | "replacements">): E
   return {
     bytes: new TextEncoder().encode(output),
     mime: "text/plain;charset=utf-8",
+    ...issuedTokens(req, output),
     verify,
     warnings,
     ms: now() - t0,
@@ -123,6 +138,17 @@ export async function exportDocx(req: ExportRequest, onProgress?: ExportProgress
   const warnings: string[] = [];
   const reps = normalizeReplacements(req.replacements, req.text, warnings);
   const doc = await openDocx(new Uint8Array(req.bytes));
+  if (req.reviewedCopy) {
+    const entries = doc.zip.entries;
+    if (entries.some(({ name }) => /(?:^|\/)(?:embeddings\/|activeX\/|vbaProject\.bin$)/i.test(name)))
+      throw new ExportError("Remove embedded objects or macros in Word before downloading a reviewed copy.");
+    if (doc.extraction.warnings.some((warning) => warning.includes("w:altChunk")))
+      throw new ExportError(
+        "This Word document contains imported content that cannot be reviewed. Expand or remove it in Word.",
+      );
+    if (doc.extraction.stats.hasImages)
+      warnings.push("Embedded images are included. Check their contents in the original.");
+  }
   if (doc.extraction.text !== req.text) {
     throw new ExportError(
       "The Word document's text differs from the analysed text (the file or the extractor changed). Re-process the document and export again.",
@@ -142,6 +168,8 @@ export async function exportDocx(req: ExportRequest, onProgress?: ExportProgress
   if (res.skipped.length)
     warnings.push(`${res.skipped.length} replacement(s) covered only layout characters and changed nothing.`);
   const problems = await validateDocxPackage(res.bytes);
+  if (req.reviewedCopy && problems.length)
+    throw new ExportError("The exported Word file failed its structure check. Re-save the original in Word and retry.");
   if (problems.length)
     warnings.push(
       `The exported DOCX failed a structure check (${problems.slice(0, 3).join("; ")}). Word may report a problem when opening it.`,
@@ -152,6 +180,7 @@ export async function exportDocx(req: ExportRequest, onProgress?: ExportProgress
   return {
     bytes: res.bytes,
     mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ...issuedTokens(req, out.text),
     verify,
     warnings,
     ms: now() - t0,
@@ -168,7 +197,7 @@ export function pdfRedactionItems(
   pages: readonly ExportPage[],
   reps: readonly ExportReplacement[],
   style: "box" | "replacement" | "raster",
-): { items: RedactionItem[]; unlocated: number } {
+) {
   const sorted = [...pages].sort((a, b) => a.start - b.start);
   for (const p of sorted) {
     if (p.geom.charLine.length !== p.end - p.start) {
@@ -194,6 +223,7 @@ export function pdfRedactionItems(
     return lo;
   };
   const items: RedactionItem[] = [];
+  const labelItems = new Map<number, RedactionItem>();
   let unlocated = 0;
   for (const r of reps) {
     let labelled = false,
@@ -209,18 +239,20 @@ export function pdfRedactionItems(
       if (!quads.length) continue;
       located = true;
       const itemStyle: RedactStyle = style === "box" ? "box" : styleFor(r.replacement);
-      items.push({
+      const item: RedactionItem = {
         page: p.index,
         quads,
         draw: spanToQuads(g, s, e),
         label: itemStyle !== "box" && !labelled ? r.replacement : undefined,
         style: itemStyle,
-      });
+      };
+      items.push(item);
+      if (item.label) labelItems.set(r.start, item);
       labelled = true;
     }
     if (!located && /[\p{L}\p{N}]/u.test(text.slice(r.start, r.end))) unlocated++;
   }
-  return { items, unlocated };
+  return { items, labelItems, unlocated };
 }
 
 // ---- area redaction: engine-independent.
@@ -245,7 +277,7 @@ export function pdfAreaItems(
 }
 
 /**
- * A replacement drawn under an area box would put its text (label, pseudonym) back under the box: such items lose
+ * A replacement drawn under an area box would put its replacement text back under the box: such items lose
  * their label and become plain black boxes. Returns how many were changed.
  */
 export function dropLabelsUnderAreas(items: RedactionItem[], areaItems: readonly RedactionItem[]): number {
@@ -285,6 +317,53 @@ export interface ExportEnv {
 /** Text of every page of a PDF as the ingest extractor sees it (+ remaining metadata values), for the leak check. */
 export function pdfOutputText(pdfium: Pdfium, bytes: Uint8Array): string {
   return pdfOutput(pdfium, bytes).text;
+}
+
+function reviewedPdfMarkdown(
+  pdfium: Pdfium,
+  req: ExportRequest,
+  opts: NonNullable<ExportRequest["pdf"]>,
+  replacements: ExportReplacement[],
+  labelItems: ReadonlyMap<number, RedactionItem>,
+): string {
+  // A token may occur several times. A box can suppress just one occurrence of it in the PDF.
+  const marked = replacements.map(({ start, end }) => ({
+    start,
+    end,
+    replacement: labelItems.get(start)?.label ?? AREA_TEXT_MARK,
+  }));
+  const areas = areaTextRanges(req.text, opts.pages, opts.areas ?? [], "touch");
+  const edits = withAreaMasks(marked, areas);
+  const pages = reviewedPdfPages(
+    pdfium,
+    new Uint8Array(req.bytes),
+    { maxPages: opts.pages.length, maxChars: req.text.length },
+    { nativeText: req.text, excludedPages: opts.redactFullPages },
+  );
+  const sections: string[] = [];
+  let firstEdit = 0;
+  for (const page of pages) {
+    const heading = `### Page ${page.index + 1}`;
+    if (page.reason) {
+      sections.push(`${heading}\n\nText omitted (${page.reason}).`);
+      continue;
+    }
+    const pageEnd = page.start + page.text.length;
+    let pos = 0;
+    const pieces: string[] = [];
+    while (firstEdit < edits.length && edits[firstEdit].end <= page.start) firstEdit++;
+    for (let i = firstEdit; i < edits.length && edits[i].start < pageEnd; i++) {
+      const edit = edits[i];
+      pieces.push(page.text.slice(pos, Math.max(pos, edit.start - page.start)));
+      pieces.push(edit.start >= page.start && edit.end <= pageEnd ? edit.replacement : AREA_TEXT_MARK);
+      pos = Math.min(edit.end, pageEnd) - page.start;
+    }
+    pieces.push(page.text.slice(pos));
+    // An indented Markdown block preserves the PDF's lines and keeps literal links and markup as ordinary text.
+    sections.push(`${heading}\n\n${pieces.join("").replace(/^/gm, "    ")}`);
+    if (page.images) sections.push("See the PDF for images on this page.");
+  }
+  return sections.join("\n\n");
 }
 
 /**
@@ -329,7 +408,9 @@ export async function exportPdf(
       "The PDF layout is missing from the export request. Re-process the document and export again.",
     );
   const reps = normalizeReplacements(req.replacements, req.text, warnings);
-  const { items, unlocated } = pdfRedactionItems(req.text, opts.pages, reps, opts.style);
+  const { items, labelItems, unlocated } = pdfRedactionItems(req.text, opts.pages, reps, opts.style);
+  if (unlocated && req.reviewedCopy)
+    throw new ExportError("Some marked text has no usable page position. Supply a text copy of this document.");
   if (unlocated) warnings.push(`${unlocated} replacement(s) could not be located on the page and were not redacted.`);
   const input = new Uint8Array(req.bytes);
   const { doc } = openPdf(pdfium, input);
@@ -341,6 +422,8 @@ export async function exportPdf(
     // Area boxes: their black boxes are drawn after the replacements (the engine draws area items last).
     const areas = pdfAreaItems(opts.areas ?? [], n);
     areaItems = areas.items;
+    if (areas.skipped && req.reviewedCopy)
+      throw new ExportError("A marked area could not be applied. Check the area in the document viewer.");
     if (areas.skipped)
       warnings.push(`${areas.skipped} area box(es) lie outside the document's pages and were skipped.`);
     dropLabelsUnderAreas(items, areaItems);
@@ -353,7 +436,12 @@ export async function exportPdf(
     const total = pagesWithWork + n + 1;
     const font = needsReplacementFont(items, baseStyle) ? defaultReplacementFont(pdfium) : undefined;
     if (font === null) throw new ExportError("The replacement font is not available. Reload the page and try again.");
-    applyRedactions(pdfium, doc, items, { style: baseStyle, font, onPage: (d) => onProgress?.(d, total) });
+    applyRedactions(pdfium, doc, items, {
+      style: baseStyle,
+      font,
+      ...(req.reviewedCopy ? { minFontSize: 0 } : {}),
+      onPage: (d) => onProgress?.(d, total),
+    });
     const progress = (d: number) => onProgress?.(pagesWithWork + d, total);
     if (raster) {
       const missing = missingGlyphPages(pdfium, doc);
@@ -386,6 +474,8 @@ export async function exportPdf(
     );
   if (!raster && req.scrubMetadata) {
     const left = xmpPackets(bytes).length;
+    if (left && req.reviewedCopy)
+      throw new ExportError("This PDF contains embedded image metadata that the writer could not remove.");
     if (left)
       warnings.push(
         `${left} metadata packet(s) attached to pictures or drawings stay in the exported file (they cannot be removed in this style; the leak self-check reads them). The raster style drops them.`,
@@ -404,7 +494,10 @@ export async function exportPdf(
       warnings.push(`Text can still be extracted under ${ac.leaked} area box(es) on page(s) ${pageList(ac.pages)}.`);
   }
   onProgress?.(1, 1);
-  return { bytes, mime: "application/pdf", verify, warnings, ms: now() - t0 };
+  const reviewedMarkdown =
+    req.reviewedCopy && !verify.leaked ? reviewedPdfMarkdown(pdfium, req, opts, reps, labelItems) : undefined;
+  const tokens = issuedTokens(req, out.text, reviewedMarkdown ?? "");
+  return { bytes, mime: "application/pdf", ...tokens, reviewedMarkdown, verify, warnings, ms: now() - t0 };
 }
 
 /** Dispatches on req.format. `loadPdfium` is only called for PDFs. */

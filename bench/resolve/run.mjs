@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
-// Entity resolution + pseudonym benchmark / evaluation. Pure Node 24 (native TS type stripping), no browser.
+// Entity resolution and indexed placeholder benchmark / evaluation. Pure Node 24 (native TS type stripping), no browser.
 //
-//   node bench/resolve/run.mjs                         # quality + grammar + bundle (no timing-sensitive parts)
+//   node bench/resolve/run.mjs                         # quality + bundle (no timing-sensitive parts)
 //   node scripts/with-lock.mjs node bench/resolve/run.mjs --part=perf    # timings (5 cold processes + warm reps)
-//   node bench/resolve/run.mjs --part=quality|grammar|perf|bundle|all [--out=research/resolve.json] [--sample=60]
+//   node bench/resolve/run.mjs --part=quality|perf|bundle|all [--out=research/resolve.json]
 //
 // Results are merged into research/resolve.json (one key per part). Input: tests/corpus/out (GT mentions are used as
 // detector output = perfect detection; GT entityId is the gold coreference).
 
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { clusterMetrics } from "./metrics.mjs";
@@ -27,12 +27,8 @@ const PART = args.part ?? "default";
 const RESULT = resolve(ROOT, args.out ?? "research/resolve.json");
 
 const { EntityResolver } = await import(resolve(ROOT, "src/core/resolve/cluster.ts"));
-const { PseudonymRegistry } = await import(resolve(ROOT, "src/core/pseudo/surrogates.ts"));
 const { makeSettings } = await import(resolve(ROOT, "src/core/pseudo/policy.ts"));
 const { applyPolicy } = await import(resolve(ROOT, "src/core/pseudo/apply.ts"));
-const { parsePersonName } = await import(resolve(ROOT, "src/core/resolve/person.ts"));
-const { paradigm, casesOf, foldKey } = await import(resolve(ROOT, "src/core/resolve/morph-pl.ts"));
-const { PL_PERSONS } = await import(resolve(ROOT, "scripts/corpus/names.mjs"));
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -231,262 +227,7 @@ function failureList(items, ent) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------
-// Part 2: grammatical pseudonyms
-// ------------------------------------------------------------------------------------------------------------------
-
-const C6 = ["nom", "gen", "dat", "acc", "ins", "loc"];
-const titleCaseWord = (w) => w[0] + w.slice(1).toLowerCase();
-const titleCaseAll = (s) =>
-  s
-    .split(/(\s+|-)/)
-    .map((w) => (/\p{L}/u.test(w) ? titleCaseWord(w) : w))
-    .join("");
-
-/** Does `out` (a rendered surrogate) express case `c` with the surrogate's lemmas and the right gender? */
-function checkRendered(out, sur, c, gender, shape) {
-  const rs = parsePersonName(out).readings;
-  const fk = foldKey(sur.first);
-  const ok = rs.some((r) => {
-    if (r.gender !== "u" && r.gender !== gender) return false;
-    if ((r.cases & (1 << C6.indexOf(c))) === 0) return false;
-    if (shape !== "last" && r.first && r.first.key !== fk) return false;
-    return true;
-  });
-  if (!ok) return false;
-  // exact expected text for the inflected words
-  const fn = paradigm(sur.first, sur.firstCls, sur.firstOblique)[c];
-  if (shape === "full" && !out.startsWith(fn + " ")) return false;
-  return true;
-}
-
-function partGrammar(sampleN) {
-  const { docs, ent } = loadCorpus();
-  // A. declension tables: 28 persons × 6 cases × {full, surname, first} rendered through a project of all persons
-  const r = new EntityResolver();
-  for (const p of PL_PERSONS)
-    r.addMentions([{ docId: "tables", label: "PERSON_NAME", text: `${p.first[0]} ${p.last[0]}` }]);
-  const ents = r.entities();
-  const reg = new PseudonymRegistry({ projectSecret: "bench-grammar" });
-  reg.registerReal(ents);
-  const tab = { full: [0, 0], last: [0, 0], first: [0, 0], initial: [0, 0] },
-    tabFails = [],
-    tabSample = [];
-  for (const p of PL_PERSONS) {
-    const e = ents.find((x) => x.canonical.startsWith(p.first[0] + " "));
-    const sur = reg.surrogate(e);
-    for (let i = 0; i < 6; i++) {
-      const c = C6[i];
-      for (const [shape, text] of [
-        ["full", `${p.first[i]} ${p.last[i]}`],
-        ["last", p.last[i]],
-        ["first", p.first[i]],
-        ["initial", `${p.first[0][0]}. ${p.last[i]}`],
-      ]) {
-        const out = reg.render(e, text);
-        // for single words, the table case may be ambiguous in isolation (Jana = gen|acc): accept any case
-        // whose table form equals the given text
-        const cases = C6.filter(
-          (cc, k) =>
-            (shape === "first" ? p.first[k] : shape === "full" ? `${p.first[k]} ${p.last[k]}` : p.last[k]) ===
-            (shape === "initial" ? p.last[i] : text),
-        );
-        const ok = cases.some((cc) => checkRendered(out, sur, cc, p.gender, shape === "initial" ? "last" : shape));
-        tab[shape][0] += ok ? 1 : 0;
-        tab[shape][1]++;
-        if (!ok) tabFails.push({ person: `${p.first[0]} ${p.last[0]}`, case: c, shape, text, out });
-        if (shape === "full" && tabSample.length < 400) tabSample.push({ text, case: c, out });
-      }
-    }
-  }
-  // B. corpus: every PERSON_NAME mention of the 28 table persons in Polish documents, rendered in context
-  const tableForms = new Map(); // gold canonical → { full: Map(text→cases), last: ..., first: ... }
-  for (const p of PL_PERSONS) {
-    const add = (m, k, i) => m.set(k, [...(m.get(k) ?? []), C6[i]]);
-    const t = { full: new Map(), last: new Map(), first: new Map(), gender: p.gender };
-    for (let i = 0; i < 6; i++) {
-      add(t.full, `${p.first[i]} ${p.last[i]}`, i);
-      add(t.last, p.last[i], i);
-      add(t.first, p.first[i], i);
-      add(t.last, p.last[i].toUpperCase(), i);
-    }
-    tableForms.set(`${p.first[0]} ${p.last[0]}`, t);
-  }
-  // minor persons of the scale collection: same declension rules as scripts/corpus/templates/scale.mjs (its tables
-  // are module-private, so they are read from the source; this is our own trusted generator file)
-  const src = readFileSync(resolve(ROOT, "scripts/corpus/templates/scale.mjs"), "utf8");
-  const lit = (name) => new Function(`return ${new RegExp(`const ${name} = (\\[.*\\]);`).exec(src)[1]}`)();
-  const FIRST_M = lit("FIRST_M"),
-    FIRST_F = lit("FIRST_F"),
-    SUR_CONS = lit("SUR_CONS");
-  const adjDecl = (s, f) => {
-    const st = s.slice(0, -1);
-    return f
-      ? [st + "a", st + "iej", st + "iej", st + "ą", st + "ą", st + "iej"]
-      : [s, st + "iego", st + "iemu", st + "iego", st + "im", st + "im"];
-  };
-  const consDecl = (s, loc, f) => {
-    if (f) return [s, s, s, s, s, s];
-    const stem = s === "Banaś" ? "Banasi" : s;
-    return [
-      s,
-      stem + "a",
-      stem + "owi",
-      stem + "a",
-      s === "Banaś" ? "Banasiem" : /[kg]$/.test(s) ? s + "iem" : s + "em",
-      loc,
-    ];
-  };
-  let minorTables = 0;
-  for (const e of ent.values()) {
-    if (e.label !== "PERSON_NAME" || !String(e.meta?.kind ?? "").startsWith("minor") || tableForms.has(e.canonical))
-      continue;
-    const [fn, ln] = e.canonical.split(" ");
-    const female = e.meta.gender === "f";
-    const F = (female ? FIRST_F : FIRST_M).find((x) => x[0] === fn);
-    let L;
-    if (e.meta.kind === "minor adj") L = adjDecl(female ? ln.slice(0, -1) + "i" : ln, female);
-    else {
-      const sc = SUR_CONS.find((x) => x[0] === ln);
-      if (sc) L = consDecl(sc[0], sc[1], female);
-    }
-    if (!F || !L) continue;
-    const add = (m, k, i) => m.set(k, [...(m.get(k) ?? []), C6[i]]);
-    const t = { full: new Map(), last: new Map(), first: new Map(), gender: e.meta.gender };
-    for (let i = 0; i < 6; i++) {
-      add(t.full, `${F[i]} ${L[i]}`, i);
-      add(t.last, L[i], i);
-      add(t.first, F[i], i);
-    }
-    tableForms.set(e.canonical, t);
-    minorTables++;
-  }
-  const corpus = { evaluated: 0, correct: 0, personMentionsInPlDocs: 0, byShape: {} },
-    corpusFails = [],
-    sample = [];
-  for (const coll of ["case-kowalski", "scale", "edge"]) {
-    const ds = docs.filter((d) => d.collection === coll && d.lang === "pl");
-    const { r: rr, items } = resolveProject(ds, { ambiguity: "nearest" });
-    const allEnts = rr.entities();
-    const em = new Map(allEnts.map((x) => [x.id, x]));
-    const reg2 = new PseudonymRegistry({ projectSecret: "bench-corpus" });
-    reg2.registerReal(allEnts);
-    for (const x of items) {
-      if (x.label !== "PERSON_NAME") continue;
-      corpus.personMentionsInPlDocs++;
-      const t = tableForms.get(ent.get(x.gold).canonical);
-      if (!t) continue;
-      let shape, cases;
-      const text = x.text;
-      if (t.full.has(text)) {
-        shape = "full";
-        cases = t.full.get(text);
-      } else if (t.last.has(text)) {
-        shape = "last";
-        cases = t.last.get(text);
-      } else if (t.first.has(text)) {
-        shape = "first";
-        cases = t.first.get(text);
-      } else if ([...t.full.keys()][0].toUpperCase() === text) {
-        shape = "full";
-        cases = ["nom"];
-      } // JAN KOWALSKI
-      else if (text.split(" ").length === 2 && t.full.has(text.split(" ").reverse().join(" "))) {
-        shape = "rev";
-        cases = t.full.get(text.split(" ").reverse().join(" "));
-      } else if (
-        text.split(" ").length === 2 &&
-        /^\p{Lu}+$/u.test(text.split(" ")[0]) &&
-        t.full.has(`${text.split(" ")[1]} ${titleCaseWord(text.split(" ")[0])}`)
-      ) {
-        shape = "rev";
-        cases = ["nom"];
-      } // KOWALSKI Jan
-      else {
-        const mi = /^(\p{Lu}\p{Ll}?)\. (.+)$/u.exec(text); // "J. Kowalskiego"
-        if (mi && t.last.has(mi[2])) {
-          shape = "initial";
-          cases = t.last.get(mi[2]);
-        }
-        const ma = /^(\S+) \p{Lu}\.$/u.exec(text); // "Jana K."
-        if (!shape && ma && t.first.has(ma[1])) {
-          shape = "abbr";
-          cases = t.first.get(ma[1]);
-        }
-      }
-      if (!shape) continue; // uppercase full names, reversed "Kowalski Jan", ...
-      const e = em.get(x.pred);
-      const doc = ds.find((d) => d.id === x.doc);
-      const before = doc.gt.plainText.slice(Math.max(0, x.start - 40), x.start);
-      const out = reg2.render(e, text, before);
-      const sur = reg2.surrogate(e);
-      const upper = text === text.toUpperCase();
-      let ok =
-        sur.kind === "person" &&
-        cases.some((c) =>
-          checkRendered(
-            upper ? titleCaseAll(out) : out,
-            sur,
-            c,
-            t.gender,
-            shape === "full"
-              ? "full"
-              : shape === "abbr"
-                ? "first"
-                : shape === "initial" || shape === "rev"
-                  ? "last"
-                  : shape,
-          ),
-        );
-      if (ok && upper && out !== out.toUpperCase()) ok = false;
-      if (
-        ok &&
-        shape === "rev" &&
-        !out.endsWith(
-          " " + (/^\p{Lu}+ /u.test(text) ? sur.first : paradigm(sur.first, sur.firstCls, sur.firstOblique)[cases[0]]),
-        )
-      )
-        ok = false;
-      // the rendered surrogate must not contain the original surname
-      if (ok && shape !== "first" && shape !== "abbr" && out.includes(text.split(" ").at(-1))) ok = false;
-      corpus.evaluated++;
-      corpus.correct += ok ? 1 : 0;
-      const b = (corpus.byShape[shape] ??= [0, 0]);
-      b[0] += ok ? 1 : 0;
-      b[1]++;
-      if (!ok)
-        corpusFails.push({
-          doc: x.doc,
-          text,
-          before: before.slice(-25),
-          out,
-          gold: ent.get(x.gold).canonical,
-          linkedTo: e?.canonical,
-        });
-      sample.push({ doc: x.doc, ctx: before.slice(-28).replace(/\s+/g, " "), text, out, ok });
-    }
-  }
-  // deterministic sample for manual checking
-  const pick = [];
-  const step = Math.max(1, Math.floor(sample.length / sampleN));
-  for (let i = 0; i < sample.length && pick.length < sampleN; i += step) pick.push(sample[i]);
-  corpus.tablesFor = { handWritten: PL_PERSONS.length, minorPersons: minorTables };
-  return {
-    tables: Object.fromEntries(
-      Object.entries(tab).map(([k, [ok, n]]) => [k, { correct: ok, total: n, accuracy: r4(ok / n) }]),
-    ),
-    tableFailures: tabFails.slice(0, 40),
-    corpus: {
-      ...corpus,
-      accuracy: r4(corpus.correct / corpus.evaluated),
-      byShape: Object.fromEntries(Object.entries(corpus.byShape).map(([k, [ok, n]]) => [k, { correct: ok, total: n }])),
-    },
-    corpusFailures: corpusFails.slice(0, 40),
-    sample: pick,
-  };
-}
-
-// ------------------------------------------------------------------------------------------------------------------
-// Part 3: performance (cold processes + warm reps) — run under scripts/with-lock.mjs
+// Part 2: performance (cold processes + warm reps) — run under scripts/with-lock.mjs
 // ------------------------------------------------------------------------------------------------------------------
 
 function perfChild(n) {
@@ -528,12 +269,7 @@ function perfChild(n) {
   global.gc?.();
   const heap1 = process.memoryUsage().heapUsed;
   const stateBytes = JSON.stringify(r.exportState()).length;
-  // pseudonyms for every entity + rendering of the largest document
-  const t1 = performance.now();
-  const reg = new PseudonymRegistry({ projectSecret: "perf" });
-  reg.registerReal(ents);
-  for (const e of ents) reg.pseudonym(e);
-  const tSur = performance.now() - t1;
+  // Render indexed placeholders in the largest document.
   const big = scale.find((d) => d.id === "scale-500p-pdf");
   const em = new Map(ents.map((e) => [e.id, e]));
   const idx = new Map(take.map((m) => [m.id, m]));
@@ -545,13 +281,7 @@ function perfChild(n) {
     entityId: idx.has(`${big.id}#${i}`) ? r.entityOf(`${big.id}#${i}`) : undefined,
   }));
   const t2 = performance.now();
-  const res = applyPolicy(
-    big.gt.plainText,
-    bigMentions,
-    em,
-    makeSettings({ mode: "pseudonym", dates: { shift: true } }),
-    reg,
-  );
+  const res = applyPolicy(big.gt.plainText, bigMentions, em, makeSettings({ mode: "indexed" }));
   const tApply = performance.now() - t2;
   return {
     n: take.length,
@@ -561,7 +291,6 @@ function perfChild(n) {
     warmMs: runs.slice(1),
     heapDeltaMB: (heap1 - heap0) / 2 ** 20,
     stateBytes,
-    surrogatesMs: tSur,
     applyMs: tApply,
     applyChars: big.gt.plainText.length,
     applyMentions: bigMentions.length,
@@ -594,10 +323,6 @@ function partPerf() {
       heapDeltaMB: { median: median(pick((x) => x.heapDeltaMB)) },
       rssMB: { median: median(pick((x) => x.rssMB)) },
       stateJsonMB: runs[0].stateBytes / 2 ** 20,
-      surrogatesAllEntitiesMs: {
-        median: median(pick((x) => x.surrogatesMs)),
-        runs: pick((x) => Math.round(x.surrogatesMs)),
-      },
       apply500pDocMs: {
         median: median(pick((x) => x.applyMs)),
         chars: runs[0].applyChars,
@@ -614,7 +339,7 @@ function partPerf() {
 }
 
 // ------------------------------------------------------------------------------------------------------------------
-// Part 4: bundle size of the modules vs faker locales
+// Part 3: resolver and placeholder bundle sizes
 // ------------------------------------------------------------------------------------------------------------------
 
 async function partBundle() {
@@ -623,10 +348,8 @@ async function partBundle() {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const entries = {
-    "resolve+pseudo (this work)": `export * from "../../../src/core/resolve/cluster.ts"; export * from "../../../src/core/pseudo/surrogates.ts"; export * from "../../../src/core/pseudo/policy.ts"; export * from "../../../src/core/pseudo/apply.ts";`,
+    "resolve and placeholders": `export * from "../../../src/core/resolve/cluster.ts"; export * from "../../../src/core/pseudo/policy.ts"; export * from "../../../src/core/pseudo/apply.ts";`,
     "resolve only": `export * from "../../../src/core/resolve/cluster.ts";`,
-    "faker PL (fakerPL)": `import { fakerPL } from "@faker-js/faker"; fakerPL.seed(1); console.log(fakerPL.person.firstName(), fakerPL.person.lastName(), fakerPL.location.street(), fakerPL.location.city());`,
-    "faker PL+DE+EN": `import { fakerPL, fakerDE, fakerEN } from "@faker-js/faker"; fakerPL.seed(1); console.log(fakerPL.person.fullName(), fakerDE.person.fullName(), fakerEN.person.fullName(), fakerPL.company.name(), fakerPL.location.street());`,
   };
   const out = {};
   let i = 0;
@@ -658,16 +381,11 @@ if (PART === "perf-child") {
   console.log(JSON.stringify(perfChild(Number(args.n ?? 50000))));
 } else {
   const parts =
-    PART === "default"
-      ? ["quality", "grammar", "bundle"]
-      : PART === "all"
-        ? ["quality", "grammar", "bundle", "perf"]
-        : PART.split(",");
+    PART === "default" ? ["quality", "bundle"] : PART === "all" ? ["quality", "bundle", "perf"] : PART.split(",");
   for (const p of parts) {
     const t = performance.now();
     let data;
     if (p === "quality") data = partQuality();
-    else if (p === "grammar") data = partGrammar(Number(args.sample ?? 60));
     else if (p === "perf") data = partPerf();
     else if (p === "bundle") data = await partBundle();
     else throw new Error(`unknown part ${p}`);
@@ -679,12 +397,10 @@ if (PART === "perf-child") {
           console.log(
             `  ${pol.padEnd(8)} ${n.padEnd(22)} all pairF1 ${x.all.pairF1} B3 ${x.all.b3F1} | persons pairF1 ${x.persons.pairF1} (homonym-adj ${x.personsHomonymAdjusted.pairF1}) B3 ${x.persons.b3F1}`,
           );
-    if (p === "grammar")
-      console.log("  tables", JSON.stringify(data.tables), "\n  corpus", JSON.stringify(data.corpus));
     if (p === "perf")
       for (const [n, x] of Object.entries(data.results))
         console.log(
-          `  ${n}: cold ${x.resolveColdMs.median.toFixed(0)} ms, warm ${x.resolveWarmMs.median.toFixed(0)} ms, heap +${x.heapDeltaMB.median.toFixed(1)} MB, surrogates ${x.surrogatesAllEntitiesMs.median.toFixed(0)} ms, apply(500p) ${x.apply500pDocMs.median.toFixed(0)} ms`,
+          `  ${n}: cold ${x.resolveColdMs.median.toFixed(0)} ms, warm ${x.resolveWarmMs.median.toFixed(0)} ms, heap +${x.heapDeltaMB.median.toFixed(1)} MB, apply(500p) ${x.apply500pDocMs.median.toFixed(0)} ms`,
         );
     if (p === "bundle") console.log(" ", JSON.stringify(data));
   }

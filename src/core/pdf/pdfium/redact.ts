@@ -20,7 +20,7 @@ import { parseTrueType } from "./font.ts";
 import { FPDF_FILLMODE_WINDING, FPDF_FONT_TRUETYPE, PAGEOBJ, PdfEngineError, type Pdfium } from "./runtime.ts";
 import { objectBounds, walkObjects } from "./text.ts";
 
-export type RedactStyle = "box" | "label" | "pseudonym";
+export type RedactStyle = "box" | "label" | "text";
 
 export interface RedactionItem {
   /** 0-based page index. */
@@ -29,7 +29,7 @@ export interface RedactionItem {
   quads: Quad[];
   /** Drawn boxes in user space (spanToQuads with padU 0). Defaults to `quads`. */
   draw?: Quad[];
-  /** Replacement text drawn into the first box ("[PERSON_NAME]", "Osoba 3", a pseudonym). */
+  /** Replacement text drawn into the first box ("[PERSON_NAME]", "Osoba 3"). */
   label?: string;
   /** Overrides RedactOptions.style for this item. */
   style?: RedactStyle;
@@ -52,9 +52,9 @@ export interface ReplacementFont {
 }
 
 export interface RedactOptions {
-  /** box: black box; label: dark box + white label; pseudonym: white box + black text. Default "label". */
+  /** box: black box; label: dark box + white label; text: white box + black text. Default "label". */
   style?: RedactStyle;
-  /** For labels and pseudonyms (needsReplacementFont()); default: the instance's fallback font (createPdfium). */
+  /** For labels and plain text (needsReplacementFont()); default: the instance's fallback font (createPdfium). */
   font?: ReplacementFont;
   /** Smallest replacement font size before truncating with "…". Default 4 pt. */
   minFontSize?: number;
@@ -96,7 +96,9 @@ export function removalQuads(g: PageGeometry, start: number, end: number): Quad[
 /** Share of a drawing's bounds that an area item must cover for the drawing to be removed. */
 export const AREA_COVER = 0.5;
 /** Fill grey levels (0..255) of the styles. */
-const FILL = { box: 0, label: 31, pseudonym: 255 } as const;
+const FILL = { box: 0, label: 31, text: 255 } as const;
+/** Reserve vertical padding inside the redaction box. */
+const MAX_FONT_HEIGHT_RATIO = 0.78;
 /** Smallest extent of a removal quad's bounding box; PDFium rejects empty ones. */
 const MIN_QUAD_EXTENT = 0.05;
 
@@ -177,9 +179,9 @@ export function fitText(
     return a;
   };
   const total = adv(text);
-  let size = Math.min(h * 0.78, total > 0 ? (w * 0.96) / total : h);
+  let size = Math.min(h * MAX_FONT_HEIGHT_RATIO, total > 0 ? (w * 0.96) / total : h);
   if (size >= minSize) return { text, size };
-  size = Math.min(minSize, h * 0.78);
+  size = Math.min(minSize, h * MAX_FONT_HEIGHT_RATIO);
   const max = (w * 0.96) / size;
   let acc = adv("…"),
     cut = "";
@@ -262,16 +264,20 @@ function insertLabel(
   const fitted = fitText(metrics, drawableText(metrics, label), f.w, f.h, minSize);
   if (!fitted) return false;
   const x = pdfium.x;
-  const up = (f.h - fitted.size) / 2 + fitted.size * 0.22;
+  // A review token must fit in full. Use spare height to increase its letter height,
+  // limiting condensation to 2/3 width and keeping the original horizontal footprint.
+  const size = minSize === 0 ? Math.min(f.h * MAX_FONT_HEIGHT_RATIO, fitted.size * 1.5) : fitted.size;
+  const scaleX = fitted.size / size;
+  const up = (f.h - size) / 2 + size * 0.22;
   const ox = f.ox + f.dx * f.w * 0.02 + f.nx * up,
     oy = f.oy + f.dy * f.w * 0.02 + f.ny * up;
-  const obj = x.FPDFPageObj_CreateTextObj(doc.handle, font, fitted.size);
+  const obj = x.FPDFPageObj_CreateTextObj(doc.handle, font, size);
   if (!obj) throw new PdfEngineError("memory", "The PDF engine could not create a replacement text.");
   try {
     const ok = pdfium.scoped((s) => x.FPDFText_SetText(obj, s.wide(fitted.text)));
     if (!ok) throw new PdfEngineError("failed", "The PDF engine could not set a replacement text.");
     x.FPDFPageObj_SetFillColor(obj, grey, grey, grey, 255);
-    x.FPDFPageObj_Transform(obj, f.dx, f.dy, f.nx, f.ny, ox, oy);
+    x.FPDFPageObj_Transform(obj, f.dx * scaleX, f.dy * scaleX, f.nx, f.ny, ox, oy);
   } catch (e) {
     x.FPDFPageObj_Destroy(obj);
     throw e;
@@ -418,7 +424,7 @@ export function applyRedactions(
                   (replacement as ReplacementFont).metrics,
                   q,
                   it.label,
-                  style === "pseudonym" ? 0 : 255,
+                  style === "text" ? 0 : 255,
                   minSize,
                 )
               )

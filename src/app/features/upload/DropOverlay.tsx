@@ -7,13 +7,21 @@ import { LIMITS } from "@/config/limits";
 import { addFilesWithFeedback } from "./add-files";
 
 function hasFiles(e: DragEvent): boolean {
-  return !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
+  const data = e.dataTransfer;
+  return (
+    !!data &&
+    (Array.from(data.types).includes("Files") ||
+      Array.from(data.items ?? []).some((item) => item.kind === "file") ||
+      data.files.length > 0)
+  );
 }
 
 /** Window-level drag & drop target: shows an overlay while files are dragged over the app. */
-export function DropOverlay({ disabled }: { disabled?: boolean }) {
+export function DropOverlay({ disabled, onFiles }: { disabled?: boolean; onFiles?(files: File[]): void }) {
   const [active, setActive] = useState(false);
   const depth = useRef(0);
+  const add = useRef(onFiles);
+  add.current = onFiles;
 
   useEffect(() => {
     if (disabled) {
@@ -47,11 +55,20 @@ export function DropOverlay({ disabled }: { disabled?: boolean }) {
     };
     const drop = (e: DragEvent) => {
       if (!hasFiles(e)) return;
-      e.preventDefault();
       depth.current = 0;
       setActive(false);
-      const files = Array.from(e.dataTransfer?.files ?? []);
-      void addFilesWithFeedback(files);
+      if (e.target instanceof HTMLInputElement && e.target.type === "file") return;
+      e.preventDefault();
+      const data = e.dataTransfer!;
+      // Copy the File handles while the OS drag data store is still accessible.
+      const files = data.files.length
+        ? Array.from(data.files)
+        : Array.from(data.items ?? []).flatMap((item) => {
+            const file = item.kind === "file" ? item.getAsFile() : null;
+            return file ? [file] : [];
+          });
+      if (add.current) add.current(files);
+      else void addFilesWithFeedback(files);
     };
     const reset = () => {
       depth.current = 0;
@@ -90,7 +107,7 @@ export function DropOverlay({ disabled }: { disabled?: boolean }) {
           {LIMITS.maxPagesPerDocument} pages per document
         </p>
         <p className="text-xs text-muted">
-          {PRIVACY_CLAIM.title}. {PRIVACY_CLAIM.detail}
+          {onFiles ? "Your files stay on this computer." : `${PRIVACY_CLAIM.title}. ${PRIVACY_CLAIM.detail}`}
         </p>
       </div>
     </div>

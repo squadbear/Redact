@@ -1,15 +1,11 @@
-import { useEffect } from "react";
-import { LeakAlert } from "@/app/features/incognito";
-import { IncognitoOnboarding, Onboarding } from "@/app/features/onboarding";
+import { type ReactNode, useEffect } from "react";
 import { ReviewCounter, ReviewPanel } from "@/app/features/review";
 import { ViewerPane } from "@/app/features/viewer";
 import { useMediaQuery } from "@/app/lib/hooks";
-import { isIncognito } from "@/app/lib/incognito";
 import { DEFAULT_LAYOUT, useUi } from "@/app/state/ui";
 import { Sheet } from "@/app/ui";
-import { useDocuments } from "@/services";
-import { DocumentsSidebar } from "./documents/DocumentsSidebar";
-import { LocalNote } from "./LocalNote";
+import type { DocumentRecord } from "@/services";
+import { DocumentsSidebar, type DocumentsSidebarProps } from "./documents/DocumentsSidebar";
 import {
   LEFT_MAX,
   LEFT_MIN,
@@ -22,15 +18,21 @@ import {
   useSheets,
 } from "./panels";
 import { ResizeHandle } from "./ResizeHandle";
-import { TopBar } from "./TopBar";
 
-/** Top bar + three columns (documents | viewer | review). Columns become sheets on narrow screens. */
-export function AppShell() {
-  const projectId = useUi((s) => s.projectId);
+interface Props {
+  toolbar: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+  docs?: DocumentRecord[];
+  emptyState: ReactNode;
+  sidebar?: DocumentsSidebarProps;
+}
+
+/** File list, original viewer and review tools shared by the hosted and local workspaces. */
+export function AppShell({ docs, toolbar, emptyState, sidebar, children, footer }: Props) {
   const docId = useUi((s) => s.docId);
   const layout = useUi((s) => s.layout);
   const setLayout = useUi((s) => s.setLayout);
-  const docs = useDocuments(projectId);
   const leftInline = useMediaQuery(MQ_LEFT_INLINE);
   const rightInline = useMediaQuery(MQ_RIGHT_INLINE);
   const sheets = useSheets();
@@ -61,72 +63,74 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <ReviewCounter />
-      <TopBar showPanelToggles={!empty} canExport={!!docs?.length} />
-      {isIncognito() && <LeakAlert />}
-      <main className="flex min-h-0 flex-1">
-        {empty ? (
-          <section aria-label="Get started" className="min-w-0 flex-1">
-            {isIncognito() ? <IncognitoOnboarding /> : <Onboarding />}
-          </section>
-        ) : (
-          <>
-            {leftInline && layout.leftOpen && (
-              <>
-                <div className="min-h-0 shrink-0" style={{ width: layout.leftWidth }}>
-                  <DocumentsSidebar onCollapse={() => setLayout({ leftOpen: false })} />
-                </div>
-                <ResizeHandle
-                  side="left"
-                  label="Resize documents panel"
-                  width={layout.leftWidth}
-                  min={LEFT_MIN}
-                  max={LEFT_MAX}
-                  defaultWidth={DEFAULT_LAYOUT.leftWidth}
-                  onResize={(w) => setLayout({ leftWidth: w })}
-                />
-              </>
-            )}
-            <section aria-label="Document viewer" className="min-h-0 min-w-0 flex-1 bg-bg">
-              <ViewerPane />
+    <div className="flex h-full min-h-0 flex-col">
+      {toolbar}
+      {children}
+      <main className="flex min-h-0 flex-1 flex-col">
+        <ReviewCounter />
+        <div className="flex min-h-0 flex-1">
+          {empty ? (
+            <section aria-label="Get started" className="min-w-0 flex-1">
+              {emptyState}
             </section>
-            {rightInline && layout.rightOpen && (
-              <>
-                <ResizeHandle
-                  side="right"
-                  label="Resize review panel"
-                  width={layout.rightWidth}
-                  min={RIGHT_MIN}
-                  max={RIGHT_MAX}
-                  defaultWidth={DEFAULT_LAYOUT.rightWidth}
-                  onResize={(w) => setLayout({ rightWidth: w })}
-                />
-                <div className="min-h-0 shrink-0 bg-panel" style={{ width: layout.rightWidth }}>
-                  <ReviewPanel />
-                </div>
-              </>
-            )}
-          </>
+          ) : (
+            <>
+              {leftInline && layout.leftOpen && (
+                <>
+                  <div className="min-h-0 shrink-0" style={{ width: layout.leftWidth }}>
+                    <DocumentsSidebar {...sidebar} onCollapse={() => setLayout({ leftOpen: false })} />
+                  </div>
+                  <ResizeHandle
+                    side="left"
+                    label="Resize documents panel"
+                    width={layout.leftWidth}
+                    min={LEFT_MIN}
+                    max={LEFT_MAX}
+                    defaultWidth={DEFAULT_LAYOUT.leftWidth}
+                    onResize={(w) => setLayout({ leftWidth: w })}
+                  />
+                </>
+              )}
+              <section aria-label="Document viewer" className="min-h-0 min-w-0 flex-1 bg-bg">
+                <ViewerPane />
+              </section>
+              {rightInline && layout.rightOpen && (
+                <>
+                  <ResizeHandle
+                    side="right"
+                    label="Resize review panel"
+                    width={layout.rightWidth}
+                    min={RIGHT_MIN}
+                    max={RIGHT_MAX}
+                    defaultWidth={DEFAULT_LAYOUT.rightWidth}
+                    onResize={(w) => setLayout({ rightWidth: w })}
+                  />
+                  <div className="min-h-0 shrink-0 bg-panel" style={{ width: layout.rightWidth }}>
+                    <ReviewPanel />
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+        {!leftInline && !empty && (
+          <Sheet side="left" title="Documents" open={sheets.left} onOpenChange={(o) => setSheet("left", o)}>
+            <DocumentsSidebar {...sidebar} />
+          </Sheet>
+        )}
+        {!rightInline && !empty && (
+          <Sheet
+            side="right"
+            title="Review"
+            open={sheets.right}
+            onOpenChange={(o) => setSheet("right", o)}
+            className="w-[min(92vw,420px)]"
+          >
+            <ReviewPanel />
+          </Sheet>
         )}
       </main>
-      <LocalNote size={empty ? "lg" : "sm"} />
-      {!leftInline && !empty && (
-        <Sheet side="left" title="Documents" open={sheets.left} onOpenChange={(o) => setSheet("left", o)}>
-          <DocumentsSidebar />
-        </Sheet>
-      )}
-      {!rightInline && !empty && (
-        <Sheet
-          side="right"
-          title="Review"
-          open={sheets.right}
-          onOpenChange={(o) => setSheet("right", o)}
-          className="w-[min(92vw,420px)]"
-        >
-          <ReviewPanel />
-        </Sheet>
-      )}
+      {footer}
     </div>
   );
 }

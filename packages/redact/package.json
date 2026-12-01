@@ -1,0 +1,33 @@
+{
+  "name": "@squadbear/redact",
+  "version": "0.1.8",
+  "description": "Review documents locally and restore AI replies from approved requests",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/squadbear/Redact.git",
+    "directory": "packages/redact"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "redact": "./dist/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node check-package.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.mjs"
+  }
+}

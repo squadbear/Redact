@@ -45,15 +45,9 @@ type QuickDoc = Pick<
 const areaCount = (d: Pick<DocumentRecord, "format" | "areaRedactions">): number =>
   d.format === "pdf" ? (d.areaRedactions?.length ?? 0) : 0;
 
-/** Mode family used in labels and file names: Indexed and Pseudonym keep who-is-who (reversible with a key). */
-function family(mode: OutputMode): "redacted" | "anonymized" | "pseudonymized" {
-  return mode === "redact" ? "redacted" : mode === "label" ? "anonymized" : "pseudonymized";
-}
-
-/** Middle part of quick-download file names: "umowa.redacted.pdf", ".anon." (label), ".pseudonymized." (indexed / pseudonym). */
+/** Suffix for each reviewed copy, e.g. agreement.indexed.pdf. */
 export function quickFileSuffix(mode: OutputMode): string {
-  const f = family(mode);
-  return f === "anonymized" ? "anon" : f;
+  return mode === "redact" ? "redacted" : mode === "indexed" ? "indexed" : "anon";
 }
 
 /** True redaction with black boxes for "redact"; the other modes draw their replacement text into the box. */
@@ -168,7 +162,11 @@ export function readyHint(mode: OutputMode, docs: readonly QuickDoc[]): string {
 }
 
 function singleLabel(mode: OutputMode): string {
-  return `Download ${family(mode)}`;
+  return mode === "redact"
+    ? "Download redacted"
+    : mode === "indexed"
+      ? "Download with placeholders"
+      : "Download anonymized";
 }
 
 /** What the quick-download button offers for the session's documents. */

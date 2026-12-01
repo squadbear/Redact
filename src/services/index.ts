@@ -16,8 +16,7 @@ import {
   storageEstimate,
 } from "./storage";
 import { enableCrossTabDeletes, onDataDeleted } from "./storage-events";
-import { exportKey, importKey } from "./vault";
-import { isIncognito } from "./workspace";
+import { isIncognito, LOCAL_LAUNCHER } from "./workspace";
 
 export * from "./contracts";
 export * from "./hooks";
@@ -75,7 +74,6 @@ export const services: ServicesApi = {
   splitMention: entities.splitMention,
   mergeEntities: entities.mergeEntities,
   setEntityIgnored: entities.setEntityIgnored,
-  setPseudonym: entities.setPseudonym,
 
   // search
   search: entities.search,
@@ -86,8 +84,6 @@ export const services: ServicesApi = {
   exportDocuments,
   restoreAgentReply: entities.restoreAgentReply,
   restoreReplyWithKey,
-  exportKey,
-  importKey,
 
   // storage
   storageEstimate,
@@ -109,7 +105,7 @@ function init(): void {
   if (g[INIT_FLAG]) return;
   if (isIncognito()) {
     g[INIT_FLAG] = true;
-    void project.ensureIncognitoProject().catch(() => undefined);
+    if (!LOCAL_LAUNCHER) void project.ensureIncognitoProject().catch(() => undefined);
     return;
   }
   if (typeof indexedDB === "undefined") return;

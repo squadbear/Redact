@@ -22,7 +22,6 @@ function projectRecord(): ProjectRecord {
     createdAt: 1,
     updatedAt: 1,
     settings: defaultProjectSettings(),
-    secret: "12".repeat(32),
     allowList: [],
   };
 }
@@ -82,12 +81,12 @@ describe("restoring an agent reply", () => {
     });
   });
 
-  it("restores actual collection exports and their grammatical forms, honors overrides, and never persists the reply", async () => {
+  it("restores indexed tokens across source spellings, honors overrides, and never persists the reply", async () => {
     const db = new PseudoanoDB("restore-reply-" + crypto.randomUUID());
     try {
       const svc = createEntityService(db);
       const project = projectRecord();
-      project.settings.output.mode = "pseudonym";
+      project.settings.output.mode = "indexed";
       project.settings.output.indexedTemplate = "<{label}:{n}>";
       project.settings.output.perLabel = { EMAIL_ADDRESS: "indexed" };
       await db.projects.put(project);
@@ -129,7 +128,7 @@ describe("restoring an agent reply", () => {
       const reply = `**${nameAlias.replacement}** / dla ${genitiveAlias.replacement} / ${emailAlias.replacement} / [PERSON_NAME_99]`;
       const before = await Promise.all(db.tables.map((t) => t.toArray()));
       expect(await svc.restoreAgentReply("p", reply)).toEqual({
-        text: `**${name}** / dla ${genitive} / ${email} / [PERSON_NAME_99]`,
+        text: `**${name}** / dla ${name} / ${email} / [PERSON_NAME_99]`,
         restored: 3,
         ambiguous: 0,
         unmapped: 1,
@@ -149,12 +148,23 @@ describe("restoring an agent reply", () => {
       });
       expect(await Promise.all(db.tables.map((t) => t.toArray()))).toEqual(before);
       await db.resolvers.delete("p");
-      // Older collections can keep a canonical alias and stable indices without enough data to prove inflected aliases.
+      // The persisted entity index and canonical name are sufficient even without a resolver.
       expect(await svc.restoreAgentReply("p", reply)).toMatchObject({
-        text: `**${name}** / dla ${genitiveAlias.replacement} / ${email} / [PERSON_NAME_99]`,
-        restored: 2,
+        text: `**${name}** / dla ${name} / ${email} / [PERSON_NAME_99]`,
+        restored: 3,
       });
       expect(await db.resolvers.get("p")).toBeUndefined();
+      // A numbered-looking token is only reversible when the chosen export policy actually issued it.
+      await db.projects.update("p", { "settings.output.perLabel": { PERSON_NAME: "redact" } });
+      const [explicit] = await svc.computeReplacements("d1", "indexed");
+      expect(await svc.restoreAgentReply("p", explicit.replacement)).toMatchObject({
+        text: explicit.replacement,
+        restored: 0,
+      });
+      expect(await svc.restoreAgentReply("p", explicit.replacement, "indexed")).toMatchObject({
+        text: name,
+        restored: 1,
+      });
       await db.projects.update("p", { "settings.output.mode": "redact", "settings.output.perLabel": {} });
       expect(await svc.restoreAgentReply("p", "████ [PERSON_NAME]")).toEqual({
         text: "████ [PERSON_NAME]",
@@ -167,42 +177,72 @@ describe("restoring an agent reply", () => {
     }
   });
 
-  it("leaves a locked alias ambiguous when an ignored, excluded or kept real mention exposes that same spelling", async () => {
+  it("leaves an indexed token ambiguous when an ignored, excluded or kept real mention exposes that same spelling", async () => {
     const db = new PseudoanoDB("restore-collision-" + crypto.randomUUID());
     try {
       const svc = createEntityService(db);
       await db.projects.put(projectRecord());
       const name = "Jan Kowalski",
-        alias = "Mika Hart";
+        alias = "[PERSON_NAME_1]";
       await addDocument(db, "first", name);
-      const first = await svc.markText({ docId: "first", start: 0, end: name.length, label: "PERSON_NAME" });
-      await svc.setPseudonym(first.entityId!, alias);
+      await svc.markText({ docId: "first", start: 0, end: name.length, label: "PERSON_NAME" });
       await addDocument(db, "second", alias);
       const second = await svc.markText({ docId: "second", start: 0, end: alias.length, label: "ORGANIZATION_NAME" });
       await svc.setEntityIgnored(second.entityId!, true);
       const expected = { text: alias, restored: 0, ambiguous: 1, unmapped: 0 };
-      expect((await svc.computeReplacements("first", "pseudonym"))[0].replacement).toBe(alias);
-      expect(await svc.computeReplacements("second", "pseudonym")).toEqual([]);
-      expect(await svc.restoreAgentReply("p", alias, "pseudonym")).toEqual(expected);
-      const collision = await svc.exportKeyData("p", "pseudonym");
+      expect((await svc.computeReplacements("first", "indexed"))[0].replacement).toBe(alias);
+      expect(await svc.computeReplacements("second", "indexed")).toEqual([]);
+      expect(await svc.restoreAgentReply("p", alias)).toEqual(expected);
+      const collision = await svc.exportKeyData("p", "indexed");
       expect(await restoreReplyWithKey(new File([JSON.stringify(collision)], "key.json"), alias)).toEqual(expected);
       await svc.setEntityIgnored(second.entityId!, false);
       await db.projects.update("p", { "settings.output.perLabel": { ORGANIZATION_NAME: "keep" } });
-      expect(await svc.restoreAgentReply("p", alias, "pseudonym")).toEqual(expected);
+      expect(await svc.restoreAgentReply("p", alias)).toEqual(expected);
       await db.projects.update("p", {
         "settings.output.perLabel": {},
         "settings.detection.enabledLabels": ["PERSON_NAME"],
       });
       await db.mentions.update(second.id, { source: "model" });
-      expect(await svc.restoreAgentReply("p", alias, "pseudonym")).toEqual(expected);
+      expect(await svc.restoreAgentReply("p", alias)).toEqual(expected);
       // An applied mark now covers the disabled mention, so the real spelling is no longer exposed.
-      const overlapping = await svc.markText({ docId: "second", start: 0, end: alias.length, label: "PERSON_NAME" });
-      await svc.setPseudonym(overlapping.entityId!, "Morgan Sims");
-      expect(await svc.restoreAgentReply("p", alias, "pseudonym")).toMatchObject({ text: name, restored: 1 });
-      const key = await svc.exportKeyData("p", "pseudonym");
+      await svc.markText({ docId: "second", start: 0, end: alias.length, label: "PERSON_NAME" });
+      expect(await svc.restoreAgentReply("p", alias)).toMatchObject({ text: name, restored: 1 });
+      const key = await svc.exportKeyData("p", "indexed");
       expect(key.mappings.some((row) => row.entityId === second.entityId)).toBe(false);
     } finally {
       await db.delete();
     }
+  });
+});
+
+describe("restoreAliases: escaped placeholders", () => {
+  const rows = [
+    alias("[PERSON_NAME_1]", "Lee Gray", "e1"),
+    alias("[EMAIL_ADDRESS_1]", "lee@example.com", "e2"),
+    alias("[USERNAME_1]", "lgray", "e3"),
+  ];
+
+  it("restores placeholders that a Markdown writer escaped", () => {
+    expect(restoreAliases("Ask \\[PERSON\\_NAME\\_1\\] or [EMAIL\\_ADDRESS\\_1].", rows)).toEqual({
+      text: "Ask Lee Gray or lee@example.com.",
+      restored: 2,
+      ambiguous: 0,
+      unmapped: 0,
+    });
+  });
+
+  it("counts an escaped unknown placeholder and leaves the reply untouched", () => {
+    const input = "See \\[PERSON\\_NAME\\_9\\] and \\[not a token\\].";
+    expect(restoreAliases(input, rows)).toEqual({ text: input, restored: 0, ambiguous: 0, unmapped: 1 });
+  });
+
+  it("keeps a literal backslash before a placeholder", () => {
+    expect(restoreAliases("C:\\Users\\[USERNAME_1]\\Desktop", rows).text).toBe("C:\\Users\\lgray\\Desktop");
+  });
+
+  it("restores placeholders in prose right after a link", () => {
+    expect(restoreAliases("请访问https://example.com。联系[PERSON_NAME_1]", rows).text).toBe(
+      "请访问https://example.com。联系Lee Gray",
+    );
   });
 });

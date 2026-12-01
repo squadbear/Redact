@@ -1,7 +1,6 @@
 // Two tabs on one collection (added for cleanup): each tab's entity service keeps the collection's state in memory.
-// A tab whose copy is older than the database (another tab processed a document, set a pseudonym) must reload it
-// instead of writing it back: before, removing a document or editing a pseudonym from the older copy deleted the other
-// tab's entities and custom pseudonyms. Two services on two connections to one fake IndexedDB stand for the two tabs.
+// A tab with an older copy must reload before saving edits from another tab.
+// Two connections share one IndexedDB and each has its own entity service.
 // Uses the real entity service on synthetic text. Assertions only, nothing logged.
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -41,8 +40,6 @@ const spans = (d: Doc): DetectedSpan[] =>
     return { start, end: start + t.length, label, text: t, score: 0.95, source: "model" as const };
   });
 
-const CUSTOM = "Qzorrin Vexhal";
-
 /** Two "tabs": two connections to one database, each with its own entity service. */
 async function twoTabs() {
   const name = `xtab-${Math.random().toString(36).slice(2)}`;
@@ -56,10 +53,8 @@ async function twoTabs() {
     createdAt: 1,
     updatedAt: 1,
     settings: defaultProjectSettings(),
-    secret: "s".repeat(64),
     allowList: [],
   };
-  project.settings.output.mode = "pseudonym";
   await dbA.projects.put(project);
   return { name, dbA, dbB, tabA, tabB };
 }
@@ -103,7 +98,7 @@ const preview = async (svc: EntityService, d: Doc) =>
 
 /**
  * Tab A processes a and b and loads the state (as the open viewer does through a preview); tab B then processes c and
- * locks a custom pseudonym on an entity found only in c.
+ * keeps one entity from c visible in the output.
  */
 async function olderCopyInTabA() {
   const t = await twoTabs();
@@ -115,13 +110,13 @@ async function olderCopyInTabA() {
   await addDoc(t.dbB, "c", 3);
   await t.tabB.ingestDetections("p", "c", TEXT.c, spans("c"));
   const tomasz = named(await snapshot(t.dbB), "Tomasz Lewandowski")!;
-  await t.tabB.setPseudonym(tomasz.id, CUSTOM);
+  await t.tabB.setEntityIgnored(tomasz.id, true);
   const before = await snapshot(t.dbB);
   const previewC = await preview(t.tabB, "c");
   return { ...t, before, previewC };
 }
 
-/** c's entities keep their records, ids, numbers and pseudonyms; the custom one stays locked. */
+/** Check that c keeps its entity IDs, placeholder numbers and review decisions. */
 async function expectCIntact(t: Awaited<ReturnType<typeof olderCopyInTabA>>) {
   const after = await snapshot(t.dbA);
   expect(after.dangling).toBe(0);
@@ -131,9 +126,8 @@ async function expectCIntact(t: Awaited<ReturnType<typeof olderCopyInTabA>>) {
     expect(now, name).toBeDefined();
     expect(now!.id).toBe(was.id);
     expect(now!.index).toBe(was.index);
-    expect(now!.pseudonym).toBe(was.pseudonym);
   }
-  expect(after.byName.get("Tomasz Lewandowski")).toMatchObject({ pseudonym: CUSTOM, pseudonymLocked: true });
+  expect(after.byName.get("Tomasz Lewandowski")).toMatchObject({ ignored: true });
   // A third tab that loads from the database renders c exactly as tab B did.
   const tabC = createEntityService(new PseudoanoDB(t.name));
   expect(await preview(tabC, "c")).toEqual(t.previewC);
@@ -144,7 +138,7 @@ afterEach(() => {
 });
 
 describe("two tabs, one collection", () => {
-  it("removing a document from the tab with the older copy keeps the other tab's entities and pseudonym", async () => {
+  it("removing a document from the tab with the older copy keeps the other tab's entities and review decisions", async () => {
     const t = await olderCopyInTabA();
     await t.tabA.removeDocumentFromProject("p", "b", { forget: true });
     await deleteDoc(t.dbA, "b");
@@ -155,14 +149,13 @@ describe("two tabs, one collection", () => {
     expect(after.byName.has("Jan Kowalski")).toBe(true);
   });
 
-  it("setting a pseudonym from the tab with the older copy keeps them too", async () => {
+  it("marking an entity to keep from the older tab preserves the other tab’s decisions", async () => {
     const t = await olderCopyInTabA();
     const anna = t.before.byName.get("Anna Wiśniewska")!;
-    await t.tabA.setPseudonym(anna.id, "Xavrin Oddel");
+    await t.tabA.setEntityIgnored(anna.id, true);
     await expectCIntact(t);
     expect((await snapshot(t.dbA)).byName.get("Anna Wiśniewska")).toMatchObject({
-      pseudonym: "Xavrin Oddel",
-      pseudonymLocked: true,
+      ignored: true,
     });
   });
 
@@ -171,31 +164,35 @@ describe("two tabs, one collection", () => {
     vi.spyOn(Object.getPrototypeOf(navigator), "locks", "get").mockReturnValue(undefined);
     const t = await olderCopyInTabA();
     const store = new EntityStore(t.dbA);
-    const anna = t.before.byName.get("Anna Wiśniewska")!;
-    const marii = named(t.before, "Marii Dąbrowskiej")!;
+    const anna = (await t.dbA.mentions.where("docId").equals("a").toArray()).find((m) => m.text === "Anna Wiśniewska")!;
     let runs = 0;
     await store.exclusive("p", async () => {
       runs++;
       const project = await store.project("p");
       const st = await store.state(project);
       // Tab B writes between this tab's load and its commit.
-      if (runs === 1) await t.tabB.setPseudonym(marii.id, "Brennoc Ulfard");
-      st.registry.lock(store.rid("p", anna.id), "Xavrin Oddel");
-      await store.commit(st, project, newBatch());
+      if (runs === 1) await t.tabB.markText({ docId: "c", start: 0, end: "Fakturę".length, label: "PERSON_NAME" });
+      const batch = newBatch();
+      batch.mentions.push({ ...anna, status: "accepted" });
+      batch.docs.add(anna.docId);
+      await store.commit(st, project, batch);
     });
     expect(runs).toBe(2);
     const after = await snapshot(t.dbA);
-    expect(after.byName.get("Anna Wiśniewska")?.pseudonym).toBe("Xavrin Oddel");
-    expect(named(after, "Marii Dąbrowskiej")?.pseudonym).toBe("Brennoc Ulfard");
-    expect(after.byName.get("Tomasz Lewandowski")?.pseudonym).toBe(CUSTOM);
+    expect((await t.dbA.mentions.get(anna.id))?.status).toBe("accepted");
+    expect(
+      (await t.dbA.mentions.where("docId").equals("c").toArray()).some(
+        (m) => m.text === "Fakturę" && m.source === "manual",
+      ),
+    ).toBe(true);
+    expect(after.byName.get("Tomasz Lewandowski")?.ignored).toBe(true);
     expect(after.dangling).toBe(0);
   });
 
   it("with Web Locks, another tab's operation on the collection waits for this one's (nothing refused or repeated)", async () => {
     const t = await olderCopyInTabA();
     const store = new EntityStore(t.dbA);
-    const anna = t.before.byName.get("Anna Wiśniewska")!;
-    const marii = named(t.before, "Marii Dąbrowskiej")!;
+    const anna = (await t.dbA.mentions.where("docId").equals("a").toArray()).find((m) => m.text === "Anna Wiśniewska")!;
     let runs = 0;
     let bDone = false;
     let bWrite: Promise<void> | undefined;
@@ -204,20 +201,26 @@ describe("two tabs, one collection", () => {
       const project = await store.project("p");
       const st = await store.state(project);
       // Tab B starts a write while this operation runs: it has to wait for this one.
-      bWrite = t.tabB.setPseudonym(marii.id, "Brennoc Ulfard").then(() => {
+      bWrite = t.tabB.markText({ docId: "c", start: 0, end: "Fakturę".length, label: "PERSON_NAME" }).then(() => {
         bDone = true;
       });
       await new Promise((r) => setTimeout(r, 30));
       expect(bDone).toBe(false);
-      st.registry.lock(store.rid("p", anna.id), "Xavrin Oddel");
-      await store.commit(st, project, newBatch());
+      const batch = newBatch();
+      batch.mentions.push({ ...anna, status: "accepted" });
+      batch.docs.add(anna.docId);
+      await store.commit(st, project, batch);
     });
     await bWrite;
     expect(runs).toBe(1);
     const after = await snapshot(t.dbA);
-    expect(after.byName.get("Anna Wiśniewska")?.pseudonym).toBe("Xavrin Oddel");
-    expect(named(after, "Marii Dąbrowskiej")?.pseudonym).toBe("Brennoc Ulfard");
-    expect(after.byName.get("Tomasz Lewandowski")?.pseudonym).toBe(CUSTOM);
+    expect((await t.dbA.mentions.get(anna.id))?.status).toBe("accepted");
+    expect(
+      (await t.dbA.mentions.where("docId").equals("c").toArray()).some(
+        (m) => m.text === "Fakturę" && m.source === "manual",
+      ),
+    ).toBe(true);
+    expect(after.byName.get("Tomasz Lewandowski")?.ignored).toBe(true);
     expect(after.dangling).toBe(0);
   });
 
@@ -226,7 +229,7 @@ describe("two tabs, one collection", () => {
     const rowBefore = JSON.stringify(await t.dbA.resolvers.get("p"));
     const store = new EntityStore(t.dbA);
     const st = await store.exclusive("p", async () => store.state(await store.project("p")));
-    await t.tabB.setPseudonym(named(t.before, "Marii Dąbrowskiej")!.id, "Brennoc Ulfard");
+    await t.tabB.markText({ docId: "c", start: 0, end: "Fakturę".length, label: "PERSON_NAME" });
     const rowB = JSON.stringify(await t.dbA.resolvers.get("p"));
     expect(rowB).not.toBe(rowBefore);
     st.dirty = true;
@@ -264,8 +267,8 @@ describe("two tabs, one collection", () => {
     });
     const after = await snapshot(t.dbA);
     expect(after.dangling).toBe(0);
-    expect(after.byName.get("Tomasz Lewandowski")).toMatchObject({ pseudonym: CUSTOM, pseudonymLocked: true });
-    // The next load sees the row disagree with the mentions and rebuilds: c's entities and the pseudonym are back.
+    expect(after.byName.get("Tomasz Lewandowski")).toMatchObject({ ignored: true });
+    // The next load sees the row disagree with the mentions and rebuilds: c's entities and its review decisions are recovered.
     const tabC = createEntityService(new PseudoanoDB(t.name));
     expect(await preview(tabC, "c")).toEqual(t.previewC);
   });

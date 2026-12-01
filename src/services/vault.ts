@@ -1,8 +1,8 @@
-// Key file ("original -> pseudonym" mapping + project secret) and its optional encryption.
+// Restoration key export and optional encryption.
 // The key file contains PII by design. With a passphrase it is sealed with AES-GCM-256 under a PBKDF2-SHA256
 // (600,000 iterations, OWASP 2023) derived key; envelope = { v: 1, kdf, salt, iv, ct } with base64 fields.
 import type { OutputMode } from "../core/types";
-import { exportKeyData, importKeyData, type KeyFileData } from "./entities";
+import { exportKeyData, type KeyFileData } from "./entities";
 
 export const PBKDF2_ITERATIONS = 600_000;
 const MIN_ITERATIONS = 100_000;
@@ -148,41 +148,7 @@ export async function keyFileJson(projectId: string, mode?: OutputMode): Promise
   return JSON.stringify(file);
 }
 
-/** JSON key file for re-import (restores pseudonyms, locks and the project secret). */
-export async function exportKey(projectId: string, passphrase?: string): Promise<Blob> {
-  const { bytes } = await seal(await keyFileJson(projectId), passphrase);
-  return new Blob([bytes], { type: "application/json" });
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-}
-
 const NOT_A_KEY = "This is not a key file exported by this app.";
-
-function collectionKeyFormatError(text: string): Error {
-  return new Error(
-    /^(?:original|entity_id),/.test(text.trimStart())
-      ? "Use a JSON key to import collection settings. To use a CSV key, open Restore agent reply."
-      : NOT_A_KEY,
-  );
-}
-
-export async function readKeyFile(text: string, passphrase?: string): Promise<KeyFileData> {
-  let parsed = parseJson(text.replace(/^\uFEFF/, ""));
-  if (parsed === undefined) throw collectionKeyFormatError(text);
-  if (isEnvelope(parsed)) {
-    if (!passphrase) throw new Error("This key file is encrypted. Enter its passphrase.");
-    const inner = new TextDecoder().decode(await decrypt(parsed, passphrase));
-    parsed = parseJson(inner);
-    if (parsed === undefined) throw collectionKeyFormatError(inner);
-  }
-  return unwrapKeyFile(parsed);
-}
 
 export function unwrapKeyFile(parsed: unknown): KeyFileData {
   if (typeof parsed !== "object" || parsed === null) throw new Error(NOT_A_KEY);
@@ -193,9 +159,4 @@ export function unwrapKeyFile(parsed: unknown): KeyFileData {
     return wrapped.data;
   }
   return parsed as KeyFileData;
-}
-
-export async function importKey(projectId: string, file: File, passphrase?: string): Promise<{ entities: number }> {
-  if (file.size > 200 * 1024 * 1024) throw new Error("The key file is too large.");
-  return importKeyData(projectId, await readKeyFile(await file.text(), passphrase));
 }

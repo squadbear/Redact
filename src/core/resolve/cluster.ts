@@ -21,7 +21,7 @@
 import type { PiiLabel } from "../types.ts";
 import { CASES } from "./lexicon-pl.ts";
 import type { DeclClass, Gender } from "./morph-pl.ts";
-import { adjFeminine, foldKey, inflect, paradigm, surnameClassOf, titleCase } from "./morph-pl.ts";
+import { adjFeminine, inflect, paradigm, surnameClassOf, titleCase } from "./morph-pl.ts";
 import { type AddressParts, addressParts, bucketOf, canonicalKey, matchKey, orgKey, orgStemKey } from "./normalize.ts";
 import { type ParsedPersonName, type PersonReading, parsePersonName } from "./person.ts";
 import { parseAmount } from "./values.ts";
@@ -89,7 +89,7 @@ export interface PersonIdentity {
   gender: Gender | "u";
 }
 
-export interface PersonInfo {
+interface PersonInfo {
   /** Display lemmas (nominative, gender-specific surname): "Jan", "Kowalski" / "Anna", "Kowalska". */
   first?: string;
   last?: string;
@@ -97,8 +97,6 @@ export interface PersonInfo {
   firstCls?: DeclClass;
   /** Class of each part of the surname ("Kamiński-Kruk" → ["m-adj","m-cons"]), gender-neutral (m-adj for -ski/-ska). */
   lastCls?: DeclClass[];
-  /** Remaining identity hypotheses (usually 1). */
-  hyps: PersonIdentity[];
 }
 
 export interface ResolvedEntity {
@@ -108,8 +106,6 @@ export interface ResolvedEntity {
   /** 1-based number within the label, stable (for "[PERSON_NAME_3]"). */
   index: number;
   bucket: string;
-  /** Canonical identity key — the seed of the pseudonym ("per|jan|kowalski|m", "id|6773722916"). */
-  key: string;
   /** Display form ("Jan Kowalski", "Alfa Logistics sp. z o.o."). */
   canonical: string;
   /** Distinct surface forms, in first-seen order. */
@@ -118,7 +114,6 @@ export interface ResolvedEntity {
   docIds: string[];
   needsReview?: boolean;
   reviewReasons?: string[];
-  person?: PersonInfo;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -857,7 +852,7 @@ export class EntityResolver {
 
   /**
    * Forget one mention (e.g. rejected by the user). An entity left without mentions disappears from entities() but
-   * keeps its id and indexes, so a later identical mention revives it (same id → same pseudonym).
+   * keeps its id and indexes, so a later identical mention revives it (same id and placeholder index).
    */
   removeMention(mentionId: string): void {
     const m = this.mentions.get(mentionId);
@@ -1100,7 +1095,6 @@ export class EntityResolver {
       label: e.label,
       index: e.index,
       bucket: e.bucket,
-      key: e.key,
       canonical: this.canonicalOf(e, variants),
       variants,
       mentionIds: [...e.mentions],
@@ -1110,7 +1104,6 @@ export class EntityResolver {
       v.needsReview = true;
       v.reviewReasons = [...e.reviewReasons];
     }
-    if (e.hyps) v.person = this.personInfo(e);
     return v;
   }
 
@@ -1132,7 +1125,7 @@ export class EntityResolver {
         .join("-");
     }
     const lastCls = d.lastCls?.map((c) => (c === "f-adj" ? "m-adj" : c === "indecl" && gender !== "f" ? "indecl" : c));
-    return { first: d.first, last, gender, firstCls: d.firstCls, lastCls, hyps: e.hyps!.map((x) => ({ ...x })) };
+    return { first: d.first, last, gender, firstCls: d.firstCls, lastCls };
   }
 
   private canonicalOf(e: EntityRec, variants: string[]): string {
@@ -1255,7 +1248,3 @@ function addTo(m: Map<string, Set<string>>, k: string, v: string): void {
 }
 
 const idNum = (id: string): number => Number(id.slice(1)) || 0;
-
-/** Folded display helper exported for tests. */
-export const personKey = (first: string | undefined, last: string | undefined, gender: Gender | "u"): string =>
-  `per|${first ? foldKey(first) : ""}|${last ? foldKey(last) : ""}|${gender}`;

@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { db } from "@/services/db";
-import { markText, setPseudonym } from "@/services/entities";
+import { markText } from "@/services/entities";
 import { buildKeyCsv } from "@/services/export";
 import { createProject } from "@/services/project";
 import { KeyPassphraseRequiredError, restoreReplyWithKey } from "@/services/restore-key";
@@ -15,7 +15,7 @@ describe("restoring with a private key", () => {
     const project = await createProject("Private");
     const docId = crypto.randomUUID();
     const original = '\'+Alpha,\r\n"Beta"';
-    const alias = "+Example, Inc.";
+    const alias = "[ORGANIZATION_NAME_1]";
     await db.documents.add({
       id: docId,
       projectId: project.id,
@@ -28,13 +28,13 @@ describe("restoring with a private key", () => {
     });
     await db.contents.add({ docId, text: original, segments: [{ index: 0, start: 0, end: original.length }] });
     const mark = await markText({ docId, start: 0, end: original.length, label: "ORGANIZATION_NAME" });
-    await setPseudonym(mark.entityId!, alias);
-    const csv = await buildKeyCsv(project.id, "pseudonym");
+    const canonical = (await db.entities.get(mark.entityId!))!.canonical;
+    const csv = await buildKeyCsv(project.id, "indexed");
     expect(csv).toContain("''+Alpha,\r\n");
-    const json = await keyFileJson(project.id, "pseudonym");
+    const json = await keyFileJson(project.id, "indexed");
     for (const key of [csv, json]) {
       expect(await restoreReplyWithKey(file(key), `**${alias}**`)).toEqual({
-        text: `**${original}**`,
+        text: `**${canonical}**`,
         restored: 1,
         ambiguous: 0,
         unmapped: 0,
@@ -42,7 +42,7 @@ describe("restoring with a private key", () => {
       const sealed = file(JSON.stringify(await encrypt(key, "kept locally", 100_000)));
       await expect(restoreReplyWithKey(sealed, alias)).rejects.toBeInstanceOf(KeyPassphraseRequiredError);
       await expect(restoreReplyWithKey(sealed, alias, "wrong")).rejects.toThrow("Wrong passphrase");
-      expect((await restoreReplyWithKey(sealed, alias, "kept locally")).text).toBe(original);
+      expect((await restoreReplyWithKey(sealed, alias, "kept locally")).text).toBe(canonical);
     }
   });
 
@@ -71,13 +71,14 @@ describe("restoring with a private key", () => {
       entities: [{ id: "1", canonical: "Robin Ellis", pseudonym: "Morgan Gray" }],
       mappings: [
         { original: "R. Ellis", replacement: "[PERSON_NAME_1]", label: "PERSON_NAME", entityId: "1" },
+        { original: "Robin Ellis", replacement: "Morgan Gray", label: "PERSON_NAME", entityId: "1" },
         { original: "Robin Ellis", replacement: "[PERSON_NAME]", label: "PERSON_NAME", entityId: "1" },
       ],
     };
     for (const key of [data, { v: 1, kind: "pseudoano.key", data }]) {
-      expect((await restoreReplyWithKey(file(JSON.stringify(key)), "[PERSON_NAME_1] / [PERSON_NAME]")).text).toBe(
-        "Robin Ellis / [PERSON_NAME]",
-      );
+      expect(
+        (await restoreReplyWithKey(file(JSON.stringify(key)), "[PERSON_NAME_1] / Morgan Gray / [PERSON_NAME]")).text,
+      ).toBe("Robin Ellis / Robin Ellis / [PERSON_NAME]");
     }
   });
 

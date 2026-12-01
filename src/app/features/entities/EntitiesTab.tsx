@@ -44,10 +44,6 @@ export function EntitiesTab({ projectId }: { projectId: string }) {
   const groups = useMemo(() => groupEntities(entities ?? [], query, GROUP_ORDER), [entities, query]);
   const rows = useMemo(() => flattenRows(groups, collapsed, selectedEntityId), [groups, collapsed, selectedEntityId]);
   const byId = useMemo(() => new Map((entities ?? []).map((e) => [e.id, e])), [entities]);
-  const previews = useMemo(
-    () => new Map((entities ?? []).map((e) => [e.id, replacementPreview(e, settings)])),
-    [entities, settings],
-  );
   const docNames = useMemo(() => new Map((docs ?? []).map((d) => [d.id, d.name])), [docs]);
   const total = entities?.length ?? 0;
 
@@ -173,7 +169,7 @@ export function EntitiesTab({ projectId }: { projectId: string }) {
                   <>
                     <EntityRow
                       entity={row.entity}
-                      preview={previews.get(row.entity.id) ?? replacementPreview(row.entity, settings)}
+                      preview={replacementPreview(row.entity, settings)}
                       expanded={row.expanded}
                       checked={checked.has(row.entity.id)}
                       onToggleCheck={onToggleCheck}
@@ -227,7 +223,7 @@ function MergeBar({ selected, onClear }: { selected: EntityRecord[]; onClear(): 
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
-          <DropdownMenuLabel>Keep this entity (its pseudonym is used)</DropdownMenuLabel>
+          <DropdownMenuLabel>Keep this entity</DropdownMenuLabel>
           {selected.map((e) => (
             <DropdownMenuItem key={e.id} onSelect={() => void merge(e)}>
               <span className="min-w-0 flex-1 truncate">{e.canonical}</span>

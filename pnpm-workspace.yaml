@@ -1,4 +1,5 @@
-# pnpm settings for this repository (a single package; pnpm reads project settings from this file).
+packages:
+  - packages/redact
 
 # Install scripts of dependencies do not run unless listed here as true. Every package that ships one works without
 # it (esbuild and workerd, used by wrangler, get their binaries from platform packages).

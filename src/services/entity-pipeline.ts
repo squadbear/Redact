@@ -231,7 +231,7 @@ function directLink(s: PropagatedSpan): { entity?: string; reason?: LinkReason; 
 /**
  * Forgets a document's mentions (document removed or about to be re-processed). `forget` (the document is being
  * deleted; added for cleanup) also drops what only it contributed to the saved resolver state (entities found
- * nowhere else, their pseudonyms, weak surface forms), then the in-memory state, which reloads from the cleaned row.
+ * nowhere else, their weak surface forms), then the in-memory state, which reloads from the cleaned row.
  * Without it the document's entities keep their ids and numbers for the re-processed document.
  */
 export function removeDocumentFromProject(
@@ -257,7 +257,8 @@ export function removeDocumentFromProject(
         .each((m) => {
           if (m.docId !== docId && m.entityId?.startsWith(`${projectId}:`)) keep.add(store.rid(projectId, m.entityId));
         });
-      forgetEntities(st, st.resolver.forgetDocument(docId, keep));
+      st.resolver.forgetDocument(docId, keep);
+      forgetEntities(st);
     } else st.resolver.removeDocument(docId);
     const b = newBatch();
     b.deleteMentions = ids;
@@ -267,12 +268,8 @@ export function removeDocumentFromProject(
   });
 }
 
-/** Drops registry / review state of entities the resolver dropped, and surface forms no live entity has. */
-function forgetEntities(st: ProjectState, dropped: string[]): void {
-  for (const id of dropped) {
-    st.registry.drop(id);
-    st.applied.delete(id);
-  }
+/** Drops surface forms that no live entity has. */
+function forgetEntities(st: ProjectState): void {
   const live = new Set<string>();
   for (const e of st.resolver.entities()) for (const v of e.variants) live.add(v);
   for (const w of [...st.weak]) if (!live.has(w)) st.weak.delete(w);

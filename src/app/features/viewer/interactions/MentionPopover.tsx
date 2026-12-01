@@ -152,7 +152,7 @@ function MentionCard({
               ? replacement.mode === "keep"
                 ? `${m.text} (kept)`
                 : replacement.replacement
-              : entity?.pseudonym || "—"}
+              : "—"}
         </span>
       </div>
 

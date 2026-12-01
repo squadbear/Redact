@@ -78,9 +78,9 @@ describe("exportDocuments", () => {
     expect(Object.keys(files).sort()).toEqual([
       "pismo.anon.docx",
       "pismo.anon.txt",
-      "pseudonymization-key.json",
       "report.csv",
       "report.json",
+      "restoration-key.json",
       "umowa.anon.pdf",
       "umowa.anon.txt",
     ]);
@@ -113,7 +113,9 @@ describe("exportDocuments", () => {
     );
     const raw = unzipSync(new Uint8Array(await summary.blob.arrayBuffer()))["report.csv"];
     expect([...raw.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(JSON.parse(files["pseudonymization-key.json"]).data.secret).toBe(p.secret);
+    expect(JSON.parse(files["restoration-key.json"]).data.mappings).toContainEqual(
+      expect.objectContaining({ original: "Jan Kowalski", replacement: "[PERSON_NAME]" }),
+    );
   });
 
   it("applies the mode override and reports per-document failures", async () => {
@@ -176,22 +178,16 @@ describe("exportDocuments", () => {
       includeKey: { format: "csv", passphrase: "secret passphrase" },
     });
     const files = await unzip(summary.blob);
-    expect(Object.keys(files).sort()).toEqual([
-      "A (2).anon.pdf",
-      "a.anon.pdf",
-      "pseudonymization-key.csv.encrypted.json",
-    ]);
+    expect(Object.keys(files).sort()).toEqual(["A (2).anon.pdf", "a.anon.pdf", "restoration-key.csv.encrypted.json"]);
     const csv = new TextDecoder().decode(
-      await decrypt(JSON.parse(files["pseudonymization-key.csv.encrypted.json"]), "secret passphrase"),
+      await decrypt(JSON.parse(files["restoration-key.csv.encrypted.json"]), "secret passphrase"),
     );
     const rows = csv
       .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n");
-    expect(rows[0]).toBe("original,replacement,label,entity_id,entity_pseudonym,documents,restore_status,restore_as");
-    expect(rows).toContain(
-      `Jan Kowalski,[PERSON_NAME],PERSON_NAME,${p.id}:PERSON_NAME:Jan Kowalski,Pseudo-PERSON_NAME-1,2,irreversible,`,
-    );
+    expect(rows[0]).toBe("original,replacement,label,entity_id,documents,restore_status,restore_as");
+    expect(rows).toContain(`Jan Kowalski,[PERSON_NAME],PERSON_NAME,${p.id}:PERSON_NAME:Jan Kowalski,2,irreversible,`);
   });
 });
 
@@ -228,7 +224,6 @@ describe("export helpers", () => {
       label: "PHONE_NUMBER",
       canonical: "+48 600",
       variants: [],
-      pseudonym: "+48 700",
       index: 3,
       mentionCount: 2,
       docCount: 1,
@@ -258,8 +253,8 @@ describe("export helpers", () => {
       .split("\r\n")
       .slice(1);
     expect(rows).toEqual([
-      "'+48 600,[PHONE_NUMBER],PHONE_NUMBER,e1,'+48 700,1,irreversible,",
-      '"say ""hi"", ok",[PHONE_NUMBER],PHONE_NUMBER,e1,\'+48 700,1,irreversible,',
+      "'+48 600,[PHONE_NUMBER],PHONE_NUMBER,e1,1,irreversible,",
+      '"say ""hi"", ok",[PHONE_NUMBER],PHONE_NUMBER,e1,1,irreversible,',
     ]);
   });
 });

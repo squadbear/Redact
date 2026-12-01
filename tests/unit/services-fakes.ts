@@ -321,8 +321,7 @@ export const inferenceModule = {
 // ------------------------------------------------------------------------------------------------ entities
 
 export interface FakeKeyData {
-  secret: string;
-  entities: Array<{ id: string; pseudonym: string }>;
+  entities: Array<{ id: string; canonical: string }>;
   mappings: Array<{ original: string; replacement: string; label: PiiLabel; entityId: string; documents: number }>;
 }
 
@@ -340,7 +339,6 @@ async function ensureEntity(projectId: string, label: PiiLabel, text: string, do
     label,
     canonical: text,
     variants: [text.toLowerCase()],
-    pseudonym: `Pseudo-${label}-${index}`,
     index,
     mentionCount: 1,
     docCount: 1,
@@ -404,7 +402,6 @@ export const entitiesModule = {
     return { text, restored: 0, ambiguous: 0, unmapped: 0 };
   },
   async exportKeyData(projectId: string): Promise<FakeKeyData> {
-    const p = await db.projects.get(projectId);
     const es = await db.entities.where("projectId").equals(projectId).toArray();
     const ms = await db.mentions.where("projectId").equals(projectId).toArray();
     const seen = new Map<string, FakeKeyData["mappings"][number]>();
@@ -423,8 +420,7 @@ export const entitiesModule = {
         });
     }
     return {
-      secret: p?.secret ?? "",
-      entities: es.map((e) => ({ id: e.id, pseudonym: e.pseudonym })),
+      entities: es.map((e) => ({ id: e.id, canonical: e.canonical })),
       mappings: [...seen.values()],
     };
   },
@@ -433,10 +429,6 @@ export const entitiesModule = {
     return Promise.resolve();
   },
   flushEntityState: (): Promise<void> => Promise.resolve(),
-  importKeyData(_projectId: string, data: FakeKeyData): Promise<{ entities: number }> {
-    if (!Array.isArray(data.entities)) return Promise.reject(new Error("bad key data"));
-    return Promise.resolve({ entities: data.entities.length });
-  },
   async markText(req: { docId: string; start: number; end: number; label: PiiLabel }): Promise<MentionRecord> {
     const doc = await db.documents.get(req.docId);
     const text = (await db.contents.get(req.docId))?.text.slice(req.start, req.end) ?? "";
@@ -463,7 +455,6 @@ export const entitiesModule = {
   splitMention: () => Promise.resolve(""),
   mergeEntities: () => Promise.resolve(),
   setEntityIgnored: () => Promise.resolve(),
-  setPseudonym: () => Promise.resolve(),
   search: () => Promise.resolve([]),
   findMore: () => Promise.resolve([]),
 };

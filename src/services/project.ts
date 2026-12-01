@@ -32,21 +32,13 @@ export function defaultDetectionSettings(): DetectionSettings {
 }
 
 export function defaultProjectSettings(): ProjectSettings {
-  return { detection: defaultDetectionSettings(), output: makeSettings(), pseudonymLocale: "pl" };
+  return { detection: defaultDetectionSettings(), output: makeSettings() };
 }
 
 /** Incognito session: quick redaction by default (everything else, propagation included, as in a new collection). */
 export function incognitoProjectSettings(): ProjectSettings {
   const s = defaultProjectSettings();
   return { ...s, output: { ...s.output, mode: "redact" } };
-}
-
-/** 32 random bytes, hex. Seeds the deterministic pseudonyms of the project. */
-export function randomSecret(): string {
-  const b = crypto.getRandomValues(new Uint8Array(32));
-  let s = "";
-  for (const x of b) s += x.toString(16).padStart(2, "0");
-  return s;
 }
 
 function cleanName(name: string): string {
@@ -64,7 +56,6 @@ export async function createProject(name: string): Promise<ProjectRecord> {
     createdAt: now,
     updatedAt: now,
     settings: defaultProjectSettings(),
-    secret: randomSecret(),
     allowList: [],
   };
   await db.projects.add(p);
@@ -88,7 +79,6 @@ export function ensureDefaultProject(): Promise<ProjectRecord | undefined> {
         createdAt: now,
         updatedAt: now,
         settings: defaultProjectSettings(),
-        secret: randomSecret(),
         allowList: [],
       };
       await db.projects.add(p);
@@ -119,7 +109,6 @@ export function ensureIncognitoProject(): Promise<ProjectRecord> {
         createdAt: now,
         updatedAt: now,
         settings: incognitoProjectSettings(),
-        secret: randomSecret(),
         allowList: [],
       };
       await db.projects.add(p);
@@ -184,8 +173,9 @@ export function mergeSettings(cur: ProjectSettings, patch: Partial<ProjectSettin
   const curOutput = stripRemovedSettings(cur.output);
   out.output = curOutput;
   if (po) {
-    const merged = deepMerge(curOutput, { ...stripRemovedSettings(po), perLabel: undefined });
-    merged.perLabel = compact(po.perLabel ?? curOutput.perLabel);
+    const updated = stripRemovedSettings(po);
+    const merged = deepMerge(curOutput, updated);
+    merged.perLabel = compact(updated.perLabel ?? curOutput.perLabel);
     out.output = merged;
   }
   return out;

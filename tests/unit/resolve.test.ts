@@ -16,15 +16,7 @@ import {
   orgStemKey,
   placeKey,
 } from "../../src/core/resolve/normalize.ts";
-import {
-  dateKey,
-  formatAmount,
-  formatDate,
-  parseAmount,
-  parseDate,
-  plAmountWords,
-  shiftDate,
-} from "../../src/core/resolve/values.ts";
+import { dateKey, parseAmount, parseDate } from "../../src/core/resolve/values.ts";
 import type { PiiLabel } from "../../src/core/types.ts";
 
 describe("normalize", () => {
@@ -123,26 +115,12 @@ describe("values", () => {
     expect(parseDate("31.02.2023")).toBeNull();
     expect(parseDate("art. 471 k.c.")).toBeNull();
   });
-  it("dates: shift keeps format, month case and intervals", () => {
-    const d = parseDate("31 maja 2023 r.")!;
-    expect(formatDate(shiftDate(d, 35))).toBe("05 lipca 2023 r.");
-    expect(formatDate(shiftDate(parseDate("lipcu 2023 r.")!, 62))).toBe("wrześniu 2023 r.");
-    expect(formatDate(shiftDate(parseDate("14.01.2025")!, -14))).toBe("31.12.2024");
-    const a = parseDate("01.03.2024")!,
-      b = parseDate("15.04.2024")!;
-    const days = (x: ReturnType<typeof parseDate>) => Date.UTC(x!.y, x!.m - 1, x!.d!) / 864e5;
-    expect(days(shiftDate(b, 91)) - days(shiftDate(a, 91))).toBe(days(b) - days(a));
-  });
   it("amounts: numeric formats and Polish words", () => {
     expect(parseAmount("16 205,25 zł")).toMatchObject({ value: 16205.25, currency: "PLN" });
     expect(parseAmount("1,500.00 GBP")!.value).toBe(1500);
     expect(parseAmount("€ 12.400")!.value).toBe(12400);
     expect(parseAmount("1.234,56 €")!.value).toBe(1234.56);
     expect(parseAmount("szesnaście tysięcy dwieście pięć złotych 25/100")!.value).toBe(16205.25);
-    expect(plAmountWords(16205.25)).toBe("szesnaście tysięcy dwieście pięć złotych 25/100");
-    expect(plAmountWords(2)).toBe("dwa złote 00/100");
-    const a = parseAmount("12 400,00 EUR")!;
-    expect(formatAmount(1234.5, a)).toBe("1 234,50 EUR");
   });
 });
 
@@ -176,7 +154,6 @@ describe("EntityResolver — persons", () => {
     expect(new Set(links.map((l) => l.entityId)).size).toBe(1);
     const e = r.entities()[0];
     expect(e.canonical).toBe("Jan Kowalski");
-    expect(e.person).toMatchObject({ first: "Jan", last: "Kowalski", gender: "m" });
     expect(links.every((l) => l.confidence > 0.5 && l.reason)).toBe(true);
   });
   it("never merges different gender or different first name with the same surname", () => {

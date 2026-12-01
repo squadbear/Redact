@@ -19,7 +19,6 @@
     "../../src/core/pseudo/*.ts",
     "../../tests/unit/resolve.test.ts",
     "../../tests/unit/morph-pl.test.ts",
-    "../../tests/unit/surrogates.test.ts",
     "../../tests/unit/apply.test.ts"
   ]
 }

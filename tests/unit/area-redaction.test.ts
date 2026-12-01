@@ -146,7 +146,7 @@ describe("export items and the output check", () => {
     const area: RedactionItem = { page: 0, quads: [rectToQuad([0, 0, 100, 100])], style: "box", area: true };
     const under: RedactionItem = { page: 0, quads: [rectToQuad([10, 10, 50, 20])], label: "[X]", style: "label" };
     const beside: RedactionItem = { page: 0, quads: [rectToQuad([200, 10, 250, 20])], label: "[Y]", style: "label" };
-    const other: RedactionItem = { page: 1, quads: [rectToQuad([10, 10, 50, 20])], label: "[Z]", style: "pseudonym" };
+    const other: RedactionItem = { page: 1, quads: [rectToQuad([10, 10, 50, 20])], label: "[Z]", style: "text" };
     expect(dropLabelsUnderAreas([under, beside, other], [area])).toBe(1);
     expect(under).toMatchObject({ label: undefined, style: "box" });
     expect(beside.label).toBe("[Y]");

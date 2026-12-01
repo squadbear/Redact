@@ -8,6 +8,7 @@
 import * as Comlink from "comlink";
 import { LIMITS } from "../config/limits";
 import { type FormatCheck, sniffFormat, zipEntryNames } from "../core/ingest/format";
+import type { RequestProjectionOptions } from "../core/ingest/request-text";
 import type { DocFormat } from "../core/types";
 import type { DocumentApi, ExportRequest, ExportResult, IngestOptions, IngestResult } from "./contracts";
 
@@ -73,6 +74,8 @@ function call<T>(fn: (r: Comlink.Remote<DocumentApi>) => Promise<T>): Promise<T>
 const asProxy = (cb?: Progress) => (cb ? Comlink.proxy(cb) : undefined);
 
 const handle = {
+  projectRequestText: (bytes: ArrayBuffer, format: DocFormat, opts: IngestOptions, review: RequestProjectionOptions) =>
+    call((r) => r.projectRequestText(bytes, format, opts, review)),
   ingest: (bytes: ArrayBuffer, name: string, opts: IngestOptions, onProgress?: Progress) =>
     call((r) => r.ingest(bytes, name, opts, asProxy(onProgress))),
   exportDocument: (req: ExportRequest, onProgress?: Progress) =>

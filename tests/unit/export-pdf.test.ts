@@ -110,8 +110,8 @@ describe.skipIf(!hasCorpus)("exportPdf (corpus)", { timeout: 60_000 }, () => {
     },
   );
 
-  it("pseudonyms are drawn as readable text, labels on dark boxes, block redactions as boxes", async () => {
-    expect(styleFor("Adam Nowak")).toBe("pseudonym");
+  it("custom placeholders are drawn as readable text, labels on dark boxes, block redactions as boxes", async () => {
+    expect(styleFor("Person 1")).toBe("text");
     expect(styleFor("[PERSON_NAME_3]")).toBe("label");
     expect(styleFor("██████")).toBe("box");
     expect(styleFor("")).toBe("box");
@@ -216,7 +216,7 @@ describe("export warnings for what the output cannot keep", { timeout: 30_000 },
   const warningsOf = async (engine: Pdfium, bytes: Uint8Array, style: PdfExportStyle) =>
     (await exportPdf(engine, request(bytes, ingestPdf(engine, bytes, OPTS), [], style))).warnings.join("\n");
 
-  it("/UserUnit: the box and pseudonym styles warn that the unit is not kept, the raster style does not", async () => {
+  it("/UserUnit: the box and replacement-text styles warn that the unit is not kept, the raster style does not", async () => {
     const bytes = simplePage(TEXT, { pageExtra: "/UserUnit 2" }).pdf.save();
     expect(await warningsOf(pdfium, bytes, "box")).toContain("/UserUnit");
     expect(await warningsOf(pdfium, bytes, "replacement")).toContain("/UserUnit");

@@ -625,6 +625,9 @@ export async function openDocx(bytes: Uint8Array, opts: OpenOptions = {}): Promi
 
   // styles first (heading levels for the viewer)
   for (const s of byType("/styles")) ctx.readStyles(addPart(s, "styles"));
+  // Newer Word versions can choose this alternative style set. Keep it available
+  // to consumers checking inherited visibility without overriding the base style model.
+  for (const s of byType("/stylesWithEffects")) addPart(s, "styles");
 
   ctx.readStory(addPart(mainPart, "document"), "body");
   for (const p of uniqSorted(byType("/header"))) ctx.readStory(addPart(p, "header"), "header");
@@ -951,9 +954,10 @@ class Extractor {
       block: { kind: "table"; rows: DocxBlock[][][] };
       row: DocxBlock[][] | null;
       cellCount: number;
+      hiddenCell?: boolean;
     }[] = [];
     const txbxStack: { b: TextBuilder; container: DocxBlock[]; para: ParaState | null }[] = [];
-    const trStack: { start: number; deleted: boolean }[] = [];
+    const trStack: { start: number; deleted: boolean; hidden?: boolean }[] = [];
     const delStack: XmlLoc[] = [];
     let para: ParaState | null = null;
     let note: string | undefined;
@@ -1008,7 +1012,14 @@ class Extractor {
       b.segs.push(seg);
       if (acStack.length) created.push({ seg, text });
       if (para) {
-        const f = runFlags | (r === 1 ? F_INS : r === 2 ? F_DEL : 0) | (linkDepth > 0 ? F_LINK : 0);
+        // Word does not display text from hidden rows or continuation cells. Preserve
+        // the text and its offsets for binary redaction, and flag it for visible-only output.
+        const hiddenTableText = trStack.some((row) => row.hidden) || tableStack.some((table) => table.hiddenCell);
+        const f =
+          runFlags |
+          (hiddenTableText ? F_HIDDEN : 0) |
+          (r === 1 ? F_INS : r === 2 ? F_DEL : 0) |
+          (linkDepth > 0 ? F_LINK : 0);
         const runs = para.para.runs;
         const last = runs[runs.length - 1];
         if (last && last.end === start && last.f === f) last.end = b.len;
@@ -1255,7 +1266,6 @@ class Extractor {
         case "w:dstrike":
         case "w:caps":
         case "w:smallCaps":
-        case "w:vanish":
           if (inRunProps(parent)) {
             const v = sc.attr("w:val");
             const on = v === undefined || (v !== "0" && v !== "false" && v !== "off");
@@ -1268,10 +1278,16 @@ class Extractor {
                     ? F_CAPS
                     : name === "w:smallCaps"
                       ? F_SMALLCAPS
-                      : name === "w:vanish"
-                        ? F_HIDDEN
-                        : F_STRIKE;
+                      : F_STRIKE;
             runFlags = on ? runFlags | bit : runFlags & ~bit;
+          }
+          break;
+        case "w:vanish":
+        case "w:webHidden":
+        case "w:specVanish":
+          if (inRunProps(parent)) {
+            const value = sc.attr("w:val");
+            if (value !== "0" && value !== "false" && value !== "off") runFlags |= F_HIDDEN;
           }
           break;
         case "w:u":
@@ -1471,6 +1487,7 @@ class Extractor {
             containerStack.push(container);
             const ts = tableStack[tableStack.length - 1];
             if (suppressDepth === 0 && ts) {
+              ts.hiddenCell = false;
               if (!ts.row) {
                 ts.row = [];
                 ts.block.rows.push(ts.row);
@@ -1482,6 +1499,17 @@ class Extractor {
               container = cell;
             }
           }
+          break;
+        case "w:hidden":
+          if (parent === "w:trPr" && trStack.length) {
+            const value = sc.attr("w:val");
+            trStack[trStack.length - 1].hidden = value !== "off" && value !== "false" && value !== "0";
+          }
+          break;
+        case "w:hMerge":
+        case "w:vMerge":
+          if (parent === "w:tcPr" && tableStack.length && sc.attr("w:val") !== "restart")
+            tableStack[tableStack.length - 1].hiddenCell = true;
           break;
         case "w:txbxContent":
           if (!selfClosing) {

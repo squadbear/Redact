@@ -8,7 +8,10 @@
     <meta name="description" content="Open the free SquadBear Redact workspace to review personal data in PDF, Word, text and Markdown documents and export a redacted copy on your device." />
     <link rel="icon" type="image/png" sizes="96x96" href="/src/assets/brand/squadbear-icon.png" />
     <title>Workspace | SquadBear Redact</title>
+    <!-- hosted-only -->
     <link rel="canonical" href="https://redact.squadbear.com/app/" />
+    <link rel="describedby" href="/llms.txt" />
+    <link rel="help" type="text/markdown" href="/agent-guide.md" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SquadBear Redact" />
     <meta property="og:url" content="https://redact.squadbear.com/app/" />
@@ -33,6 +36,7 @@
         if (dark) document.documentElement.classList.add("dark");
       })();
     </script>
+    <!-- /hosted-only -->
   </head>
   <body>
     <div id="root"></div>
@@ -43,7 +47,9 @@
         Names, IDs, addresses and contact details (PII) are replaced with consistent placeholders, and a key file maps
         them back. The app needs JavaScript: documents are processed locally in your browser and never uploaded.
       </p>
+      <!-- hosted-only -->
       <p><a href="/guides/">Read the redaction guides</a> or <a href="/">return to the homepage</a>.</p>
+      <!-- /hosted-only -->
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

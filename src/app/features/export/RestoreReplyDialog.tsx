@@ -1,17 +1,12 @@
-import { Copy, Folder, KeyRound, Replace } from "lucide-react";
+import { Folder, KeyRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { errorMessage, plural } from "@/app/lib/format";
 import { useUi } from "@/app/state/ui";
-import { Button, Dialog, DialogContent, Field, Input, Segmented, Select, Textarea } from "@/app/ui";
-import {
-  KeyPassphraseRequiredError,
-  type RestoreReplyMode,
-  type RestoreReplyResult,
-  services,
-  useProject,
-} from "@/services";
+import { Checkbox, Dialog, DialogContent, Field, Input, Segmented } from "@/app/ui";
+import { actionFor } from "@/core/pseudo/policy";
+import { KeyPassphraseRequiredError, services, useProject } from "@/services";
 
-type ReplyFormat = "default" | RestoreReplyMode;
+import { ReplyRestorer } from "./ReplyRestorer";
+
 type RestoreSource = "collection" | "file";
 
 export function RestoreReplyDialog() {
@@ -27,24 +22,23 @@ function RestoreForm({ projectId }: { projectId?: string }) {
   const [keyFile, setKeyFile] = useState<File>();
   const [passphrase, setPassphrase] = useState("");
   const [needsPassphrase, setNeedsPassphrase] = useState(false);
-  const [reply, setReply] = useState("");
-  const [format, setFormat] = useState<ReplyFormat>("default");
-  const [result, setResult] = useState<RestoreReplyResult>();
+  const [indexedExport, setIndexedExport] = useState(false);
+  // Any change to the restore data invalidates a result restored with the previous choice.
+  const [choice, setChoice] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
   const passphraseInput = useRef<HTMLInputElement>(null);
-  const output = useRef<HTMLTextAreaElement>(null);
   const showPassphrase = needsPassphrase || keyFile?.name.toLowerCase().endsWith(".encrypted.json");
+  const hasDifferentExportMode = project?.settings.detection.enabledLabels.some((label) => {
+    const action = actionFor(label, project.settings.output);
+    return action === "label" || action === "redact";
+  });
 
   useEffect(() => {
     if (needsPassphrase) passphraseInput.current?.focus();
   }, [needsPassphrase]);
 
   function clearResult() {
-    setResult(undefined);
-    setError("");
-    setCopyStatus("");
+    setChoice((n) => n + 1);
   }
 
   function chooseFile(file?: File) {
@@ -54,34 +48,22 @@ function RestoreForm({ projectId }: { projectId?: string }) {
     clearResult();
   }
 
-  async function restore() {
-    clearResult();
+  async function restore(reply: string) {
     setBusy(true);
     try {
-      if (source === "file" && keyFile) {
-        setResult(await services.restoreReplyWithKey(keyFile, reply, passphrase));
-      } else if (source === "collection" && projectId) {
-        setResult(await services.restoreAgentReply(projectId, reply, format === "default" ? undefined : format));
-      }
+      if (source === "file" && keyFile) return await services.restoreReplyWithKey(keyFile, reply, passphrase);
+      if (source === "collection" && projectId)
+        return await services.restoreAgentReply(
+          projectId,
+          reply,
+          hasDifferentExportMode && indexedExport ? "indexed" : undefined,
+        );
+      throw new Error("Choose the collection or key file to restore from.");
     } catch (e) {
       if (e instanceof KeyPassphraseRequiredError) setNeedsPassphrase(true);
-      setError(errorMessage(e));
+      throw e;
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function copy() {
-    if (!result) return;
-    const field = output.current;
-    try {
-      await navigator.clipboard.writeText(result.text);
-      if (output.current === field) setCopyStatus("Restored reply copied.");
-    } catch {
-      if (!field || output.current !== field) return;
-      field.focus();
-      field.select();
-      setCopyStatus("Text selected. Use your device’s Copy command.");
     }
   }
 
@@ -96,7 +78,8 @@ function RestoreForm({ projectId }: { projectId?: string }) {
           ) : (
             <>
               Return original names and details using{" "}
-              <strong className="wrap-anywhere">{project?.name ?? "this collection"}</strong>.
+              <strong className="wrap-anywhere">{project?.name ?? "this collection"}</strong>. Placeholders are numbered
+              per collection, so restore only replies about files exported from it.
             </>
           )
         }
@@ -124,6 +107,20 @@ function RestoreForm({ projectId }: { projectId?: string }) {
               ]}
             />
           </div>
+          {source === "collection" && hasDifferentExportMode && (
+            <label className="flex items-center gap-2 text-sm" htmlFor="restore-indexed-export">
+              <Checkbox
+                id="restore-indexed-export"
+                checked={indexedExport}
+                disabled={busy}
+                onCheckedChange={(checked) => {
+                  setIndexedExport(checked === true);
+                  clearResult();
+                }}
+              />
+              I selected Indexed when exporting these files
+            </label>
+          )}
           {source === "file" && (
             <>
               <Field label="Exported key file" htmlFor="restore-agent-key">
@@ -154,98 +151,14 @@ function RestoreForm({ projectId }: { projectId?: string }) {
               )}
             </>
           )}
-          <Field
+          <ReplyRestorer
             label="Agent reply"
-            htmlFor="restore-agent-input"
+            inputId="restore-agent-input"
             hint="Paste plain text or Markdown. The reply stays in this tab and clears when you close the dialog."
-          >
-            <Textarea
-              id="restore-agent-input"
-              className="h-32 font-mono text-[13px]"
-              value={reply}
-              readOnly={busy}
-              spellCheck={false}
-              autoCorrect="off"
-              autoComplete="off"
-              autoCapitalize="off"
-              placeholder="Paste the response from your agent…"
-              onChange={(event) => {
-                setReply(event.target.value);
-                clearResult();
-              }}
-            />
-          </Field>
-          {source === "collection" && (
-            <Field
-              label="Replacement used for export"
-              htmlFor="restore-agent-format"
-              hint="Choose the same option you used in Export. Black boxes and shared labels cannot be mapped back to individuals."
-            >
-              <Select<ReplyFormat>
-                id="restore-agent-format"
-                value={format}
-                disabled={busy}
-                onValueChange={(value) => {
-                  setFormat(value);
-                  clearResult();
-                }}
-                options={[
-                  { value: "default", label: "Collection settings" },
-                  { value: "indexed", label: "Indexed placeholders" },
-                  { value: "pseudonym", label: "Pseudonyms" },
-                ]}
-              />
-            </Field>
-          )}
-          <Button
-            variant="primary"
-            className="self-start"
-            disabled={
-              !reply.trim() || (source === "collection" ? !project : !keyFile || (needsPassphrase && !passphrase))
-            }
-            loading={busy}
-            onClick={() => void restore()}
-          >
-            <Replace /> Restore original details
-          </Button>
-          {error && (
-            <p role="alert" className="text-[13px] text-danger">
-              {error}
-            </p>
-          )}
-          {result && (
-            <section className="flex flex-col gap-2.5 border-t border-border pt-4">
-              <Field label="Restored reply" htmlFor="restore-agent-output">
-                <Textarea
-                  ref={output}
-                  id="restore-agent-output"
-                  className="h-32 font-mono text-[13px]"
-                  readOnly
-                  value={result.text}
-                  spellCheck={false}
-                />
-              </Field>
-              <p role="status" className="text-[13px] leading-relaxed text-text">
-                {result.restored
-                  ? `Restored ${plural(result.restored, "match", "matches")}.`
-                  : "No unique matches to restore."}
-                {result.ambiguous > 0 &&
-                  ` Left ${plural(result.ambiguous, "ambiguous match", "ambiguous matches")} as written.`}
-                {result.unmapped > 0 && ` No match for ${plural(result.unmapped, "placeholder occurrence")}.`}
-              </p>
-              <p className="text-xs leading-relaxed text-muted">
-                Check names and spellings against the original before using the reply.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button onClick={() => void copy()}>
-                  <Copy /> Copy restored reply
-                </Button>
-                <span role="status" className="text-xs text-muted">
-                  {copyStatus}
-                </span>
-              </div>
-            </section>
-          )}
+            ready={source === "collection" ? !!project : !!keyFile && (!needsPassphrase || !!passphrase)}
+            resetKey={choice}
+            restore={restore}
+          />
         </div>
       </DialogContent>
     </Dialog>

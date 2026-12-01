@@ -56,7 +56,7 @@ export function mergeRanges(ranges: ReadonlyArray<readonly [number, number]>): A
 /**
  * Replacements for plain text with the text under boxes masked: each area range becomes AREA_TEXT_MARK, and a
  * replacement that overlaps an area range is absorbed into it (the union is masked), so neither the original nor a
- * pseudonym shows through where the PDF shows a black box. Input replacements must be sorted by start.
+ * placeholder shows through where the PDF shows a black box. Input replacements must be sorted by start.
  */
 export function withAreaMasks<R extends { start: number; end: number; replacement: string }>(
   reps: readonly R[],

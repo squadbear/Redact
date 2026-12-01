@@ -1,11 +1,11 @@
-// Shared state of the entity service: one EntityResolver + PseudonymRegistry per project, their persistence, the
+// Shared state of the entity service: one EntityResolver per project, their persistence, the
 // per-project mutex, and the single transaction that writes mentions, entity records and document statistics.
 // The operations built on it live in entity-pipeline.ts, entity-review.ts, entity-search.ts and entity-output.ts;
 // src/services/entities.ts is the public entry.
 //
 // Model
 //  - Mentions and entities live in Dexie (MentionRecord / EntityRecord: the UI reads them via liveQuery). The resolver
-//    (links, identities) and the registry (surrogates, locks) live in memory per project and are persisted as one
+//    (links, identities) lives in memory per project and is persisted as one
 //    ResolverRecord, in the same transaction as every mention / entity write (commit), so the stored row always
 //    matches the stored mentions; changes without a commit are saved debounced (≤ 300 ms). On load the record is
 //    checked against the stored mentions and rebuilt from them when they disagree (e.g. an older version's debounce).
@@ -19,7 +19,6 @@
 //  - One async mutex per project serializes every mutation (pipeline + user actions). Texts are loaded one document
 //    at a time.
 
-import { PseudonymRegistry, type RegistryState, type Surrogate } from "../core/pseudo/surrogates";
 import {
   EntityResolver,
   type LinkReason,
@@ -28,7 +27,7 @@ import {
   type ResolverInput,
   type ResolverState,
 } from "../core/resolve/cluster";
-import { bucketOf, matchKey } from "../core/resolve/normalize";
+import { matchKey } from "../core/resolve/normalize";
 import { APPLIED_STATUSES, type PiiLabel } from "../core/types";
 import type {
   DocContentRecord,
@@ -46,36 +45,12 @@ export const normalizeForm = (s: string): string => matchKey(s);
 const SAVE_DEBOUNCE_MS = 300;
 const RESOLVER_CONTEXT = 30;
 
-export interface ImportedEntry {
-  label: PiiLabel;
-  bucket: string;
-  key?: string;
-  keys: string[];
-  pseudonym: string;
-  locked: boolean;
-  ignored: boolean;
-  surrogate?: Surrogate;
-}
-
-/** What ResolverRecord.registry holds. */
-interface RegistryBlob {
-  v: 1;
-  state: RegistryState;
-  imported: ImportedEntry[];
-  /** resolver entity id → index into `imported` (an import is applied once per entity). */
-  applied: Array<[string, number]>;
-  /** Surface forms seen only as low-score model spans. */
-  weak?: string[];
-}
-
 export interface ProjectState {
   projectId: string;
   resolver: EntityResolver;
-  registry: PseudonymRegistry;
-  imported: ImportedEntry[];
-  applied: Map<string, number>;
   /** Surface forms seen only as low-score model spans (research guard: not propagated). */
   weak: Set<string>;
+  inactiveIgnored: Set<string>;
   strong: Set<string>;
   dirty: boolean;
   timer?: ReturnType<typeof setTimeout>;
@@ -88,7 +63,7 @@ export interface Batch {
   mentions: MentionRecord[];
   deleteMentions: string[];
   docs: Set<string>;
-  /** Imported "ignored" flags newly applied to entities (resolver id → true). */
+  /** Stored "ignored" flags restored to entities (resolver id → true). */
   ignore?: Set<string>;
   /** Documents that must still exist for the batch to be written (e.g. the source of propagated forms). // added for cleanup */
   requireDocs?: string[];
@@ -144,10 +119,6 @@ export function stripUndefined<T extends object>(o: T): T {
 
 function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
-}
-
-export function isSurrogate(x: unknown): x is Surrogate {
-  return typeof x === "object" && x !== null && typeof (x as { kind?: unknown }).kind === "string";
 }
 
 // =================================================================================================================
@@ -238,10 +209,6 @@ export class EntityStore {
     return c.text;
   }
 
-  newRegistry(project: ProjectRecord): PseudonymRegistry {
-    return new PseudonymRegistry({ projectSecret: project.secret, locale: project.settings.pseudonymLocale });
-  }
-
   /**
    * Must run inside the project's mutex, with `project` read inside it (its entityGen tells whether another tab wrote
    * the collection's entity data since this tab's copy was loaded; that copy is then dropped and reloaded).
@@ -252,19 +219,7 @@ export class EntityStore {
       this.evict(hit);
       hit = undefined;
     }
-    if (hit) {
-      const o = hit.registry.opts;
-      if (o.locale !== project.settings.pseudonymLocale || o.projectSecret !== project.secret) {
-        // settings changed: new options for entities still to come, every assigned pseudonym kept
-        const reg = this.newRegistry(project);
-        reg.importState(hit.registry.exportState());
-        const ents = hit.resolver.entities();
-        reg.registerReal(ents);
-        reg.relink(ents);
-        hit.registry = reg;
-      }
-      return hit;
-    }
+    if (hit) return hit;
     const st = await this.load(project);
     this.states.set(project.id, st);
     return st;
@@ -289,9 +244,7 @@ export class EntityStore {
     const { st, restored } = this.decodeState(project, rec, gen);
     if ((rec && !restored) || live !== st.resolver.mentionCount) await this.rebuild(st, project);
     const ents = st.resolver.entities();
-    st.registry.registerReal(ents);
-    st.registry.relink(ents);
-    const weak = new Set((rec?.registry as RegistryBlob | undefined)?.weak ?? []);
+    const weak = new Set(rec?.weak ?? []);
     for (const e of ents) for (const v of e.variants) if (!weak.has(v)) st.strong.add(v);
     for (const w of weak) if (!st.strong.has(w)) st.weak.add(w);
     return st;
@@ -301,10 +254,8 @@ export class EntityStore {
     const st: ProjectState = {
       projectId: project.id,
       resolver: new EntityResolver(),
-      registry: this.newRegistry(project),
-      imported: [],
-      applied: new Map(),
       weak: new Set(),
+      inactiveIgnored: new Set(rec?.inactiveIgnored),
       strong: new Set(),
       dirty: false,
       gen,
@@ -313,32 +264,14 @@ export class EntityStore {
     if (rec) {
       try {
         const rs = rec.resolver as ResolverState;
-        const blob = rec.registry as RegistryBlob | undefined;
         if (rs?.version !== 1) throw new Error("unsupported resolver state");
         st.resolver = EntityResolver.fromState(rs);
-        if (blob?.v === 1) {
-          st.registry.importState(blob.state);
-          st.imported = blob.imported ?? [];
-          st.applied = new Map(blob.applied ?? []);
-        }
         restored = true;
       } catch {
         // corrupt / old record: rebuilt from the mentions below
       }
     }
     return { st, restored };
-  }
-
-  /** Decode a detached snapshot for a read-only reply lookup. Repairing or saving a resolver belongs to the workspace. */
-  async readOutputState(project: ProjectRecord) {
-    const rec = await this.db.resolvers.get(project.id);
-    const { st, restored } = this.decodeState(project, rec, genOf(project));
-    if (restored) {
-      const entities = st.resolver.entities();
-      st.registry.registerReal(entities);
-      st.registry.relink(entities);
-    }
-    return st;
   }
 
   noteStrength(st: ProjectState, m: Pick<MentionRecord, "text" | "source" | "score" | "status">): void {
@@ -355,7 +288,7 @@ export class EntityStore {
 
   /**
    * Recovery: rebuild the resolver from the stored mentions (documents in upload order), then restore the stored
-   * grouping (user merges / splits / assignments) and the locked / ignored flags of the entities.
+   * grouping (user merges / splits / assignments) and the ignored flags of the entities.
    */
   private async rebuild(st: ProjectState, project: ProjectRecord): Promise<void> {
     const pid = project.id;
@@ -388,8 +321,6 @@ export class EntityStore {
           else groups.set(m.entityId, [m.id]);
         }
     }
-    const registry = this.newRegistry(project);
-    const prevBlob = (await this.db.resolvers.get(pid))?.registry as RegistryBlob | undefined;
     const claimed = new Set<string>();
     const moved = new Map<string, string>(); // old entity record id → new entity record id
     for (const [oldId, mids] of groups) {
@@ -408,15 +339,8 @@ export class EntityStore {
       claimed.add(target);
       for (const mid of mids) if (resolver.entityOf(mid) !== target) resolver.assign(mid, target);
       moved.set(oldId, this.eid(pid, target));
-      // keep the pseudonym: the surrogate is stored with the entity record
-      const old = oldEntities.get(oldId);
-      if (old?.pseudonymLocked) registry.lock(target, old.pseudonym);
-      else if (old && isSurrogate(old.surrogate)) registry.adopt(target, old.surrogate);
     }
     st.resolver = resolver;
-    st.registry = registry;
-    st.imported = prevBlob?.imported ?? [];
-    st.applied = new Map();
     // carry "ignored" over to the new entity ids, then rewrite links and entity records
     const ignore = new Set<string>();
     for (const [oldId, mids] of groups) {
@@ -457,14 +381,13 @@ export class EntityStore {
 
   /** The resolver row of `st` as it is now. */
   private record(st: ProjectState): ResolverRecord {
-    const blob: RegistryBlob = {
-      v: 1,
-      state: st.registry.exportState(),
-      imported: st.imported,
-      applied: [...st.applied],
+    return {
+      projectId: st.projectId,
+      resolver: st.resolver.exportState(),
       weak: [...st.weak],
+      inactiveIgnored: [...st.inactiveIgnored],
+      updatedAt: Date.now(),
     };
-    return { projectId: st.projectId, resolver: st.resolver.exportState(), registry: blob, updatedAt: Date.now() };
   }
 
   /**
@@ -566,10 +489,7 @@ export class EntityStore {
   ): Promise<Map<string, ResolvedEntity>> {
     const pid = project.id;
     const ents = st.resolver.entities();
-    st.registry.registerReal(ents);
     const byRid = new Map(ents.map((e) => [e.id, e]));
-    const importIgnore = this.applyImports(st, ents);
-    for (const r of b.ignore ?? []) importIgnore.add(r);
     // Documents the written state refers to: the batch's mentions, the resolver's, and what the caller requires.
     const docs = new Set<string>(b.requireDocs ?? []);
     for (const m of b.mentions) docs.add(m.docId);
@@ -582,11 +502,10 @@ export class EntityStore {
         await this.assertCurrent(st, [...docs]);
         if (b.deleteMentions.length) await this.db.mentions.bulkDelete(b.deleteMentions);
         if (b.mentions.length) await this.db.mentions.bulkPut(b.mentions);
-        await this.syncEntityRecords(st, pid, ents, importIgnore, opts.dropMissing ?? false);
+        await this.syncEntityRecords(st, pid, ents, b.ignore, opts.dropMissing ?? false);
         for (const docId of b.docs) await this.refreshDocStats(docId);
         // The resolver row goes with the mentions it describes: another tab that loads now never sees them disagree
-        // (which would rebuild the resolver and renumber entities). After syncEntityRecords, which may re-assign
-        // pseudonyms.
+        // (which would rebuild the resolver and renumber entities).
         await this.db.resolvers.put(this.record(st));
         return this.bump(st);
       });
@@ -607,7 +526,7 @@ export class EntityStore {
     st: ProjectState,
     pid: string,
     ents: ResolvedEntity[],
-    importIgnore: Set<string>,
+    ignored: Set<string> | undefined,
     dropMissing: boolean,
   ): Promise<void> {
     const prevList = await this.db.entities.where("projectId").equals(pid).toArray();
@@ -625,9 +544,7 @@ export class EntityStore {
           canonical: e.canonical,
           variants: e.variants,
           index: e.index,
-          pseudonym: st.registry.pseudonym(e),
-          pseudonymLocked: st.registry.isLocked(e.id) || undefined,
-          ignored: (dropMissing ? false : p?.ignored) || importIgnore.has(e.id) || undefined,
+          ignored: (!dropMissing && (p?.ignored || st.inactiveIgnored.has(e.id))) || ignored?.has(e.id) || undefined,
           mentionCount: e.mentionIds.length,
           docCount: e.docIds.length,
           needsReview: e.needsReview || undefined,
@@ -635,27 +552,13 @@ export class EntityStore {
         }),
       );
     }
-    // pseudonyms must stay unique: an imported / locked one wins, the other entity gets a new one
-    const seen = new Map<string, string>();
-    for (const e of ents) {
-      const r = recs.get(e.id)!;
-      const k = bucketOf(e.label) + "\u0001" + matchKey(r.pseudonym);
-      const other = seen.get(k);
-      if (other === undefined) {
-        seen.set(k, e.id);
-        continue;
-      }
-      const loser = st.registry.isLocked(e.id) || st.applied.has(e.id) ? other : e.id;
-      if (st.registry.isLocked(loser)) continue;
-      st.registry.forget(loser);
-      const le = ents.find((x) => x.id === loser)!;
-      recs.get(loser)!.pseudonym = st.registry.pseudonym(le);
-      if (loser === other) seen.set(k, e.id);
-    }
-    for (const [rid, r] of recs) {
-      const sur = st.registry.peek(rid);
-      if (sur) r.surrogate = sur;
-    }
+    // A rejected or reprocessing mention can leave its entity without a visible row. Keep only its
+    // review decision until it returns, or until the resolver forgets the entity entirely.
+    const inactiveIgnored = dropMissing ? new Set<string>() : st.inactiveIgnored;
+    for (const row of prevList) if (row.ignored) inactiveIgnored.add(this.rid(pid, row.id));
+    st.inactiveIgnored = new Set(
+      [...inactiveIgnored].filter((id) => !recs.has(id) && st.resolver.hasEntity(id) && !st.resolver.getEntity(id)),
+    );
     const puts: EntityRecord[] = [];
     for (const r of recs.values()) {
       const p = prev.get(r.id);
@@ -665,7 +568,7 @@ export class EntityStore {
     let dels = prevList.filter((p) => !alive.has(p.id)).map((p) => p.id);
     if (dels.length) {
       // Safety net (added for cleanup): a record that a stored live mention still points at is never deleted, so a
-      // resolver that missed some mentions cannot take their entities, numbers and pseudonyms with it. The mismatch
+      // resolver that missed some mentions cannot take their entities and indices with it. The mismatch
       // is repaired by the rebuild on the next load (live mention count ≠ the resolver's).
       const pointed = new Set<string>();
       await this.db.mentions
@@ -697,41 +600,6 @@ export class EntityStore {
       .modify((d) => {
         d.stats = { ...(d.stats ?? {}), mentions, byLabel, suggested };
       });
-  }
-
-  // ---- imports ------------------------------------------------------------------------------------------------------
-
-  /** Applies imported key-file entries to entities that have not got one yet. Returns entities to mark ignored. */
-  private applyImports(st: ProjectState, ents: ResolvedEntity[]): Set<string> {
-    const ignore = new Set<string>();
-    if (!st.imported.length) return ignore;
-    const byKey = new Map<string, number>();
-    const byForm = new Map<string, number>();
-    st.imported.forEach((x, i) => {
-      if (x.key) byKey.set(x.bucket + "\u0001" + x.key, i);
-      for (const k of x.keys) if (!byForm.has(x.bucket + "\u0001" + k)) byForm.set(x.bucket + "\u0001" + k, i);
-    });
-    for (const e of ents) {
-      if (st.applied.has(e.id)) continue;
-      const b = bucketOf(e.label);
-      let idx = byKey.get(b + "\u0001" + e.key);
-      if (idx === undefined)
-        for (const v of [e.canonical, ...e.variants]) {
-          idx = byForm.get(b + "\u0001" + matchKey(v));
-          if (idx !== undefined) break;
-        }
-      if (idx === undefined) continue;
-      const x = st.imported[idx];
-      st.applied.set(e.id, idx);
-      if (x.surrogate && !x.locked) st.registry.adopt(e.id, x.surrogate);
-      else {
-        st.registry.unlock(e.id);
-        st.registry.lock(e.id, x.pseudonym);
-      }
-      if (x.ignored) ignore.add(e.id);
-      st.dirty = true;
-    }
-    return ignore;
   }
 
   // ---- mention helpers ----------------------------------------------------------------------------------------------

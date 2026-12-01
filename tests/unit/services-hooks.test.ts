@@ -112,7 +112,7 @@ describe("hooks", () => {
       mention("b", "d1", 9),
       { ...mention("c", "d1", 1), entityId: "e2" },
     ]);
-    const base = { projectId: "p", canonical: "x", variants: [], pseudonym: "y", mentionCount: 1, docCount: 1 };
+    const base = { projectId: "p", canonical: "x", variants: [], mentionCount: 1, docCount: 1 };
     await db.entities.bulkAdd([
       { ...base, id: "e3", label: "PERSON_NAME", index: 2 },
       { ...base, id: "e1", label: "PERSON_NAME", index: 1 },

@@ -1130,8 +1130,6 @@ const RULES: RuleDef[] = [
   },
 ];
 
-export const RULE_IDS: readonly RuleId[] = RULES.map((r) => r.id);
-
 /**
  * Runs all enabled rules over `text`. Overlapping candidates are resolved inside the rule layer: validated
  * (checksum) candidates first, then rule priority, then length. Returns non-overlapping spans sorted by start.

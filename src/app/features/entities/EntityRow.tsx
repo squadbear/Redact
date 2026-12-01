@@ -1,16 +1,15 @@
-// One entity row: canonical form, label, counts, replacement (inline-editable pseudonym), ignore toggle, review badge.
+// One entity row: canonical form, label, counts, replacement, ignore toggle, review badge.
 
-import { AlertTriangle, ChevronRight, Eye, EyeOff, Lock, RotateCcw } from "lucide-react";
-import { type MouseEvent, memo, useEffect, useRef, useState } from "react";
+import { AlertTriangle, ChevronRight, Eye, EyeOff } from "lucide-react";
+import { type MouseEvent, memo } from "react";
 import { formatCount } from "@/app/lib/format";
 import { Badge, Checkbox, cn, IconButton, LabelChip, Tooltip } from "@/app/ui";
 import { type EntityRecord, services } from "@/services";
 import { run } from "../viewer/actions";
-import type { ReplacementPreview } from "./model";
 
 export interface EntityRowProps {
   entity: EntityRecord;
-  preview: ReplacementPreview;
+  preview: string | null;
   expanded: boolean;
   checked: boolean;
   onToggleCheck(id: string, shift: boolean): void;
@@ -97,7 +96,16 @@ export const EntityRow = memo(function EntityRow({
         </div>
         <div className="mt-1 flex items-center gap-1.5 pl-[18px]">
           <LabelChip label={e.label} size="xs" />
-          <PseudonymCell entity={e} preview={preview} />
+          {preview === null ? (
+            <span className="truncate text-[11px] italic text-muted">kept</span>
+          ) : (
+            <>
+              <span className="text-[11px] text-muted">→</span>
+              <span className="min-w-0 truncate font-mono text-[11px] text-muted" data-testid="replacement">
+                {preview}
+              </span>
+            </>
+          )}
           <span onClick={(ev) => ev.stopPropagation()} className="ml-auto flex shrink-0 items-center">
             <IconButton
               size="icon-sm"
@@ -112,77 +120,3 @@ export const EntityRow = memo(function EntityRow({
     </div>
   );
 });
-
-function PseudonymCell({ entity: e, preview }: { entity: EntityRecord; preview: ReplacementPreview }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (editing) inputRef.current?.select();
-  }, [editing]);
-  if (preview.text === null) return <span className="truncate text-[11px] italic text-muted">kept</span>;
-  if (editing) {
-    const save = async () => {
-      setEditing(false);
-      const v = draft.trim();
-      if (!v || v === e.pseudonym) return;
-      await run(() => services.setPseudonym(e.id, v), { success: `Pseudonym set to “${v}”` });
-    };
-    return (
-      <input
-        ref={inputRef}
-        value={draft}
-        aria-label="Pseudonym"
-        onClick={(ev) => ev.stopPropagation()}
-        onChange={(ev) => setDraft(ev.target.value)}
-        onBlur={() => void save()}
-        onKeyDown={(ev) => {
-          ev.stopPropagation();
-          if (ev.key === "Enter") void save();
-          if (ev.key === "Escape") setEditing(false);
-        }}
-        className="h-5 min-w-0 flex-1 rounded border border-accent bg-panel px-1 font-mono text-[11px] outline-none"
-      />
-    );
-  }
-  return (
-    <span className="flex min-w-0 items-center gap-0.5">
-      <span className="text-[11px] text-muted">→</span>
-      {preview.editable ? (
-        <button
-          type="button"
-          className="focus-ring min-w-0 truncate rounded px-1 font-mono text-[11px] text-text hover:bg-panel hover:ring-1 hover:ring-border"
-          title="Click to edit the pseudonym"
-          onClick={(ev) => {
-            ev.stopPropagation();
-            setDraft(e.pseudonym);
-            setEditing(true);
-          }}
-          data-testid="pseudonym"
-        >
-          {preview.text}
-        </button>
-      ) : (
-        <span className="min-w-0 truncate px-1 font-mono text-[11px] text-muted" data-testid="replacement">
-          {preview.text}
-        </span>
-      )}
-      {e.pseudonymLocked && (
-        <>
-          <Tooltip content="Edited by you — never regenerated">
-            <Lock className="size-3 shrink-0 text-muted" />
-          </Tooltip>
-          <span onClick={(ev) => ev.stopPropagation()}>
-            <IconButton
-              size="icon-sm"
-              className="size-5"
-              label="Reset to the generated pseudonym"
-              icon={<RotateCcw />}
-              onClick={() => void run(() => services.setPseudonym(e.id, null))}
-            />
-          </span>
-        </>
-      )}
-    </span>
-  );
-}

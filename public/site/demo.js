@@ -28,6 +28,111 @@ function connectTabs(demo, tablist, onSelect) {
   return select;
 }
 
+function reviewedText(article) {
+  return [...article.querySelectorAll(".rd-client, h3, .rd-clause, p")]
+    .map((part) => part.textContent.trim())
+    .join("\n\n");
+}
+
+function connectLaunchDemo(demo, status, updateMarks) {
+  const modes = demo.querySelector(".rd-mode-tabs");
+  const browser = demo.querySelector("#rd-browser-panel");
+  const terminal = demo.querySelector("#rd-terminal-panel");
+  const workspace = demo.querySelector("[data-rd-workspace]");
+  const shell = workspace.querySelector(".rd-shell");
+  const chat = workspace.querySelector(".rd-chat");
+  const exportSample = workspace.querySelector("[data-rd-export]");
+  const approve = workspace.querySelector("[data-rd-approve]");
+  const handoff = terminal.querySelector("[data-rd-handoff]");
+  const edit = handoff.querySelector("[data-rd-edit]");
+  const agent = handoff.querySelector("[data-rd-agent]");
+  const localStart = terminal.querySelector("[data-rd-local-start]");
+  const add = terminal.querySelector("[data-rd-add-samples]");
+  const copy = terminal.querySelector("[data-rd-copy]");
+  const command = terminal.querySelector("[data-rd-command]");
+  const copyHint = terminal.querySelector("[data-rd-copy-hint]");
+  let stage = "choose";
+
+  function render(newReply = false) {
+    const inTerminal = !terminal.hidden;
+    const saved = stage === "saved" || stage === "reply";
+    const panel = inTerminal ? terminal : browser;
+    if (workspace.parentElement !== panel) panel.append(workspace);
+    demo.dataset.mode = inTerminal ? "terminal" : "browser";
+    terminal.querySelector(".rd-launch").hidden = saved;
+    localStart.hidden = stage !== "choose";
+    handoff.hidden = !saved;
+    agent.hidden = stage === "reply";
+    shell.hidden = inTerminal && stage !== "review";
+    chat.hidden = inTerminal && stage !== "reply";
+    workspace.hidden = shell.hidden && chat.hidden;
+    approve.hidden = !inTerminal;
+    exportSample.hidden = inTerminal;
+    updateMarks(newReply);
+  }
+  function focusDocument() {
+    workspace.querySelector('.rd-file-tabs [aria-selected="true"]').focus();
+  }
+  connectTabs(demo, modes, () => render());
+  add.addEventListener("click", () => {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    handoff.querySelector("[data-rd-folder]").textContent = `.redact/r_${id.toUpperCase()}/`;
+    stage = "review";
+    render();
+    focusDocument();
+    status.textContent = "The agreement and amendment are open for review.";
+  });
+  approve.addEventListener("click", () => {
+    for (const excerpt of handoff.querySelectorAll("[data-rd-saved-doc]")) {
+      const article = workspace.querySelector(
+        `#rd-panel-${excerpt.dataset.rdSavedDoc} [data-rd-surface="shared"] article`,
+      );
+      excerpt.textContent = reviewedText(article);
+      excerpt.closest("details").open = false;
+    }
+    stage = "saved";
+    render();
+    agent.focus();
+    status.textContent = "Sample copies approved. The agent can now review the new folder.";
+  });
+  agent.addEventListener("click", () => {
+    stage = "reply";
+    render(true);
+    chat.querySelector("h3").focus();
+    status.textContent = "The sample agent reviewed the approved copies. Its reply is ready.";
+  });
+  edit.addEventListener("click", () => {
+    stage = "review";
+    render();
+    focusDocument();
+    status.textContent = "Review the documents and approve the copies again when ready.";
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      copyHint.hidden = true;
+      copy.querySelector("span").textContent = "Copied";
+      status.textContent = "Command copied to clipboard.";
+    } catch {
+      copyHint.hidden = false;
+      status.textContent = copyHint.textContent;
+    }
+  });
+  copy.addEventListener("blur", () => {
+    copy.querySelector("span").textContent = "Copy command";
+  });
+  modes.hidden = false;
+  render();
+  return function invalidateApproval() {
+    if (stage === "saved" || stage === "reply") {
+      stage = "review";
+      render();
+    }
+  };
+}
+
 for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   const tablist = demo.querySelector(".rd-file-tabs");
   const views = [...demo.querySelectorAll("[data-rd-view]")];
@@ -37,6 +142,8 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   const status = demo.querySelector("[data-rd-status]");
   const note = demo.querySelector("[data-rd-note]");
   const viewer = demo.querySelector(".rd-viewer");
+  const exportButton = demo.querySelector("[data-rd-export]");
+  const preview = viewer.querySelector("#rd-export-preview");
   const phone = window.matchMedia("(max-width: 560px)");
   const review = demo.querySelector(".rd-review-panel");
   const reviewReason = review.querySelector(".rd-review-reason");
@@ -45,26 +152,50 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   let activeFile = tablist.querySelector('[aria-selected="true"]');
   let phoneView = "shared";
   let decision = "pending";
-  let restored = false;
+  const restoredByMode = { browser: false, terminal: false };
 
-  function updateMarks() {
-    const boxes = output.value === "boxes";
-    const hasReplyNames = fields.some((field) => field.checked && field.dataset.group === "person");
+  function updateExportPreview() {
+    if (preview.hidden) return;
+    const panel = demo.querySelector(`#${activeFile.getAttribute("aria-controls")}`);
+    if (preview.parentElement !== panel) panel.append(preview);
+    preview.querySelector("h3").textContent = activeFile.dataset.filename.replace(/\.[^.]+$/, ".anon.txt");
+    preview.querySelector("pre").textContent = reviewedText(panel.querySelector('[data-rd-surface="shared"] article'));
+  }
+  function setExportOpen(open) {
+    preview.hidden = !open;
+    exportButton.setAttribute("aria-expanded", String(open));
+    exportButton.querySelector("span").textContent = open ? "Back to review" : "Export sample";
+  }
+  exportButton.addEventListener("click", () => {
+    setExportOpen(preview.hidden);
+    updateExportPreview();
+  });
+
+  function updateMarks(newReply = false) {
+    if (newReply) restoredByMode.terminal = false;
+    const inTerminal = demo.dataset.mode === "terminal";
+    const restored = restoredByMode[demo.dataset.mode];
+    const boxes = !inTerminal && output.value === "boxes";
+    let hasReplyNames = false;
     for (const field of fields) {
-      const { rdField, original, group, role } = field.dataset;
-      const replacement = boxes ? "Black box" : field.dataset[output.value];
-      demo.querySelector(`[data-rd-mapping="${rdField}"]`).textContent = field.checked ? replacement : "Keep original";
+      const { rdField, original, group, role, mergeWith } = field.dataset;
+      const merged = Boolean(mergeWith) && decision === "accepted";
+      const owner = merged ? demo.querySelector(`[data-rd-field="${mergeWith}"]`) : field;
+      const applies = owner.checked;
+      field.closest("label").hidden = merged;
+      field.disabled = merged;
+      const replacement = boxes ? "Black box" : owner.dataset.indexed;
+      demo.querySelector(`[data-rd-mapping="${rdField}"]`).textContent = applies ? replacement : "Keep original";
       for (const mark of demo.querySelectorAll(`[data-entity="${rdField}"]`)) {
         const source = mark.dataset.surface === "original";
         const reply = mark.dataset.surface === "reply";
-        const shortName = mark.dataset.shortName;
-        const applies = field.checked && (!shortName || decision === "accepted");
+        if (reply && applies) hasReplyNames = true;
         const showOriginal = source || !applies || (reply && restored);
         const mask = boxes && !showOriginal;
-        if (shortName) mark.dataset.decision = decision;
+        if (mergeWith) mark.dataset.decision = decision;
         mark.classList.toggle("rd-kept", !applies || (reply && mask));
         mark.classList.toggle("rd-masked", mask && !reply);
-        mark.classList.toggle("rd-restored", reply && restored && field.checked);
+        mark.classList.toggle("rd-restored", reply && restored && applies);
         if (mask && !reply) {
           mark.textContent = "████████";
           mark.setAttribute("role", "img");
@@ -72,25 +203,37 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
         } else {
           mark.removeAttribute("role");
           mark.removeAttribute("aria-label");
-          mark.textContent = showOriginal ? (shortName ?? original) : mask ? role : replacement;
+          mark.textContent = showOriginal ? original : mask ? role : replacement;
         }
       }
     }
+    demo.querySelector("[data-rd-entity-count]").textContent = fields.filter((field) => !field.disabled).length;
+    if (inTerminal && !preview.hidden) setExportOpen(false);
+    updateExportPreview();
     demo.querySelector("[data-rd-answer-title]").textContent = restored
       ? "Restored reply · local copy"
-      : "Sample agent reply";
+      : inTerminal
+        ? "Sample agent reply · reply.md"
+        : "Sample agent reply";
     restore.hidden = boxes || !hasReplyNames;
+    restore.classList.toggle("rd-next", inTerminal && !restored);
     restore.querySelector("span").textContent = restored ? "Show agent reply" : "Restore names locally";
     note.hidden = !boxes && hasReplyNames && !restored;
-    if (!hasReplyNames) note.textContent = "Both people’s names are visible in the copies for your agent.";
+    if (!hasReplyNames) note.textContent = "The names in this reply are already visible in the reviewed copies.";
     else if (boxes) note.textContent = "Black boxes leave no placeholder for Redact to match back to a name.";
-    else if (restored) note.textContent = "Redact matched these names using the collection on your device.";
+    else if (restored)
+      note.textContent = inTerminal
+        ? "Redact matched these placeholders using the saved review on your device."
+        : "Redact matched these names using the collection on your device.";
     else note.textContent = "";
   }
+
+  const invalidateApproval = connectLaunchDemo(demo, status, updateMarks);
 
   const selectDocument = connectTabs(demo, tablist, (tab) => {
     activeFile = tab;
     demo.querySelector("[data-rd-filename]").textContent = tab.dataset.filename;
+    updateExportPreview();
   });
   connectTabs(demo, demo.querySelector(".rd-inspector-tabs"));
   const compact = window.matchMedia("(max-width: 760px)");
@@ -121,6 +264,7 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   phone.addEventListener("change", fitWorkspace);
   const context = review.querySelector("[data-rd-context]");
   context.addEventListener("click", () => {
+    setExportOpen(false);
     selectDocument(demo.querySelector(`#${context.dataset.rdContext}`));
     if (phone.matches) {
       phoneView = "original";
@@ -131,6 +275,8 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   for (const button of decisions) {
     button.addEventListener("click", () => {
       decision = button.dataset.rdDecision;
+      restoredByMode.terminal = false;
+      invalidateApproval();
       const pending = decision === "pending";
       review.dataset.decision = decision;
       demo.querySelector("[data-rd-pending]").textContent = pending ? "1" : "0";
@@ -141,7 +287,7 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
         reviewStatus.textContent =
           decision === "accepted"
             ? "Accepted. This mention follows Robin Ellis’s replacement setting."
-            : "Rejected. This mention stays as written.";
+            : "Kept separate. R. Ellis keeps its own replacement setting.";
       }
       for (const action of decisions) action.hidden = action.dataset.rdDecision === "pending" ? pending : !pending;
       updateMarks();
@@ -150,30 +296,22 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
     });
   }
   demo.addEventListener("change", () => {
-    restored = false;
+    restoredByMode.browser = false;
+    restoredByMode.terminal = false;
+    invalidateApproval();
     updateMarks();
-    const count = fields.filter((field) => field.checked).length;
-    status.textContent = `${count} of ${fields.length} entities selected. Both documents and the sample reply now use ${output.selectedOptions[0].textContent.toLowerCase()}.`;
+    const activeFields = fields.filter((field) => !field.disabled);
+    const count = activeFields.filter((field) => field.checked).length;
+    status.textContent = `${count} of ${activeFields.length} entities selected. Both documents and the sample reply now use ${output.selectedOptions[0].textContent.toLowerCase()}.`;
   });
   restore.addEventListener("click", () => {
-    restored = !restored;
+    const mode = demo.dataset.mode;
+    const restored = !restoredByMode[mode];
+    restoredByMode[mode] = restored;
     updateMarks();
     status.textContent = restored
       ? "Names restored in the local copy of the reply."
       : "Showing the sample agent reply.";
-  });
-  demo.querySelector("[data-rd-export]").addEventListener("click", () => {
-    const copy = demo.querySelector(`#${activeFile.getAttribute("aria-controls")} [data-rd-surface="shared"] article`);
-    const text = [...copy.querySelectorAll(".rd-client, h3, .rd-clause, p")]
-      .map((part) => part.textContent.trim())
-      .join("\n\n");
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = activeFile.dataset.filename.replace(/\.[^.]+$/, ".anon.txt");
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = `Exported ${link.download} using the selected replacements.`;
   });
   updateMarks();
 }

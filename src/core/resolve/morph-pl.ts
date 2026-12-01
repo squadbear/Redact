@@ -3,7 +3,7 @@
 // Design: GENERATE-AND-VERIFY. Analysis proposes candidate lemmas with liberal suffix rules (incl. fleeting "e",
 // consonant alternations and soft stems) and keeps a candidate only if regenerating its paradigm reproduces the
 // token. Analysis therefore can never disagree with generation, every analysis carries the exact set of cases
-// the token can express for that lemma, and the same code inflects surrogate names (src/core/pseudo).
+// the token can express for that lemma. The resolver and search use these readings.
 //
 // Coverage (what Polish personal names need):
 //   m-cons  consonant-final masculine nouns: Jan/Jana/Janowi/Janem/Janie, Nowak/Nowaka/Nowakiem/Nowaku,
@@ -31,16 +31,10 @@ export type { Case, DeclClass, Gender } from "./lexicon-pl.ts";
 // Case masks
 // ---------------------------------------------------------------------------------------------------------------
 
-export const CASE_BIT: Readonly<Record<Case, number>> = { nom: 1, gen: 2, dat: 4, acc: 8, ins: 16, loc: 32, voc: 64 };
+const CASE_BIT: Readonly<Record<Case, number>> = { nom: 1, gen: 2, dat: 4, acc: 8, ins: 16, loc: 32, voc: 64 };
 export const ALL_CASES = 127;
 export const caseMask = (cs: readonly Case[]): number => cs.reduce((m, c) => m | CASE_BIT[c], 0);
 export const casesOf = (mask: number): Case[] => CASES.filter((c) => (mask & CASE_BIT[c]) !== 0);
-/** Preferred order when a mask is still ambiguous after agreement (most frequent in legal text first). */
-const CASE_PRIORITY: readonly Case[] = ["nom", "gen", "acc", "dat", "ins", "loc", "voc"];
-export function firstCase(mask: number): Case | undefined {
-  for (const c of CASE_PRIORITY) if (mask & CASE_BIT[c]) return c;
-  return undefined;
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Paradigm generation
@@ -169,34 +163,6 @@ export function adjFeminine(masc: string): string {
   return masc.slice(0, -1) + "a";
 }
 
-/** Gender-specific nominative of a surname lemma stored in masculine form. */
-export function surnameForGender(mascLemma: string, cls: DeclClass, gender: Gender): { lemma: string; cls: DeclClass } {
-  if (cls === "m-adj" || cls === "f-adj") {
-    return gender === "f" ? { lemma: adjFeminine(mascLemma), cls: "f-adj" } : { lemma: mascLemma, cls: "m-adj" };
-  }
-  if (cls === "m-cons" && gender === "f") return { lemma: mascLemma, cls: "indecl" };
-  return { lemma: mascLemma, cls };
-}
-
-/** Inflect a surname whose lemma is stored in masculine form for a given gender and case (handles "-"). */
-export function inflectSurname(
-  mascLemma: string,
-  cls: DeclClass | DeclClass[],
-  gender: Gender,
-  c: Case,
-  oblique?: string,
-): string {
-  const parts = mascLemma.split("-");
-  const classes = Array.isArray(cls) ? cls : [cls];
-  return parts
-    .map((p, i) => {
-      const pc = classes[i] ?? classes[classes.length - 1];
-      const g = surnameForGender(p, pc, gender);
-      return inflect(g.lemma, g.cls, c, i === 0 && g.cls === "m-cons" ? oblique : undefined);
-    })
-    .join("-");
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Casing helpers
 // ---------------------------------------------------------------------------------------------------------------
@@ -213,10 +179,6 @@ export function caseStyleOf(s: string): CaseStyle {
 /** "kowalska-nowak" → "Kowalska-Nowak" */
 export function titleCase(s: string): string {
   return s.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
-}
-
-export function applyCaseStyle(s: string, style: CaseStyle): string {
-  return style === "upper" ? s.toUpperCase() : style === "lower" ? s.toLowerCase() : s;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -324,10 +286,6 @@ export function analyzeFirstName(token: string): WordAnalysis[] {
   }));
   firstCache.set(t, out);
   return out;
-}
-
-export function isKnownFirstNameForm(token: string): boolean {
-  return analyzeFirstName(token).length > 0;
 }
 
 // ---- surnames (and unknown given names): rules + verification ----------------------------------------------------
@@ -508,7 +466,7 @@ function genderOf(cls: DeclClass, lemma: string): Gender | "u" {
  * Analyse a token as a SURNAME (or an unknown given name). Every returned analysis is verified: the token is
  * in the generated paradigm of `lemma` at `cases`. Results are cached per token.
  */
-export function analyzeSurname(tokenIn: string): WordAnalysis[] {
+function analyzeSurname(tokenIn: string): WordAnalysis[] {
   const cached = surnameCache.get(tokenIn);
   if (cached) return cached;
   const token = caseStyleOf(tokenIn) === "upper" ? titleCase(tokenIn) : tokenIn;
@@ -590,7 +548,7 @@ export function analyzeSurnameCompound(token: string): WordAnalysis[] {
   );
 }
 
-/** Rough class of a surname lemma (nominative), used to pick a surrogate of the same class. */
+/** Rough class of a surname lemma (nominative), used to recognize related forms in the source. */
 export function surnameClassOf(lemma: string, gender: Gender | "u"): DeclClass {
   const l = lemma.toLowerCase();
   if (/(ski|cki|dzki)$/.test(l)) return "m-adj";

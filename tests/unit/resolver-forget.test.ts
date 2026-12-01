@@ -27,10 +27,8 @@ async function setup() {
     createdAt: 1,
     updatedAt: 1,
     settings: defaultProjectSettings(),
-    secret: "s".repeat(64),
     allowList: [],
   };
-  project.settings.output.mode = "pseudonym";
   await db.projects.put(project);
   for (const [id, text, addedAt] of [
     ["d1", D1, 1],
@@ -64,7 +62,7 @@ async function setup() {
 const rowJson = async (db: PseudoanoDB) => JSON.stringify(await db.resolvers.get("p"));
 
 describe("removeDocumentFromProject", () => {
-  it("forget: drops entities found only in the removed document, their pseudonyms and weak forms", async () => {
+  it("forget: drops entities found only in the removed document, and their weak forms", async () => {
     const { db, svc } = await setup();
     const before = await db.entities.where("projectId").equals("p").toArray();
     const jan = before.find((e) => e.canonical === "Jan Kowalski")!;
@@ -81,7 +79,7 @@ describe("removeDocumentFromProject", () => {
     expect(json).toMatch(/Kowalski/); // still used by d2
     const after = await db.entities.where("projectId").equals("p").toArray();
     expect(after.map((e) => e.id)).toEqual([jan.id]);
-    expect(after[0].pseudonym).toBe(jan.pseudonym); // the remaining entity keeps its id and pseudonym
+    expect(after[0].index).toBe(jan.index);
     expect(await db.mentions.where("docId").equals("d1").count()).toBe(0);
 
     // the in-memory state was dropped and reloads from the cleaned row
@@ -105,7 +103,7 @@ describe("removeDocumentFromProject", () => {
 
 // Regressions (storage fixer): forgetting one document must only drop what that document alone kept. Entities waiting
 // for a document being re-processed, and entities a rejected mention still points at, keep their ids, numbers and
-// the pseudonyms the user typed.
+// their review decisions.
 describe("forget keeps what other documents still need", () => {
   const annaOf = async (db: PseudoanoDB) =>
     (await db.entities.toArray()).find((e) => e.canonical === "Anna Wiśniewska");
@@ -118,7 +116,7 @@ describe("forget keeps what other documents still need", () => {
   it("an entity of a document being re-processed survives removing another document", async () => {
     const { db, svc } = await setup();
     const anna = (await annaOf(db))!;
-    await svc.setPseudonym(anna.id, "Zofia Nowak");
+    await svc.setEntityIgnored(anna.id, true);
     await svc.removeDocumentFromProject("p", "d1"); // re-processing d1: its mentions are gone for now
     await removeD2(db, svc); // the user removes d2 meanwhile
     await svc.ingestDetections("p", "d1", D1, spansOf(D1, [["Anna Wiśniewska", "PERSON_NAME"]])); // d1 is back
@@ -126,13 +124,13 @@ describe("forget keeps what other documents still need", () => {
     const after = (await annaOf(db))!;
     expect(after.id).toBe(anna.id);
     expect(after.index).toBe(anna.index);
-    expect(after.pseudonym).toBe("Zofia Nowak");
+    expect(after.ignored).toBe(true);
   });
 
   it("an entity whose only mention was rejected survives removing another document; accept restores it", async () => {
     const { db, svc } = await setup();
     const anna = (await annaOf(db))!;
-    await svc.setPseudonym(anna.id, "Zofia Nowak");
+    await svc.setEntityIgnored(anna.id, true);
     const m = (await db.mentions.where("docId").equals("d1").toArray()).find((x) => x.text === "Anna Wiśniewska")!;
     await svc.setMentionStatus(m.id, "rejected");
     await removeD2(db, svc);
@@ -142,7 +140,7 @@ describe("forget keeps what other documents still need", () => {
     const after = (await annaOf(db))!;
     expect(after.id).toBe(anna.id);
     expect(after.index).toBe(anna.index);
-    expect(after.pseudonym).toBe("Zofia Nowak");
+    expect(after.ignored).toBe(true);
   });
 
   it("a document deleted while it waits to be re-processed takes its own entities with it", async () => {

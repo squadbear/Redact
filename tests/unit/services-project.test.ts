@@ -23,10 +23,9 @@ import {
 beforeEach(clearDb);
 
 describe("projects", () => {
-  it("creates a project with default settings and a random secret", async () => {
+  it("creates a project with default settings", async () => {
     const p = await createProject("  Smith   v.  Jones ");
     expect(p.name).toBe("Smith v. Jones");
-    expect(p.secret).toMatch(/^[0-9a-f]{64}$/);
     expect(p.allowList).toEqual([]);
     const d = p.settings.detection;
     expect(d.enabledLabels).toHaveLength(PII_LABELS.length - 3);
@@ -44,8 +43,6 @@ describe("projects", () => {
     expect(p.settings.output).toEqual(DEFAULT_SETTINGS);
     expect(p.settings.output.mode).toBe("indexed"); // consistent "[PERSON_NAME_1]" tokens by default
     expect(p.settings.output.perLabel).not.toBe(DEFAULT_SETTINGS.perLabel);
-    expect(p.settings.pseudonymLocale).toBe("pl");
-    expect((await createProject("Other")).secret).not.toBe(p.secret);
     expect(await db.projects.get(p.id)).toEqual(p);
   });
 
@@ -72,7 +69,7 @@ describe("settings merge", () => {
     const before = structuredClone(p.settings);
     const patch = {
       detection: { propagate: false },
-      output: { mode: "redact", redact: { char: "#" }, dates: { shift: true } },
+      output: { mode: "redact", redact: { char: "#" } },
     } as unknown as Partial<ProjectSettings>;
     const merged = mergeSettings(p.settings, patch);
     expect(p.settings).toEqual(before);
@@ -81,7 +78,6 @@ describe("settings merge", () => {
     expect(merged.detection.enabledLabels).toEqual(before.detection.enabledLabels);
     expect(merged.output.mode).toBe("redact");
     expect(merged.output.redact).toEqual({ ...before.output.redact, char: "#" });
-    expect(merged.output.dates).toEqual({ ...before.output.dates, shift: true });
     expect(merged.output.perLabel).toEqual(before.output.perLabel);
   });
 
@@ -97,25 +93,22 @@ describe("settings merge", () => {
           flagSensitiveKeywords: true,
         },
         output: structuredClone(DEFAULT_SETTINGS),
-        pseudonymLocale: "pl",
       },
       {},
     );
     const merged = mergeSettings(base, {
       output: { ...base.output, perLabel: { FINANCIAL_AMOUNT: "keep" } },
       detection: { ...base.detection, enabledLabels: ["PERSON_NAME", "NOT_A_LABEL", "PERSON_NAME"] as never },
-      pseudonymLocale: "de",
     });
     expect(merged.output.perLabel).toEqual({ FINANCIAL_AMOUNT: "keep" });
     expect(merged.detection.enabledLabels).toEqual(["PERSON_NAME"]);
-    expect(merged.pseudonymLocale).toBe("de");
   });
 
   it("persists updates", async () => {
     const p = await createProject("A");
-    await updateProjectSettings(p.id, { pseudonymLocale: "en" });
+    await updateProjectSettings(p.id, { output: { ...p.settings.output, mode: "label" } });
     const after = await db.projects.get(p.id);
-    expect(after?.settings.pseudonymLocale).toBe("en");
+    expect(after?.settings.output.mode).toBe("label");
     expect(after?.updatedAt).toBeGreaterThanOrEqual(p.updatedAt);
     await expect(updateProjectSettings("missing", {})).rejects.toThrow(/no longer exists/);
   });
@@ -167,12 +160,11 @@ describe("cascade delete", () => {
       label: "PERSON_NAME",
       canonical: "Jan Kowalski",
       variants: [],
-      pseudonym: "Adam Nowak",
       index: 1,
       mentionCount: 1,
       docCount: 1,
     });
-    await db.resolvers.put({ projectId, resolver: {}, registry: {}, updatedAt: 1 });
+    await db.resolvers.put({ projectId, resolver: {}, updatedAt: 1 });
   }
 
   it("deletes the project with all documents, files, contents, pages, mentions, entities and resolver state", async () => {

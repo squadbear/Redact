@@ -18,9 +18,9 @@ export function openSearchPanel(): void {
 
 type Action = () => void;
 
-export function useGlobalShortcuts(): void {
+export function useGlobalShortcuts(available?: Record<string, Action>): void {
   useEffect(() => {
-    const actions: Record<string, Action> = {
+    const actions: Record<string, Action> = available ?? {
       command: () => {
         const s = useUi.getState();
         s.openDialog("command", !s.dialogs.command);
@@ -40,7 +40,7 @@ export function useGlobalShortcuts(): void {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
       const id = resolveShortcut(e, isTypingTarget(e.target), hasMod(e));
-      if (!id) return;
+      if (!id || !actions[id]) return;
       // Mod+S is the incognito quick download; the normal app leaves it to the browser.
       if (id === "quick-download" && !isIncognito()) return;
       // While a modal (dialog, sheet) is open, shortcuts would act behind it; only Mod+K may close the palette.
@@ -53,5 +53,5 @@ export function useGlobalShortcuts(): void {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [available]);
 }

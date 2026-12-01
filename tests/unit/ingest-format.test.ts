@@ -133,7 +133,7 @@ describe("leak verifier", () => {
       leaked: 2,
       leakedSamples: ["Ewa", "Anna Nowak"],
     });
-    // originals contained in a replacement string are not leaks (pseudonym equal to another original)
+    // originals contained in a replacement string are not leaks (placeholder equal to another original)
     expect(
       checkLeaks(
         "Ewa Lis, Jan Lis",

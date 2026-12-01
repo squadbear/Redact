@@ -9,6 +9,7 @@
 import { forgetDocTexts } from "@/app/features/entities/useDocText";
 import { hitKey } from "@/app/features/search/model";
 import { useSearch } from "@/app/features/search/store";
+import { isIncognito } from "@/app/lib/incognito";
 import { saveUi, UI_STORAGE_KEY, useUi } from "@/app/state/ui";
 import { type DeletedData, onDataDeleted } from "@/services";
 
@@ -18,7 +19,7 @@ export function forgetDeleted({ projectId, docIds }: DeletedData): void {
   const inProject = (entityId: string | undefined) => !!projectId && !!entityId?.startsWith(`${projectId}:`);
   if (projectId && ui.projectId === projectId) ui.setProject(undefined);
   else if (ui.docId && docs.has(ui.docId)) ui.setDoc(undefined);
-  else if (storedPointsAt(projectId, docs)) saveUi(); // the stored selection is older than the shown one
+  else if (!isIncognito() && storedPointsAt(projectId, docs)) saveUi(); // the stored selection is older than the shown one
   const s = useUi.getState();
   useUi.setState({
     ...(s.focus && docs.has(s.focus.docId) ? { focus: undefined } : {}),

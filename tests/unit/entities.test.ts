@@ -4,7 +4,6 @@ import { resolve } from "node:path";
 import { liveQuery } from "dexie";
 import { beforeAll, describe, expect, it } from "vitest";
 import { makeSettings } from "../../src/core/pseudo/policy.ts";
-import { inflectedForms } from "../../src/core/search.ts";
 import { PII_LABELS, type PiiLabel } from "../../src/core/types.ts";
 import type {
   DetectedSpan,
@@ -59,9 +58,7 @@ function settings(): ProjectSettings {
       inflectionAware: true,
       flagSensitiveKeywords: true,
     },
-    // These flows test realistic surrogates; a new collection defaults to "indexed" (services-project.test.ts).
-    output: makeSettings({ mode: "pseudonym" }),
-    pseudonymLocale: "pl",
+    output: makeSettings({ mode: "indexed" }),
   };
 }
 
@@ -73,14 +70,13 @@ interface Fixture {
   project: ProjectRecord;
 }
 
-async function makeProject(db: PseudoanoDB, name: string, secret = "s3cret-" + name): Promise<ProjectRecord> {
+async function makeProject(db: PseudoanoDB, name: string): Promise<ProjectRecord> {
   const project: ProjectRecord = {
     id: "prj-" + name,
     name,
     createdAt: 1,
     updatedAt: 1,
     settings: settings(),
-    secret,
     allowList: [],
   };
   await db.projects.put(project);
@@ -195,30 +191,27 @@ describe.skipIf(!hasCorpus)("entity service — case-kowalski flow", () => {
     }
   });
 
-  it("the same person gets the same pseudonym, inflected per mention", async () => {
+  it("the same person gets one indexed placeholder across documents and spellings", async () => {
     const ms = await mentionsOf(f);
     const janId = majority(ms, f, "P001").entityId;
     const jan = (await f.db.entities.get(janId))!;
-    const forms = inflectedForms(jan.pseudonym);
+    const seen = new Set<string>();
     for (const id of ["ck-04-korespondencja-email", "ck-08-wyrok-z-uzasadnieniem"]) {
       const reps = await f.svc.computeReplacements(docId(f, id));
       const byMention = new Map(reps.map((r) => [r.mentionId, r]));
       for (const m of ms.filter((x) => x.docId === docId(f, id) && x.entityId === janId)) {
         const r = byMention.get(m.id);
         if (!r) continue; // inside a longer replaced region (e.g. the organization name)
-        if (m.text === "Jan Kowalski") expect(r.replacement).toBe(jan.pseudonym);
-        if (m.text === "Jana Kowalskiego") {
-          expect(r.replacement).not.toBe(jan.pseudonym);
-          expect(forms).toContain(r.replacement);
-          expect(r.replacement.split(" ")[1]).toMatch(/ego$/);
-        }
-        expect(r.mode).toBe("pseudonym");
+        seen.add(m.text);
+        expect(r.replacement).toBe(`[PERSON_NAME_${jan.index}]`);
+        expect(r.mode).toBe("indexed");
         expect(r.entityId).toBe(janId);
       }
     }
-    // the surname is shared with the family member (Anna Kowalska)
+    expect(seen.has("Jan Kowalski")).toBe(true);
+    expect(seen.has("Jana Kowalskiego")).toBe(true);
     const anna = (await f.db.entities.get(majority(ms, f, "P002").entityId))!;
-    expect(anna.pseudonym.split(" ")[1].slice(0, -1)).toBe(jan.pseudonym.split(" ")[1].slice(0, -1));
+    expect(anna.index).not.toBe(jan.index);
   });
 
   it("replacements are sorted, non-overlapping and follow mode overrides", async () => {
@@ -259,7 +252,7 @@ describe.skipIf(!hasCorpus)("entity service — review operations", () => {
     f = await fixture("review");
   }, 60_000);
 
-  it("merge keeps the target pseudonym; split and assign move single mentions", async () => {
+  it("merge keeps the target placeholder index; split and assign move single mentions", async () => {
     let ms = await mentionsOf(f);
     const piotr = majority(ms, f, "P003").entityId,
       zareba = majority(ms, f, "P006").entityId;
@@ -268,7 +261,7 @@ describe.skipIf(!hasCorpus)("entity service — review operations", () => {
     ms = await mentionsOf(f);
     expect(await f.db.entities.get(zareba)).toBeUndefined();
     const merged = (await f.db.entities.get(piotr))!;
-    expect(merged.pseudonym).toBe(before.pseudonym);
+    expect(merged.index).toBe(before.index);
     expect(ms.filter((m) => m.entityId === zareba)).toHaveLength(0);
     const zMention = ms.find((m) => m.text === "Grzegorz Zaręba" && m.entityId === piotr)!;
     expect(zMention.linkReason).toBe("manual");
@@ -280,7 +273,7 @@ describe.skipIf(!hasCorpus)("entity service — review operations", () => {
     expect(newId).not.toBe(piotr);
     const split = (await f.db.entities.get(newId))!;
     expect(split.mentionCount).toBe(1);
-    expect(split.pseudonym).not.toBe(merged.pseudonym);
+    expect(split.index).not.toBe(merged.index);
     expect((await f.db.mentions.get(zMention.id))!.entityId).toBe(newId);
 
     await f.svc.assignMention(zMention.id, piotr);
@@ -362,27 +355,6 @@ describe.skipIf(!hasCorpus)("entity service — review operations", () => {
     expect((await f.db.projects.get(f.project.id))!.allowList).not.toContain(alfaKey);
   });
 
-  it("pseudonyms: lock, uniqueness, real-data check, unlock", async () => {
-    const ms = await mentionsOf(f);
-    const tomasz = majority(ms, f, "P005").entityId,
-      anna = majority(ms, f, "P002").entityId;
-    const original = (await f.db.entities.get(tomasz))!.pseudonym;
-    await f.svc.setPseudonym(tomasz, "Roman Wilczek");
-    const locked = (await f.db.entities.get(tomasz))!;
-    expect(locked.pseudonym).toBe("Roman Wilczek");
-    expect(locked.pseudonymLocked).toBe(true);
-    const reps = await f.svc.computeReplacements(docId(f, "ck-08-wyrok-z-uzasadnieniem"));
-    const tReps = reps.filter((r) => r.entityId === tomasz).map((r) => r.replacement);
-    expect(tReps).toContain("Romana Wilczka"); // "Tomasza Wójcika" in genitive
-    await expect(f.svc.setPseudonym(anna, "roman wilczek")).rejects.toThrow(/already the pseudonym/);
-    await expect(f.svc.setPseudonym(anna, "Piotr Nowak")).rejects.toThrow(/real data/);
-    await expect(f.svc.setPseudonym(anna, "  ")).rejects.toThrow(/empty/);
-    await f.svc.setPseudonym(tomasz, null);
-    const unlocked = (await f.db.entities.get(tomasz))!;
-    expect(unlocked.pseudonymLocked).toBeUndefined();
-    expect(unlocked.pseudonym).toBe(original);
-  });
-
   it("ignored entities keep their original text", async () => {
     const ms = await mentionsOf(f);
     const ewa = majority(ms, f, "P009").entityId;
@@ -445,7 +417,7 @@ describe.skipIf(!hasCorpus)("entity service — persistence and key file", () =>
     const f = await fixture("persist");
     const ms = await mentionsOf(f);
     const tomasz = majority(ms, f, "P005").entityId;
-    await f.svc.setPseudonym(tomasz, "Roman Wilczek");
+    await f.svc.setEntityIgnored(tomasz, true);
     const id = docId(f, "ck-08-wyrok-z-uzasadnieniem");
     const reps = await f.svc.computeReplacements(id);
     // restart: a new service instance on the same database
@@ -456,46 +428,20 @@ describe.skipIf(!hasCorpus)("entity service — persistence and key file", () =>
     const svc3 = createEntityService(f.db);
     const rebuilt = await svc3.computeReplacements(id);
     const ents = await entitiesOf(f);
-    expect(ents.find((e) => e.pseudonymLocked)?.pseudonym).toBe("Roman Wilczek");
+    expect(ents.find((e) => e.canonical === "Tomasz Wójcik")?.ignored).toBe(true);
     expect(rebuilt.map((r) => r.replacement)).toEqual(reps.map((r) => r.replacement));
   }, 60_000);
 
-  it("key data round-trip: export → new project import → same pseudonyms", async () => {
+  it("the exported key maps different source forms to one reversible placeholder", async () => {
     const f = await fixture("key-src");
-    const ms = await mentionsOf(f);
-    await f.svc.setPseudonym(majority(ms, f, "P005").entityId, "Roman Wilczek");
     const key = await f.svc.exportKeyData(f.project.id);
-    expect(key.version).toBe(1);
-    expect(key.secret).toBe(f.project.secret);
-    expect(key.entities.length).toBe((await entitiesOf(f)).length);
-    const jan = key.entities.find((e) => e.canonical === "Jan Kowalski")!;
-    const janMaps = key.mappings.filter((m) => m.entityId === jan.id);
-    expect(janMaps.find((m) => m.original === "Jan Kowalski")!.replacement).toBe(jan.pseudonym);
-    expect(janMaps.find((m) => m.original === "Jan Kowalski")!.documents).toBeGreaterThanOrEqual(3);
-    expect(janMaps.find((m) => m.original === "Jana Kowalskiego")!.replacement).not.toBe(jan.pseudonym);
-    expect(JSON.parse(JSON.stringify(key))).toEqual(key); // serializable
-
-    // a new project with a different secret imports the key, then gets the documents in a different order
-    const g: Fixture = { db: f.db, svc: f.svc, project: await makeProject(f.db, "key-dst", "another-secret") };
-    expect((await g.svc.importKeyData(g.project.id, key)).entities).toBe(key.entities.length);
-    expect((await g.db.projects.get(g.project.id))!.secret).toBe(key.secret); // empty project adopts the secret
-    await addDocs(g, [...DOCS].reverse());
-    const src = new Map((await entitiesOf(f)).map((e) => [`${e.label}|${e.canonical}`, e.pseudonym]));
-    const dst = await entitiesOf(g);
-    let same = 0,
-      compared = 0;
-    for (const e of dst) {
-      const p = src.get(`${e.label}|${e.canonical}`);
-      if (p === undefined) continue;
-      compared++;
-      if (p === e.pseudonym) same++;
-    }
-    expect(compared).toBeGreaterThan(20);
-    expect(same).toBe(compared);
-    expect(dst.find((e) => e.canonical === "Tomasz Wójcik")!.pseudonym).toBe("Roman Wilczek");
-    await expect(g.svc.importKeyData(g.project.id, { version: 2 } as never)).rejects.toThrow(
-      /not a key file exported by this app/,
-    );
+    const jan = (await entitiesOf(f)).find((e) => e.canonical === "Jan Kowalski")!;
+    const token = `[PERSON_NAME_${jan.index}]`;
+    const mappings = key.mappings.filter((m) => m.entityId === jan.id);
+    expect(mappings.find((m) => m.original === "Jan Kowalski")).toMatchObject({ replacement: token });
+    expect(mappings.find((m) => m.original === "Jan Kowalski")!.documents).toBeGreaterThanOrEqual(3);
+    expect(mappings.find((m) => m.original === "Jana Kowalskiego")).toMatchObject({ replacement: token });
+    expect((await f.svc.restoreAgentReply(f.project.id, token)).text).toBe(jan.canonical);
   }, 60_000);
 
   it("removing a document drops its mentions and orphaned entities", async () => {
@@ -514,7 +460,7 @@ describe.skipIf(!hasCorpus)("entity service — persistence and key file", () =>
 });
 
 describe.skipIf(!hasCorpus)("entity service — integration details", () => {
-  it("works inside a Dexie liveQuery (useReplacements), including a cold load that rebuilds and writes", async () => {
+  it("updates a Dexie liveQuery after a new service opens a collection with a missing resolver record", async () => {
     const f = await fixture("livequery");
     const id = docId(f, "ck-08-wyrok-z-uzasadnieniem");
     await f.svc.flushAll();
@@ -556,7 +502,7 @@ describe.skipIf(!hasCorpus)("entity service — integration details", () => {
     await f.db.documents.delete(gone);
     await f.db.resolvers.delete(f.project.id);
     const svc = createEntityService(f.db);
-    await svc.computeReplacements(docId(f, "ck-01-umowa-transportowa"));
+    await svc.propagateAfterDocument(f.project.id, docId(f, "ck-01-umowa-transportowa"));
     expect(await f.db.mentions.where("docId").equals(gone).count()).toBe(0);
     const janNow = (await entitiesOf(f)).find((e) => e.canonical === "Jan Kowalski")!;
     expect((await f.db.mentions.get(rej.id))!.entityId).toBe(janNow.id);

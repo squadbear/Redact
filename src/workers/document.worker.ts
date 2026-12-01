@@ -5,6 +5,7 @@
 // results are transferred, not copied.
 import * as Comlink from "comlink";
 import { type ExportEnv, exportDocument, ingestDocument, type JpegEncoder, readableError } from "../core/ingest";
+import { projectRequestText } from "../core/ingest/request-text";
 import { loadPdfium } from "../core/pdf/pdfium/browser";
 import type { DocumentApi, ExportRequest, ExportResult, IngestOptions, IngestResult } from "../services/contracts";
 
@@ -62,6 +63,9 @@ const canvasJpeg: JpegEncoder = async (rgba, width, height, quality) => {
 const env: ExportEnv = typeof OffscreenCanvas === "function" ? { encodeJpeg: canvasJpeg } : {};
 
 const api: DocumentApi = {
+  projectRequestText(bytes, format, opts, review) {
+    return serial(() => projectRequestText(new Uint8Array(bytes), format, opts, loadPdfium, review));
+  },
   ingest(bytes: ArrayBuffer, name: string, opts: IngestOptions, onProgress?: Progress): Promise<IngestResult> {
     return serial(async () => {
       try {

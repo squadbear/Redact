@@ -19,7 +19,19 @@ const MIME: Record<DocumentRecord["format"], string> = {
   txt: "text/plain",
 };
 
-export function DocumentsSidebar({ onCollapse }: { onCollapse?(): void }) {
+export interface DocumentsSidebarProps {
+  onCollapse?(): void;
+  onAddFiles?(): void;
+  onRemoved?(docId: string): void;
+  listLabel?: string;
+}
+
+export function DocumentsSidebar({
+  onCollapse,
+  onAddFiles = openFilePicker,
+  onRemoved,
+  listLabel = "Documents in collection",
+}: DocumentsSidebarProps) {
   const projectId = useUi((s) => s.projectId);
   const docId = useUi((s) => s.docId);
   const setDoc = useUi((s) => s.setDoc);
@@ -78,6 +90,7 @@ export function DocumentsSidebar({ onCollapse }: { onCollapse?(): void }) {
     setBusy(true);
     try {
       await services.removeDocument(removing.id);
+      onRemoved?.(removing.id);
       if (useUi.getState().docId === removing.id) setDoc(undefined);
       toast.success(`Removed “${removing.name}”`);
       setRemoving(undefined);
@@ -137,7 +150,7 @@ export function DocumentsSidebar({ onCollapse }: { onCollapse?(): void }) {
             shortcut={<Kbd keys={["Mod", "O"]} />}
             icon={<FilePlus2 />}
             size="icon-sm"
-            onClick={openFilePicker}
+            onClick={onAddFiles}
           />
           {onCollapse && (
             <IconButton
@@ -213,7 +226,7 @@ export function DocumentsSidebar({ onCollapse }: { onCollapse?(): void }) {
             <div
               ref={scrollRef}
               role="listbox"
-              aria-label="Documents in collection"
+              aria-label={listLabel}
               className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5"
             >
               <div className="relative" style={{ height: virtualizer.getTotalSize() }}>

@@ -11,7 +11,6 @@ import {
   ALL_CASES,
   analyzeFirstName,
   analyzeSurnameCompound,
-  CASE_BIT,
   type CaseStyle,
   caseMask,
   caseStyleOf,
@@ -362,5 +361,3 @@ export function parsePersonName(text: string, before?: string): ParsedPersonName
 export function readingId(r: PersonReading): string {
   return `${r.first?.key ?? ""}|${r.firstInitial ?? ""}|${r.last?.key ?? ""}|${r.lastInitial ?? ""}|${r.gender}|${r.roles.join(",")}`;
 }
-
-export const hasCase = (mask: number, c: keyof typeof CASE_BIT): boolean => (mask & CASE_BIT[c]) !== 0;

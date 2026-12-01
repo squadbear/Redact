@@ -20,7 +20,7 @@ import type {
   InferenceLoadProgress,
   ModelState,
 } from "./contracts";
-import { isIncognito } from "./workspace";
+import { isIncognito, LOCAL_LAUNCHER } from "./workspace";
 
 /** Average characters per page of Polish legal text (limits.ts evidence: ~2,700 chars/page). */
 export const CHARS_PER_PAGE = 2700;
@@ -63,7 +63,7 @@ function rawRemote(): Comlink.Remote<InferenceApi> {
   // The worker name tells it about an incognito session: it then never opens the detection cache (added for incognito).
   const w = new Worker(new URL("../workers/inference.worker.ts", import.meta.url), {
     type: "module",
-    name: isIncognito() ? INCOGNITO_WORKER_NAME : "inference",
+    name: LOCAL_LAUNCHER ? "inference-local-review" : isIncognito() ? INCOGNITO_WORKER_NAME : "inference",
   });
   const signal = newCrashSignal();
   const onDead = (message: string): void => {

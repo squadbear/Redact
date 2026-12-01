@@ -59,9 +59,7 @@ export function ProjectNameDialog({
         size="sm"
         title={project ? "Rename collection" : "New collection"}
         description={
-          project
-            ? undefined
-            : "Documents in a collection share entities and pseudonyms: the same person gets the same stand-in in every file."
+          project ? undefined : "A collection gives the same person one numbered placeholder across all its documents."
         }
       >
         <form id="project-name-form" onSubmit={submit} className="flex flex-col gap-3">
@@ -100,9 +98,9 @@ export function ProjectNameDialog({
 /** What deleting a collection removes, for its confirmation (added for cleanup). */
 export function deleteProjectText(documentCount: number | undefined): string {
   const n = documentCount ?? 0;
-  if (n === 0) return "The collection and its pseudonym key are deleted from this browser. This can't be undone.";
+  if (n === 0) return "The collection and its restore mappings are deleted from this browser. This can't be undone.";
   const docs = n === 1 ? "Its document" : n === 2 ? "Both documents" : `Its ${n} documents`;
-  return `${docs} and everything derived from ${n === 1 ? "it" : "them"}, including the pseudonym key, are deleted from this browser. This can't be undone.`;
+  return `${docs} and everything derived from ${n === 1 ? "it" : "them"}, including the restore mappings, are deleted from this browser. This can't be undone.`;
 }
 
 export function DeleteProjectDialog({

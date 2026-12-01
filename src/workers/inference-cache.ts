@@ -86,8 +86,11 @@ export function decodeSpans(text: string, packed: Float64Array): Span[] | null {
   return out;
 }
 
-export async function sha256Hex(s: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+export async function sha256Hex(input: string | Uint8Array<ArrayBuffer>): Promise<string> {
+  const buf = await crypto.subtle.digest(
+    "SHA-256",
+    typeof input === "string" ? new TextEncoder().encode(input) : input,
+  );
   const b = new Uint8Array(buf);
   let hex = "";
   for (let i = 0; i < b.length; i++) hex += b[i].toString(16).padStart(2, "0");

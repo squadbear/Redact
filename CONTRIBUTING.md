@@ -8,8 +8,7 @@ code conventions are in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **No real personal data, anywhere.** Do not commit, attach or paste real documents, names or identifiers: not in
   issues, pull requests, fixtures or screenshots. Reproduce problems with the synthetic corpus (`pnpm run corpus`) or
   with a made-up snippet.
-- **Nothing leaves the browser.** A change must not add a network request that carries document content, and must
-  not load code or models from a third-party host at run time.
+- **Keep documents on the device.** The hosted workspace processes documents inside the browser and loads code and models from its own origin. The localhost package serves assets and explicit inputs through its paired loopback connection. The launcher provisions the pinned model before opening inputs.
 - **Decisions come with measurements.** If you change a backend, an engine or a limit, re-run the relevant benchmark
   in `bench/` and put the numbers in the pull request.
 
@@ -49,8 +48,8 @@ Linux, adjust the flags in `playwright.config.ts`. What the suite covers:
   as PERSON_NAME; inflected search; marking every hit of a missed mention from search; export. It then unzips the
   export in Node and re-extracts each file (PDFium for PDF, the OOXML extractor for DOCX) to check three things:
   - every ground-truth mention the app replaced is gone,
-  - the pseudonyms are present,
-  - the key file maps the inflected forms.
+  - the expected indexed placeholders are present,
+  - the key file restores the placeholders.
 - **`tests/e2e/incognito.spec.ts`:** incognito sessions: from the main app's *Incognito* button to a new tab, quick
   redaction of a PDF (the suggested sensitive phrases are asked about and applied; re-extracted with PDFium: no applied
   GT mention left, black boxes only) and of Word files (bare `.redacted.docx`, then *Download all (.zip)*, comments

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type ApplyMention, applyPolicy, applyReplacements, fixPreposition } from "../../src/core/pseudo/apply.ts";
+import { type ApplyMention, applyPolicy, applyReplacements } from "../../src/core/pseudo/apply.ts";
 import {
   actionFor,
-  dateShiftDays,
   labelText,
   makeSettings,
   type PseudoSettings,
@@ -10,9 +9,7 @@ import {
   renderReplacement,
   stripRemovedSettings,
 } from "../../src/core/pseudo/policy.ts";
-import { PseudonymRegistry } from "../../src/core/pseudo/surrogates.ts";
 import { EntityResolver } from "../../src/core/resolve/cluster.ts";
-import { parseDate } from "../../src/core/resolve/values.ts";
 import type { PiiLabel } from "../../src/core/types.ts";
 
 const M = (
@@ -104,25 +101,6 @@ describe("applyReplacements", () => {
   });
 });
 
-describe("Polish prepositions before replacements", () => {
-  it.each([
-    ["umowy w ", "wrześniu", "umowy we "],
-    ["umowy we ", "lipcu", "umowy w "],
-    ["siedzibą w ", "Wrocławiu", "siedzibą we "],
-    ["siedzibą w ", "Gdańsku", "siedzibą w "],
-    ["pochodzi z ", "Szczecina", "pochodzi ze "],
-    ["z ", "Szymonem", "z "],
-    ["W ", "Wrocławiu", "We "],
-    ["nawet ", "Wrocławiu", "nawet "],
-  ])("%s|%s", (before, rep, expected) => expect(fixPreposition(before, rep)).toBe(expected));
-  it("applied inside applyReplacements", () => {
-    const t = "Spółka z siedzibą w Gdańsku.";
-    expect(applyReplacements(t, [M(20, 27, "LOCATION")], () => "Wrocławiu").output).toBe(
-      "Spółka z siedzibą we Wrocławiu.",
-    );
-  });
-});
-
 describe("policy modes", () => {
   const s = makeSettings();
   it("redact keeps length and whitespace; fixed length optional", () => {
@@ -153,27 +131,41 @@ describe("policy modes", () => {
     expect(Object.hasOwn(makeSettings(stored), "labelNames")).toBe(false);
     expect(stripRemovedSettings(stored)).toEqual(s);
     expect(Object.hasOwn(stored, "labelNames")).toBe(true);
-    expect(stripRemovedSettings(s)).toBe(s);
+    expect(stripRemovedSettings(s)).toEqual(s);
   });
-  it("generic dates / amounts are kept by default, shifted when enabled", () => {
-    expect(s.mode).toBe("indexed"); // the default output mode
+  it("preserves the previous fallback for transformed dates, scaled amounts and sensitive labels", () => {
     expect(actionFor("DATE_TIME", s)).toBe("keep");
-    // Date shifting only applies in pseudonym mode; the indexed default keeps generic dates.
-    expect(actionFor("DATE_TIME", makeSettings({ dates: { shift: true } as never }))).toBe("keep");
-    expect(actionFor("DATE_TIME", makeSettings({ mode: "pseudonym", dates: { shift: true } as never }))).toBe(
-      "pseudonym",
-    );
-    expect(actionFor("HEALTH_DATA", makeSettings({ mode: "redact" }))).toBe("redact");
-    const d = dateShiftDays(
-      "secret",
-      makeSettings({ dates: { shift: true, minDays: 30, maxDays: 365, keepWeekday: true } }),
-    );
-    expect(Math.abs(d) % 7).toBe(0);
-    expect(Math.abs(d)).toBeGreaterThanOrEqual(28);
+    const migrated = makeSettings({
+      mode: "pseudonym",
+      pseudonymFallback: "redact",
+      dates: { shift: true },
+      amounts: { mode: "scale" },
+    });
+    expect(actionFor("DATE_TIME", migrated)).toBe("redact");
+    expect(actionFor("FINANCIAL_AMOUNT", migrated)).toBe("redact");
+    expect(actionFor("AUTH_SECRET", migrated)).toBe("redact");
+    expect(actionFor("PERSON_NAME", migrated)).toBe("indexed");
+    const local = makeSettings({
+      mode: "label",
+      perLabel: {
+        DATE_OF_BIRTH: "pseudonym",
+        FINANCIAL_AMOUNT: "pseudonym",
+        PERSON_NAME: "pseudonym",
+        AUTH_SECRET: "keep",
+      },
+      amounts: { mode: "mask" },
+      pseudonymFallback: "redact",
+    });
+    expect(local.perLabel).toMatchObject({
+      DATE_OF_BIRTH: "redact",
+      FINANCIAL_AMOUNT: "redact",
+      PERSON_NAME: "indexed",
+      AUTH_SECRET: "keep",
+    });
   });
 });
 
-describe("applyPolicy end to end (pseudonym mode)", () => {
+describe("applyPolicy end to end", () => {
   const text =
     "Powód Jan Kowalski wniósł pozew przeciwko Annie Nowak. Pan Kowalski (PESEL 72080718838) mieszka przy ul. Leśnej 72 w Gdańsku. Pismo z dnia 31 maja 2023 r. podpisał Jan K.";
   const spans: Array<[string, PiiLabel]> = [
@@ -203,23 +195,8 @@ describe("applyPolicy end to end (pseudonym mode)", () => {
     })),
   );
   const ents = new Map(r.entities().map((e) => [e.id, e]));
-  const reg = new PseudonymRegistry({ projectSecret: "e2e" });
-  reg.registerReal(ents.values());
   const am = mentions.map((m, i) => ({ ...m, entityId: links[i].entityId }));
 
-  it("one surrogate per person, inflected, no original PII left", () => {
-    const out = applyPolicy(text, am, ents, makeSettings({ mode: "pseudonym", dates: { shift: true } as never }), reg);
-    for (const [t] of spans) expect(out.output).not.toContain(t);
-    expect(out.output).not.toContain("Kowalsk");
-    const jan = reg.pseudonym(ents.get(links[0].entityId)!).split(" ");
-    expect(out.output).toContain(`Powód ${jan[0]} ${jan[1]} wniósł`);
-    expect(out.output).toContain(`Pan ${jan[1]} (PESEL`);
-    expect(out.output).toContain(`podpisał ${jan[0]} ${jan[1][0]}.`);
-    expect(out.output).toMatch(/przeciwko \S+ie \S+\./); // dative of a female name (…ie / …ii) — Annie Nowak
-    const shifted = /dnia (.+? r\.) podpisał/.exec(out.output)![1];
-    expect(parseDate(shifted)).not.toBeNull();
-    expect(shifted).not.toBe("31 maja 2023 r.");
-  });
   it("label / indexed / redact modes", () => {
     const idx = applyPolicy(text, am, ents, makeSettings({ mode: "indexed" }));
     expect(idx.output).toContain("Powód [PERSON_NAME_1] wniósł pozew przeciwko [PERSON_NAME_2]. Pan [PERSON_NAME_1]");

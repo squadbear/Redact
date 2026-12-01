@@ -6,6 +6,7 @@
 //                                       Dexie (IndexedDB)                       src/core/** (pure)
 
 import type { DocxViewerModel } from "../core/docx";
+import type { RequestProjectionOptions, ReviewText } from "../core/ingest/request-text";
 import type { PageGeometry, Rect } from "../core/pdf/geometry";
 import type { PseudoSettings } from "../core/pseudo/policy";
 import type { RestoreReplyResult } from "../core/pseudo/restore";
@@ -14,7 +15,7 @@ import type { LinkReason } from "../core/resolve/cluster";
 import type { DocFormat, Entity, Mention, MentionSource, OutputMode, PiiLabel, Span } from "../core/types";
 
 export type { RestoreReplyResult } from "../core/pseudo/restore";
-export type RestoreReplyMode = "indexed" | "pseudonym";
+export type RestoreReplyMode = "indexed";
 
 // =================================================================================================================
 // Inference worker  (owner: src/workers/inference.worker.ts + src/services/inference.ts)
@@ -197,7 +198,7 @@ export interface IngestResult {
 
 export type PdfExportStyle =
   | "box" // true redaction (PDFium, glyphs and picture pixels removed) + black box
-  | "replacement" // true redaction + replacement text (label / pseudonym) drawn into the box
+  | "replacement" // true redaction + replacement text (placeholder) drawn into the box
   | "raster"; // pages rendered to images with boxes burnt in (no text layer left at all)
 
 export interface ExportReplacement {
@@ -224,11 +225,17 @@ export interface ExportRequest {
   };
   docx?: { acceptRevisions: boolean; removeComments: boolean };
   scrubMetadata: boolean;
+  /** A launcher download must preserve complete tokens and record which ones survived writing. */
+  reviewedCopy?: boolean;
 }
 
 export interface ExportResult {
   bytes: Uint8Array;
   mime: string;
+  /** Complete assigned placeholders present in the reviewed file or its Markdown companion. */
+  issuedTokens?: string[];
+  /** Reviewed PDF page text in reading order, with the file's own placeholder assignments. */
+  reviewedMarkdown?: string;
   /** Post-export self-check: replaced originals re-searched in the output text (should be 0). */
   verify: { checked: number; leaked: number; leakedSamples: string[] };
   warnings: string[];
@@ -236,6 +243,12 @@ export interface ExportResult {
 }
 
 export interface DocumentApi {
+  projectRequestText(
+    bytes: ArrayBuffer,
+    format: DocFormat,
+    opts: IngestOptions,
+    review: RequestProjectionOptions,
+  ): Promise<ReviewText>;
   /**
    * `onProgress` (pages done / total; added by document-worker) must be a Comlink.proxy when called through
    * Comlink directly; getDocuments() wraps plain functions automatically. Errors carry `name` "LimitError" |
@@ -276,8 +289,6 @@ export interface DetectionSettings {
 export interface ProjectSettings {
   detection: DetectionSettings;
   output: PseudoSettings;
-  /** Language used for pseudonyms of entities whose origin can't be inferred. */
-  pseudonymLocale: "pl" | "en" | "de";
 }
 
 export interface ProjectRecord {
@@ -286,8 +297,6 @@ export interface ProjectRecord {
   createdAt: number;
   updatedAt: number;
   settings: ProjectSettings;
-  /** Random 32-byte hex secret seeding deterministic pseudonyms. Part of the exported key file. */
-  secret: string;
   /** Normalized surface forms the user declared "not PII" (never re-added by detection/propagation). */
   allowList: string[];
   /**
@@ -381,18 +390,15 @@ export interface EntityRecord extends Entity {
   docCount: number;
   needsReview?: boolean;
   reviewReasons?: string[];
-  /**
-   * Structured surrogate behind `pseudonym` (opaque; src/core/pseudo). Written atomically with the mentions so the
-   * pseudonyms survive even if the resolver state is lost and rebuilt. // added by review-logic
-   */
-  surrogate?: unknown;
 }
 
-/** Serialized EntityResolver + PseudonymRegistry state, one row per project. */
+/** Serialized EntityResolver state, one row per project. */
 export interface ResolverRecord {
   projectId: string;
   resolver: unknown;
-  registry: unknown;
+  weak?: string[];
+  /** Ignored entity IDs waiting for their mentions to return after reprocessing or rejection. */
+  inactiveIgnored?: string[];
   updatedAt: number;
 }
 
@@ -463,7 +469,7 @@ export interface ExportOptions {
   docxAcceptRevisions: boolean;
   docxRemoveComments: boolean;
   includeText: boolean;
-  /** Mapping file original -> pseudonym ("key"). Encrypted with the passphrase when given. */
+  /** Mapping file placeholder -> original ("key"). Encrypted with the passphrase when given. */
   includeKey: false | { format: "csv" | "json"; passphrase?: string };
   includeReport: boolean;
   /**
@@ -581,7 +587,6 @@ export interface ServicesApi {
   splitMention(mentionId: string): Promise<string>;
   mergeEntities(targetId: string, sourceIds: string[]): Promise<void>;
   setEntityIgnored(entityId: string, ignored: boolean): Promise<void>;
-  setPseudonym(entityId: string, pseudonym: string | null): Promise<void>;
   // search / find more
   search(projectId: string, q: SearchQuery, limit?: number): Promise<SearchHit[]>;
   findMore(entityId: string): Promise<SearchHit[]>;
@@ -594,8 +599,6 @@ export interface ServicesApi {
   ): Promise<ExportSummary>;
   restoreAgentReply(projectId: string, text: string, mode?: RestoreReplyMode): Promise<RestoreReplyResult>;
   restoreReplyWithKey(file: File, reply: string, passphrase?: string): Promise<RestoreReplyResult>;
-  exportKey(projectId: string, passphrase?: string): Promise<Blob>;
-  importKey(projectId: string, file: File, passphrase?: string): Promise<{ entities: number }>;
   // storage
   storageEstimate(): Promise<{ usage: number; quota: number; persisted: boolean }>;
   requestPersistence(): Promise<boolean>;

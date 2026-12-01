@@ -108,7 +108,7 @@ export function ExportDialog() {
   const effectiveMode: OutputMode = mode === "default" ? projectMode : mode;
   // What a name becomes with the replacement in effect, for the PDF options; Redact draws black boxes instead.
   const sample = project && effectiveMode !== "redact" ? samplePreview(effectiveMode, project.settings.output) : null;
-  const keyOffered = !incognito || effectiveMode === "indexed" || effectiveMode === "pseudonym";
+  const keyOffered = !incognito || effectiveMode === "indexed";
 
   // Each time the dialog opens: select every ready document and start at the config step.
   useEffect(() => {
@@ -390,7 +390,7 @@ export function ExportDialog() {
                         <span className="flex items-center gap-1.5 text-[13px] font-medium">
                           <KeyRound className="size-3.5 text-muted" /> Key file
                         </span>
-                        <span className="text-xs text-muted">Original ↔ pseudonym mapping, to re-identify later.</span>
+                        <span className="text-xs text-muted">Map placeholders back to the original details.</span>
                       </div>
                       <Segmented<KeyChoice>
                         size="sm"
@@ -409,8 +409,8 @@ export function ExportDialog() {
                         <div className="flex gap-2 rounded-md border border-warn/30 bg-warn/10 p-2.5 text-xs text-warn">
                           <ShieldAlert className="mt-px size-4 shrink-0" />
                           <span className="leading-snug">
-                            The key file contains the <b>original personal data</b>. Anyone holding it can undo the
-                            pseudonymization — protect it with a passphrase and store it separately from the documents.
+                            The key file contains the <b>original personal data</b>. Keep it separate from the shared
+                            documents. You can protect it with a passphrase.
                           </span>
                         </div>
                         <div className="flex flex-col gap-1.5">

@@ -16,7 +16,8 @@ import { basename, dirname, extname, join, normalize, resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { type Connect, defineConfig, type Plugin } from "vite";
-import { renderPages } from "./site/pages.mjs";
+import { agentDocumentHeaders } from "./deploy/cloudflare/headers.js";
+import { renderAgentFiles, renderPages } from "./site/pages.mjs";
 
 const ROOT = import.meta.dirname;
 // Model weights live outside /public so they are not duplicated into dist/ (1.5 GB). Served at /models/.
@@ -231,6 +232,7 @@ function localAssets(): Plugin {
 
 function publicPages(): Plugin {
   const pages = renderPages();
+  const agentFiles = renderAgentFiles();
   const previousWalkthrough = "/guides/review-two-documents-with-a-local-model";
   const walkthrough = "/guides/review-documents-with-a-hosted-ai-agent/";
   const home = pages.get("/");
@@ -258,6 +260,11 @@ function publicPages(): Plugin {
       server.middlewares.use((req, res, next) => {
         if (!req.url || (req.method !== "GET" && req.method !== "HEAD")) return next();
         const { pathname, search } = new URL(req.url, "http://localhost");
+        const markdown = agentFiles.get(pathname);
+        if (markdown !== undefined) {
+          res.writeHead(200, { ...ISOLATION_HEADERS, ...agentDocumentHeaders(pathname) });
+          return res.end(req.method === "HEAD" ? undefined : markdown);
+        }
         if (pathname === previousWalkthrough || pathname === previousWalkthrough + "/") {
           res.writeHead(308, { ...ISOLATION_HEADERS, Location: walkthrough + search });
           return res.end();
@@ -277,7 +284,19 @@ function publicPages(): Plugin {
         res.end(html);
       });
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = new URL(req.url ?? "/", "http://localhost").pathname;
+        if (agentFiles.has(path)) {
+          for (const [key, value] of Object.entries(agentDocumentHeaders(path))) res.setHeader(key, value);
+        }
+        next();
+      });
+    },
     generateBundle() {
+      for (const [path, markdown] of agentFiles) {
+        this.emitFile({ type: "asset", fileName: path.slice(1), source: markdown });
+      }
       for (const [path, html] of pages) {
         if (path !== "/") this.emitFile({ type: "asset", fileName: `${path.slice(1)}index.html`, source: html });
       }
@@ -291,27 +310,50 @@ function publicPages(): Plugin {
   };
 }
 
-export default defineConfig({
-  appType: "mpa",
-  plugins: [react(), tailwindcss(), localAssets(), publicPages()],
-  resolve: { alias: { "@": resolve(ROOT, "src") } },
-  define: {
-    __APP_VERSION__: JSON.stringify(PKG.version),
-    __APP_COMMIT__: JSON.stringify(sourceCommit()),
-    __SOURCE_URL__: JSON.stringify(sourceUrl()),
-  },
-  server: { port: Number(process.env.PORT ?? 5173), strictPort: false, headers: ISOLATION_HEADERS },
-  preview: { port: Number(process.env.PORT ?? 4173), headers: ISOLATION_HEADERS },
-  worker: { format: "es" },
-  // Served as they are, not pre-bundled: a dependency the dev server discovers late (the document worker imports PDFium
-  // on the first PDF) would otherwise make it re-optimise and reload the page.
-  optimizeDeps: { exclude: ["@huggingface/transformers", "@embedpdf/pdfium", "onnxruntime-web"] },
-  build: {
-    target: "es2023",
-    sourcemap: true,
-    chunkSizeWarningLimit: 4000,
-    rolldownOptions: { input: [resolve(ROOT, "index.html"), resolve(ROOT, "app/index.html")] },
-  },
-  // Unit tests only; browser end-to-end specs in tests/e2e run under Playwright (playwright.config.ts).
-  test: { include: ["tests/unit/**/*.test.ts"] },
+/** The packaged workspace has no public site links and its loopback CSP allows only external scripts. */
+function launcherPage(): Plugin {
+  return {
+    name: "redact-launcher-page",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replace(/<!-- hosted-only -->[\s\S]*?<!-- \/hosted-only -->/g, ""),
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const local = mode === "localhost";
+  const version = local
+    ? JSON.parse(readFileSync(resolve(ROOT, "packages/redact/package.json"), "utf8")).version
+    : PKG.version;
+  return {
+    appType: "mpa",
+    plugins: [react(), tailwindcss(), localAssets(), local ? launcherPage() : publicPages()],
+    publicDir: local ? false : "public",
+    resolve: { alias: { "@": resolve(ROOT, "src") } },
+    define: {
+      __APP_VERSION__: JSON.stringify(version),
+      __APP_COMMIT__: JSON.stringify(sourceCommit()),
+      __SOURCE_URL__: JSON.stringify(sourceUrl()),
+    },
+    server: { port: Number(process.env.PORT ?? 5173), strictPort: false, headers: ISOLATION_HEADERS },
+    preview: { port: Number(process.env.PORT ?? 4173), headers: ISOLATION_HEADERS },
+    worker: { format: "es" },
+    // Served as they are, not pre-bundled: a dependency the dev server discovers late (the document worker imports PDFium
+    // on the first PDF) would otherwise make it re-optimise and reload the page.
+    optimizeDeps: { exclude: ["@huggingface/transformers", "@embedpdf/pdfium", "onnxruntime-web"] },
+    build: {
+      outDir: local ? "packages/redact/dist/ui" : "dist",
+      target: "es2023",
+      sourcemap: true,
+      chunkSizeWarningLimit: 4000,
+      rolldownOptions: {
+        input: local
+          ? [resolve(ROOT, "app/index.html")]
+          : [resolve(ROOT, "app/index.html"), resolve(ROOT, "index.html")],
+      },
+    },
+    // Unit tests only; browser end-to-end specs in tests/e2e run under Playwright (playwright.config.ts).
+    test: { include: ["tests/unit/**/*.test.ts"] },
+  };
 });

@@ -585,27 +585,27 @@ async function redact() {
           : "",
       );
     }
-    // style variants on one judgment: black box only, Polish pseudonyms (Unicode replacement text)
+    // style variants on one judgment: black box, custom Unicode placeholders and labels
     const v = {};
     const d = PDFS.find((x) => x.id === "ck-08-wyrok-z-uzasadnieniem");
     const mentions = gtMentions(d.id);
-    const pseudo = ["Żaneta Łęcka", "Grzegorz Ślązak", "Zdzisław Kuźma", "Ewelina Wąsik"];
-    const pm = mentions.map((m, i) => ({
+    const placeholders = ["OSOBA-Ł1", "OSOBA-Ł2", "OSOBA-Ł3"];
+    const textMentions = mentions.map((m) => ({
       ...m,
-      label: m.label === "[PERSON_NAME]" ? pseudo[stripWs(m.text).length % pseudo.length] : m.label,
+      label: m.label === "[PERSON_NAME]" ? placeholders[stripWs(m.text).length % placeholders.length] : m.label,
     }));
     await B.call("pdfium", "open", { doc: d.id, url: corpusUrl(d.file) });
     await B.call("pdfium", "extract", { doc: d.id, wantText: false });
     for (const [name, opt, ms] of [
       ["box", { style: "box" }, mentions],
-      ["pseudonym", { style: "pseudonym" }, pm],
+      ["text", { style: "text" }, textMentions],
       ["label-noscrub", { style: "label", scrub: false }, mentions],
     ]) {
       const red = await B.call("pdfium", "redactDoc", { doc: d.id, mentions: ms, ...opt });
       const buf = await B.pull(red.blobKey);
       const f = resolve(OUTDIR, `pdfium-${d.id}-${name}.pdf`);
       writeFileSync(f, buf);
-      const vf = await verifyFile(d.id, f, resolve(CORPUS, d.file), { labels: name === "pseudonym" ? pseudo : [] });
+      const vf = await verifyFile(d.id, f, resolve(CORPUS, d.file), { labels: name === "text" ? placeholders : [] });
       v[name] = {
         ms: r1(red.totalMs),
         outKB: Math.round(buf.length / 1024),

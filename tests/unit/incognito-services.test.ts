@@ -12,19 +12,15 @@ vi.mock("@/services/documents", async () => (await import("./services-fakes")).d
 vi.mock("@/services/inference", async () => (await import("./services-fakes")).inferenceModule);
 vi.mock("@/services/entities", async () => (await import("./services-fakes")).entitiesModule);
 
-import { DEFAULT_SETTINGS, makeSettings, type PseudoSettings } from "@/core/pseudo/policy";
-import type { DocumentRecord, ExportOptions, PageRecord, ProjectRecord } from "@/services/contracts";
+import { makeSettings } from "@/core/pseudo/policy";
+import type { DocumentRecord, ExportOptions, PageRecord } from "@/services/contracts";
 import {
   __unmuteBroadcastChannelsForTests,
   createMemoryDB,
   DB_NAME,
   db,
-  deepEqual,
   INCOGNITO_DB_NAME,
-  isLegacyDefaultOutput,
-  LEGACY_DEFAULT_OUTPUT_V2,
   PseudoanoDB,
-  type PseudoSettingsV2,
 } from "@/services/db";
 import { exportDocuments, fileSuffixOf, isSingleFileExport } from "@/services/export";
 import {
@@ -36,7 +32,6 @@ import {
 } from "@/services/pipeline";
 import {
   createProject,
-  defaultProjectSettings,
   ensureIncognitoProject,
   INCOGNITO_PROJECT_NAME,
   incognitoProjectSettings,
@@ -229,164 +224,6 @@ describe("in-memory database (incognito)", () => {
 
   it("uses the browser database otherwise", () => {
     expect(db.name).toBe(DB_NAME);
-  });
-});
-
-// ------------------------------------------------------------------------------------------------ v3 migration
-
-const V1 = {
-  projects: "id, updatedAt",
-  documents: "id, projectId, [projectId+addedAt], status",
-  files: "docId",
-  contents: "docId",
-  pages: "[docId+index], docId",
-  mentions: "id, projectId, docId, entityId, [docId+start], [projectId+status]",
-  entities: "id, projectId, [projectId+label]",
-  resolvers: "projectId",
-};
-
-async function seedV2(name: string, projects: ProjectRecord[]): Promise<void> {
-  const old = new Dexie(name);
-  old.version(1).stores(V1);
-  old.version(2).stores({ documents: "id, projectId, [projectId+addedAt], status, [projectId+sha256]" });
-  await old.open();
-  await old.table("projects").bulkAdd(projects);
-  old.close();
-}
-
-function project(id: string, output: PseudoSettings): ProjectRecord {
-  return {
-    id,
-    name: id,
-    createdAt: 1,
-    updatedAt: 1,
-    secret: "s",
-    allowList: [],
-    settings: { ...defaultProjectSettings(), output },
-  };
-}
-
-/** The pre-v3 default as stored by older builds (same values, different key order). */
-function storedLegacyDefault(): PseudoSettingsV2 {
-  const s = structuredClone(LEGACY_DEFAULT_OUTPUT_V2) as PseudoSettingsV2;
-  const { mode, ...rest } = s;
-  return { ...rest, mode };
-}
-
-/** The removed "Polish label names" option as older builds stored it (part of the map). */
-const STORED_POLISH_NAMES = { PERSON_NAME: "OSOBA", POSTAL_ADDRESS: "ADRES", PERSON_IDENTIFIER: "PESEL" };
-
-describe("DB v3: default output mode pseudonym -> indexed", () => {
-  it("the legacy snapshot is today's default with the old mode", () => {
-    expect(DEFAULT_SETTINGS.mode).toBe("indexed");
-    // Plus the empty `labelNames` every build up to v2 stored (the option has since been removed).
-    expect(deepEqual({ ...DEFAULT_SETTINGS, mode: "pseudonym", labelNames: {} }, LEGACY_DEFAULT_OUTPUT_V2)).toBe(true);
-    expect(isLegacyDefaultOutput(storedLegacyDefault())).toBe(true);
-    expect(isLegacyDefaultOutput({ ...storedLegacyDefault(), labelNames: STORED_POLISH_NAMES })).toBe(false);
-    expect(isLegacyDefaultOutput({ ...storedLegacyDefault(), mode: "indexed" })).toBe(false);
-    expect(isLegacyDefaultOutput({ ...storedLegacyDefault(), perLabel: {} })).toBe(false);
-    expect(isLegacyDefaultOutput(undefined)).toBe(false);
-  });
-
-  it("migrates untouched collections and keeps customized ones", async () => {
-    const name = "pseudoano-migration-test";
-    const custom = {
-      polish: { ...storedLegacyDefault(), labelNames: { ...STORED_POLISH_NAMES } },
-      redact: { ...storedLegacyDefault(), mode: "redact" as const },
-      dates: { ...storedLegacyDefault(), dates: { ...LEGACY_DEFAULT_OUTPUT_V2.dates, shift: true } },
-      perLabel: {
-        ...storedLegacyDefault(),
-        perLabel: { ...LEGACY_DEFAULT_OUTPUT_V2.perLabel, HEALTH_DATA: "redact" as const },
-      },
-    };
-    await seedV2(name, [
-      project("untouched", storedLegacyDefault()),
-      project("polish", custom.polish),
-      project("redact", custom.redact),
-      project("dates", custom.dates),
-      project("perLabel", custom.perLabel),
-    ]);
-
-    const upgraded = new PseudoanoDB(name);
-    await upgraded.open();
-    expect(upgraded.verno).toBe(3);
-    const byId = Object.fromEntries((await upgraded.projects.toArray()).map((p) => [p.id, p]));
-    expect(byId.untouched.settings.output).toEqual({ ...LEGACY_DEFAULT_OUTPUT_V2, mode: "indexed" });
-    expect(byId.untouched.settings.detection).toEqual(defaultProjectSettings().detection);
-    expect(byId.untouched.updatedAt).toBe(1);
-    expect(byId.polish.settings.output).toEqual(custom.polish); // Polish names counted as customized
-    expect(byId.polish.settings.output.mode).toBe("pseudonym");
-    expect(byId.redact.settings.output).toEqual(custom.redact);
-    expect(byId.dates.settings.output).toEqual(custom.dates);
-    expect(byId.perLabel.settings.output).toEqual(custom.perLabel);
-    // The v2 index survives the version bump.
-    expect(await upgraded.documents.where("[projectId+sha256]").equals(["untouched", "x"]).count()).toBe(0);
-    upgraded.close();
-  });
-
-  it("keeps 'pseudonym' for collections that rely on realistic pseudonyms (locked or imported)", async () => {
-    const name = "pseudoano-migration-pseudonyms-test";
-    const old = new Dexie(name);
-    old.version(1).stores(V1);
-    old.version(2).stores({ documents: "id, projectId, [projectId+addedAt], status, [projectId+sha256]" });
-    await old.open();
-    await old
-      .table("projects")
-      .bulkAdd([
-        project("locked", storedLegacyDefault()),
-        project("imported", storedLegacyDefault()),
-        project("plain", storedLegacyDefault()),
-      ]);
-    const entity = (id: string, projectId: string, locked: boolean) => ({
-      id,
-      projectId,
-      label: "PERSON_NAME",
-      canonical: "Jan Kowalski",
-      variants: [],
-      pseudonym: "Adam Nowak",
-      index: 1,
-      mentionCount: 1,
-      docCount: 1,
-      ...(locked ? { pseudonymLocked: true } : {}),
-    });
-    await old
-      .table("entities")
-      .bulkAdd([entity("e1", "locked", true), entity("e2", "plain", false), entity("e3", "imported", false)]);
-    await old.table("resolvers").bulkAdd([
-      {
-        projectId: "imported",
-        resolver: {},
-        registry: {
-          v: 1,
-          state: {},
-          imported: [{ label: "PERSON_NAME", pseudonym: "Adam Nowak" }],
-          applied: [],
-          weak: [],
-        },
-        updatedAt: 1,
-      },
-      {
-        projectId: "plain",
-        resolver: {},
-        registry: { v: 1, state: {}, imported: [], applied: [], weak: [] },
-        updatedAt: 1,
-      },
-    ]);
-    old.close();
-
-    const upgraded = new PseudoanoDB(name);
-    await upgraded.open();
-    const mode = async (id: string) => (await upgraded.projects.get(id))!.settings.output.mode;
-    expect(await mode("locked")).toBe("pseudonym");
-    expect(await mode("imported")).toBe("pseudonym");
-    expect(await mode("plain")).toBe("indexed");
-    upgraded.close();
-  });
-
-  it("new collections start on indexed", async () => {
-    const p = await createProject("Nowa sprawa");
-    expect(p.settings.output.mode).toBe("indexed");
-    expect(p.settings.output).toEqual(makeSettings());
   });
 });
 

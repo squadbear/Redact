@@ -45,7 +45,7 @@ describe("storage copy", () => {
 
   it("delete-collection confirmation counts documents in words", () => {
     expect(deleteProjectText(0)).toBe(
-      "The collection and its pseudonym key are deleted from this browser. This can't be undone.",
+      "The collection and its restore mappings are deleted from this browser. This can't be undone.",
     );
     expect(deleteProjectText(1)).toMatch(/^Its document and everything derived from it, /);
     expect(deleteProjectText(2)).toMatch(/^Both documents and everything derived from them, /);

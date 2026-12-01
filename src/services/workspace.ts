@@ -4,10 +4,13 @@
 //   incognito  "/app/?incognito"  one-off session, like a browser incognito window: the whole services layer runs on an
 //                                 in-memory IndexedDB (src/services/db.ts), the detection cache is bypassed, the UI stores
 //                                 nothing, and everything dies with the tab
+//   launcher   "/app/"            the localhost launcher holds the source snapshot and
+//                                 saves approved requests. Browser state uses the same in-memory workspace as incognito.
 //
-// The flag is computed once per page from the URL (detectIncognito). Outside a browser page (workers, Node, tests) it
-// is false unless a test overrides it.
+// The package build selects the launcher before any database or preferences are initialized. Only the hosted
+// workspace uses the URL to opt into incognito.
 
+export const LOCAL_LAUNCHER = import.meta.env.MODE === "localhost";
 export const INCOGNITO_PARAM = "incognito";
 export const WORKSPACE_URL = "/app/";
 /** URL of a new incognito session (same origin; opened in a new tab by the UI). */
@@ -39,6 +42,7 @@ function detect(): boolean {
 /** True in an incognito (one-off, nothing persisted) session. */
 export function isIncognito(): boolean {
   if (override !== undefined) return override;
+  if (LOCAL_LAUNCHER) return true;
   detected ??= detect();
   return detected;
 }

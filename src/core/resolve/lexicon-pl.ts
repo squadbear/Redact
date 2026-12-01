@@ -1,4 +1,4 @@
-// Name lexicon used by the Polish morphology (src/core/resolve/morph-pl.ts) and by the surrogate generator.
+// Name lexicon used to match different forms of Polish names in the source documents.
 // Pure data + tiny parsers, no DOM / Node APIs. Every list is a space-separated string so the module stays small
 // (≈9 KB minified) and is parsed once on first use.
 //
@@ -129,11 +129,6 @@ function build(): Map<string, FirstNameEntry[]> {
 /** All known first names (lower-cased lemma → entries; a spelling can be both male and female, e.g. "Jan"/"Jana"). */
 export function firstNameLexicon(): Map<string, FirstNameEntry[]> {
   return (FIRST ??= build());
-}
-
-/** Lookup by nominative lemma (case-insensitive). */
-export function lookupFirstName(lemma: string): FirstNameEntry[] {
-  return firstNameLexicon().get(lemma.toLowerCase()) ?? [];
 }
 
 // ---------------------------------------------------------------------------------------------------------------

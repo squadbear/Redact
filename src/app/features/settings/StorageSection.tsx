@@ -1,4 +1,4 @@
-import { DatabaseZap, KeyRound, Trash2, Upload } from "lucide-react";
+import { DatabaseZap, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DeleteProjectDialog } from "@/app/features/projects";
 import { cn } from "@/app/lib/cn";
@@ -13,7 +13,7 @@ import {
   storageParts,
 } from "@/app/lib/storage";
 import { useUi } from "@/app/state/ui";
-import { Button, ConfirmDialog, IconButton, Input, Tooltip, toast } from "@/app/ui";
+import { Button, ConfirmDialog, IconButton, Tooltip, toast } from "@/app/ui";
 import {
   type ModelState,
   type ProjectRecord,
@@ -63,10 +63,6 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
   const [removingModel, setRemovingModel] = useState(false);
   /** The collection being deleted; `open`: it is the open collection (Settings closes after the delete). */
   const [deleting, setDeleting] = useState<{ project: ProjectRecord; documents?: number; open: boolean }>();
-  const [importFile, setImportFile] = useState<File>();
-  const [passphrase, setPassphrase] = useState("");
-  const [importing, setImporting] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   /** A row of the storage card: focused after Clear / Remove, whose buttons then go away or turn disabled. */
@@ -130,21 +126,6 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
       toast.error("Couldn't remove the model files", { description: errorMessage(e) });
     } finally {
       setRemovingModel(false);
-    }
-  };
-
-  const importKey = async () => {
-    if (!project || !importFile) return;
-    setImporting(true);
-    try {
-      const r = await services.importKey(project.id, importFile, passphrase || undefined);
-      toast.success(`Imported ${plural(r.entities, "pseudonym")}`);
-      setImportFile(undefined);
-      setPassphrase("");
-    } catch (e) {
-      toast.error("Couldn't import the key file", { description: errorMessage(e) });
-    } finally {
-      setImporting(false);
     }
   };
 
@@ -247,7 +228,7 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
 
       <SettingsSection
         title="Collections"
-        description="Deleting a collection removes its documents, results and pseudonym key from this browser."
+        description="Deleting a collection removes its documents, results and restore mappings from this browser."
       >
         <div
           ref={listRef}
@@ -279,47 +260,6 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
       </SettingsSection>
 
       {project && (
-        <SettingsSection
-          title="Pseudonym key"
-          description="Import a JSON key to continue a collection in this browser. To restore a single reply with a CSV or JSON key, open Restore agent reply."
-        >
-          <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-panel p-3">
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".json,.enc,.key,application/json"
-              className="hidden"
-              onChange={(e) => setImportFile(e.target.files?.[0])}
-            />
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
-                <KeyRound /> Choose key file
-              </Button>
-              <span className="min-w-0 truncate text-xs text-muted">
-                {importFile ? importFile.name : "No file chosen"}
-              </span>
-            </div>
-            {importFile && (
-              <div className="flex items-center gap-2">
-                <Input
-                  type="password"
-                  size="sm"
-                  placeholder="Passphrase (if encrypted)"
-                  value={passphrase}
-                  onChange={(e) => setPassphrase(e.target.value)}
-                  className="max-w-64"
-                  autoComplete="off"
-                />
-                <Button size="sm" variant="primary" loading={importing} onClick={() => void importKey()}>
-                  <Upload /> Import
-                </Button>
-              </div>
-            )}
-          </div>
-        </SettingsSection>
-      )}
-
-      {project && (
         <SettingsSection title="Danger zone">
           <div className="flex items-center justify-between gap-4 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2.5">
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -328,8 +268,8 @@ function BrowserStorage({ project }: ProjectSettingsHandle) {
               </p>
               <p className="text-xs text-muted">
                 {docs?.length
-                  ? `Removes ${plural(docs.length, "document")}, entities and the pseudonym key from this browser.`
-                  : "Removes the collection and its pseudonym key from this browser."}
+                  ? `Removes ${plural(docs.length, "document")}, entities and the restore mappings from this browser.`
+                  : "Removes the collection and its restore mappings from this browser."}
               </p>
             </div>
             <Button

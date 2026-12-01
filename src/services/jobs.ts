@@ -31,8 +31,4 @@ export function removeJob(docId: string): void {
   });
 }
 
-export function getJob(docId: string): JobProgress | undefined {
-  return useJobsStore.getState().jobs[docId];
-}
-
 export const useJobs = (): Record<string, JobProgress> => useJobsStore((s) => s.jobs);

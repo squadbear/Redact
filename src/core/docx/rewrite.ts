@@ -1,8 +1,8 @@
-// Rewrites a DOCX so that given text ranges are replaced (anonymization / pseudonymization) while every other
+// Rewrites a DOCX so that the selected text ranges are replaced while every other
 // byte of formatting is preserved.
 //
 //   const ex = await extractDocx(bytes);
-//   const out = await rewriteDocx(bytes, [{ start, end, text: "Adam Nowak" }, ...], { scrubMetadata: true });
+//   const out = await rewriteDocx(bytes, [{ start, end, text: "[PERSON_NAME_1]" }, ...], { scrubMetadata: true });
 //   out.bytes   // new .docx
 //
 // How a replacement over the extracted text becomes XML edits:

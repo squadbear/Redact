@@ -133,10 +133,6 @@ export interface Entity {
   canonical: string;
   /** Normalized surface forms seen so far (used for matching and "find more"). */
   variants: string[];
-  /** Replacement used in pseudonymization mode; stable for the lifetime of the project. */
-  pseudonym: string;
-  /** User edited the pseudonym — never regenerate it. */
-  pseudonymLocked?: boolean;
   /** User decided this is not PII: keep original text everywhere. */
   ignored?: boolean;
 }
@@ -145,7 +141,6 @@ export interface Entity {
 export type OutputMode =
   | "redact" // ██████ (black bar / block chars), irreversible
   | "label" // [PERSON_NAME]
-  | "indexed" // [PERSON_NAME_3] — consistent per entity across the project
-  | "pseudonym"; // realistic surrogate ("Adam Nowak"), consistent per entity across the project
+  | "indexed"; // [PERSON_NAME_3] — consistent per entity across the project
 
 export type DocFormat = "pdf" | "docx" | "txt";

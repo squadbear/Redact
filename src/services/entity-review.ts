@@ -1,7 +1,6 @@
-// Entity service, review operations: mark, accept / reject, relabel, assign, split, merge, ignore, set a pseudonym.
+// Entity service, review operations: mark, accept / reject, relabel, assign, split, merge, ignore.
 // Each one saves the resolver state in the transaction of its commit (entity-store.ts).
 
-import { matchKey } from "../core/resolve/normalize";
 import type { MentionSource, PiiLabel } from "../core/types";
 import type { MarkRequest, MentionRecord } from "./contracts";
 import { type EntityStore, newBatch, normalizeForm, uuid } from "./entity-store";
@@ -231,7 +230,7 @@ export async function splitMention(store: EntityStore, mentionId: string): Promi
   });
 }
 
-/** Merges entities into the target; the target keeps its pseudonym (and lock / ignored flags). */
+/** Merges entities into the target; the target keeps its index and ignored flag. */
 export async function mergeEntities(store: EntityStore, targetId: string, sourceIds: string[]): Promise<void> {
   const target = await store.entity(targetId);
   await store.exclusive(target.projectId, async () => {
@@ -265,35 +264,5 @@ export async function setEntityIgnored(store: EntityStore, entityId: string, ign
   const e0 = await store.entity(entityId);
   await store.exclusive(e0.projectId, async () => {
     await store.db.entities.update(entityId, { ignored: ignored || undefined });
-  });
-}
-
-/** Sets a user pseudonym (locked) or, with null, unlocks it and restores the generated one. */
-export async function setPseudonym(store: EntityStore, entityId: string, pseudonym: string | null): Promise<void> {
-  const e0 = await store.entity(entityId);
-  await store.exclusive(e0.projectId, async () => {
-    const project = await store.project(e0.projectId);
-    const st = await store.state(project);
-    const rid = store.rid(project.id, entityId);
-    if (!st.resolver.hasEntity(rid)) throw new Error("The entity no longer exists.");
-    if (pseudonym === null) {
-      st.registry.unlock(rid);
-    } else {
-      const p = pseudonym.replace(/\s+/gu, " ").trim();
-      if (!p) throw new Error("The pseudonym cannot be empty.");
-      const key = matchKey(p);
-      const others = await store.db.entities.where("projectId").equals(project.id).toArray();
-      for (const o of others) {
-        if (o.id !== entityId && matchKey(o.pseudonym) === key)
-          throw new Error(`"${p}" is already the pseudonym of "${o.canonical}". Pseudonyms must be unique.`);
-        if ([o.canonical, ...o.variants].some((v) => matchKey(v) === key)) {
-          throw new Error(
-            `"${p}" appears as real data in this project (${o.label}). Choose a pseudonym that does not occur in the documents.`,
-          );
-        }
-      }
-      st.registry.lock(rid, p);
-    }
-    await store.commit(st, project, newBatch());
   });
 }

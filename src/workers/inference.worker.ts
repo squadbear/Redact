@@ -40,10 +40,10 @@ import {
   type Candidate,
   type Dtype,
   dtypeOf,
-  type GpuProbe,
   LAYOUTS,
   MODEL_CACHE_NAME,
   planCandidates,
+  probeGpu,
   type ResolvedFiles,
   SUFFIX,
   satisfies,
@@ -60,7 +60,9 @@ const MODEL_BASE = `${MODEL_ROOT}${MODEL_ID}/`;
 env.localModelPath = MODEL_ROOT;
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
-env.useBrowserCache = typeof caches !== "undefined";
+const workerName = typeof self !== "undefined" ? (self as { name?: string }).name : undefined;
+// The localhost launcher already caches model files on disk. Each invocation can have a different port.
+env.useBrowserCache = workerName !== "inference-local-review" && typeof caches !== "undefined";
 // Explicit (it is transformers.js' default): the storage breakdown and "Remove model files" use the same name.
 env.cacheKey = MODEL_CACHE_NAME;
 env.logLevel = 40; // LogLevel.ERROR
@@ -111,35 +113,6 @@ interface Tokenizer {
   encode(text: string, opts: { add_special_tokens: boolean }): number[];
   get_vocab(): Map<string, number> | Record<string, number>;
 }
-interface GpuAdapterLike {
-  features: { has(f: string): boolean };
-  info?: { vendor?: string; architecture?: string };
-}
-interface GpuLike {
-  requestAdapter(opts?: { powerPreference?: string }): Promise<GpuAdapterLike | null>;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Model variants and files
-// ---------------------------------------------------------------------------------------------------------------
-
-async function probeGpu(): Promise<GpuProbe> {
-  const gpu = (navigator as Navigator & { gpu?: GpuLike }).gpu;
-  if (!gpu) return { available: false, f16: false, reason: "WebGPU is not available in this browser" };
-  try {
-    const a = await gpu.requestAdapter({ powerPreference: "high-performance" });
-    if (!a) return { available: false, f16: false, reason: "WebGPU adapter unavailable" };
-    return {
-      available: true,
-      f16: a.features.has("shader-f16"),
-      vendor: a.info?.vendor,
-      architecture: a.info?.architecture,
-    };
-  } catch (e) {
-    return { available: false, f16: false, reason: `WebGPU adapter request failed: ${errMsg(e)}` };
-  }
-}
-
 /** HEAD-checks the files of each layout of `variant`; returns the first complete layout. */
 async function resolveFiles(variant: ModelVariant, dtype: Dtype): Promise<ResolvedFiles | null> {
   for (const layout of LAYOUTS[variant]) {
@@ -185,7 +158,7 @@ let loaded: Loaded | null = null;
 let padMultiple = 0;
 // An incognito session's worker is named "inference-incognito" (src/services/inference.ts): no detection cache at
 // all, so nothing of its documents reaches IndexedDB. The pipeline also passes useCache: false there.
-const INCOGNITO = typeof self !== "undefined" && (self as { name?: string }).name === "inference-incognito";
+const INCOGNITO = workerName === "inference-incognito" || workerName === "inference-local-review";
 const cache = new InferenceCache(undefined, undefined, INCOGNITO);
 const jobs = new Map<string, { cancelled: boolean }>();
 
@@ -303,7 +276,13 @@ async function doInit(
   for (const c of list) {
     const files = await resolveFiles(c.variant, dtypeOf(c.variant));
     if (!files) {
-      const why = `${c.backend} ${c.variant} model files are not deployed`;
+      const local = workerName === "inference-local-review";
+      // Auto uses installed GPU weights when available. On a fresh launcher the baseline is q8.
+      if (local && c.backend === "webgpu" && (opts.backend ?? "auto") === "auto" && (opts.variant ?? "auto") === "auto")
+        continue;
+      const why = local
+        ? `${c.backend} ${c.variant} model files are missing from the local cache`
+        : `${c.backend} ${c.variant} model files are not deployed`;
       fallbackReason = fallbackReason ? `${fallbackReason}; ${why}` : why;
       continue;
     }

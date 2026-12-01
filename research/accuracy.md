@@ -308,7 +308,7 @@ anywhere in the collection, stem matching picks them up.
 
 **Production note:** the stem matcher lives in the bench (`evaluate.mjs`: `plStem`, `nameIndexOf`, `propagateStem`;
 about 40 lines). It should move into the entity and "find more" module. The same stem index is what consistent
-pseudonyms need: one entity for "Jan Kowalski", "Jana Kowalskiego" and "Kowalskim".
+stable placeholders need: one entity for "Jan Kowalski", "Jana Kowalskiego" and "Kowalskim".
 
 ## Top systematic misses
 

@@ -1,4 +1,4 @@
-// Entity service: per-project EntityResolver + PseudonymRegistry, every review operation, propagation ("find more"
+// Entity service: per-project EntityResolver, every review operation, propagation ("find more"
 // across the collection), search, replacement computation and key-file data.
 //
 // This file is the public entry. The work is split by job:
@@ -81,10 +81,6 @@ export class EntityService {
   setEntityIgnored(entityId: string, ignored: boolean): Promise<void> {
     return review.setEntityIgnored(this.store, entityId, ignored);
   }
-  setPseudonym(entityId: string, pseudonym: string | null): Promise<void> {
-    return review.setPseudonym(this.store, entityId, pseudonym);
-  }
-
   // ---- search ---------------------------------------------------------------------------------------------------
   search(projectId: string, q: SearchQuery, limit = 500): Promise<SearchHit[]> {
     return searching.search(this.store, projectId, q, limit);
@@ -103,11 +99,6 @@ export class EntityService {
   exportKeyData(projectId: string, modeOverride?: OutputMode): Promise<KeyFileData> {
     return output.exportKeyData(this.store, projectId, modeOverride);
   }
-  importKeyData(projectId: string, data: KeyFileData): Promise<{ entities: number }> {
-    return output.importKeyData(this.store, projectId, data);
-  }
-
-  // ---- state ----------------------------------------------------------------------------------------------------
   /** Persist pending resolver state of every loaded project (e.g. on page hide). */
   flushAll(): Promise<void> {
     return this.store.flushAll();
@@ -164,8 +155,6 @@ export const mergeEntities = (targetId: string, sourceIds: string[]): Promise<vo
   service.mergeEntities(targetId, sourceIds);
 export const setEntityIgnored = (entityId: string, ignored: boolean): Promise<void> =>
   service.setEntityIgnored(entityId, ignored);
-export const setPseudonym = (entityId: string, pseudonym: string | null): Promise<void> =>
-  service.setPseudonym(entityId, pseudonym);
 export const search = (projectId: string, q: SearchQuery, limit?: number): Promise<SearchHit[]> =>
   service.search(projectId, q, limit);
 export const findMore = (entityId: string): Promise<SearchHit[]> => service.findMore(entityId);
@@ -175,8 +164,6 @@ export const restoreAgentReply = (projectId: string, text: string, mode?: Restor
   service.restoreAgentReply(projectId, text, mode);
 export const exportKeyData = (projectId: string, modeOverride?: OutputMode): Promise<KeyFileData> =>
   service.exportKeyData(projectId, modeOverride);
-export const importKeyData = (projectId: string, data: KeyFileData): Promise<{ entities: number }> =>
-  service.importKeyData(projectId, data);
 /** Persist pending entity state (all projects). // added by review-logic */
 export const flushEntityState = (): Promise<void> => service.flushAll();
 /** Drop a project's in-memory resolver (call after deleting a project). // added by review-logic */

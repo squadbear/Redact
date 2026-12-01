@@ -1,6 +1,6 @@
 // End-to-end smoke test of the whole app on the case-kowalski collection, with the real model, workers and storage:
 // upload 3 documents -> processing -> consistent entities across documents -> PDF viewer highlights -> manual mark
-// -> inflected search + mark more -> export ZIP (pseudonyms, true redaction) -> re-extract the exported files in
+// -> inflected search + mark more -> export ZIP (indexed placeholders, true redaction) -> re-extract the exported files in
 // Node and check them against the corpus ground truth.
 //
 //   node scripts/with-lock.mjs pnpm exec playwright test tests/e2e/smoke.spec.ts
@@ -73,7 +73,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
       "href",
       "https://github.com/squadbear/Redact",
     );
-    // A new collection pseudonymizes with consistent indexed tokens ("[PERSON_NAME_1]") by default.
+    // A new collection uses consistent indexed tokens ("[PERSON_NAME_1]") by default.
     expect((await projectOutput(page)).output.mode).toBe("indexed");
     // The start screen credits the model's authors.
     await expect(page.getByRole("link", { name: "bards.ai" })).toBeVisible();
@@ -81,7 +81,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
     const settings = page.getByRole("dialog", { name: "Settings" });
     await settings.getByRole("tab", { name: "Output" }).click();
     const modes = settings.getByRole("radiogroup", { name: "Default output mode" });
-    await expect(modes.getByRole("radio")).toHaveText([/^Indexed\s*default/, /^Pseudonym/, /^Label/, /^Redact/]);
+    await expect(modes.getByRole("radio")).toHaveText([/^Indexed\s*default/, /^Label/, /^Redact/]);
     await expect(modes.getByRole("radio", { name: "Indexed" })).toHaveAttribute("aria-checked", "true");
     await page.keyboard.press("Escape");
     await expect(settings).toBeHidden();
@@ -151,7 +151,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
     const row = list.locator("[data-entity]").filter({ hasText: mainParty.canonical });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(`${FILES.length} docs`);
-    // Indexed default: the row shows the entity's token (the realistic pseudonym is used by the export below).
+    // Indexed default: the row shows the entity's token across documents.
     await expect(row.getByTestId("replacement")).toHaveText(
       `[PERSON_NAME_${ents.find((e) => e.id === main[0].id)!.index}]`,
     );
@@ -264,14 +264,13 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
   // ------------------------------------------------------------------------------------------------ export
   let zip: Record<string, Uint8Array> = {};
   let analysed: DocData[] = [];
-  await test.step("export ZIP: pseudonyms (mode override), true redaction + replacement, JSON key file", async () => {
-    // The collection's default is "indexed"; this export overrides it with realistic pseudonyms.
-    analysed = await docDataAll(page, ready!, "pseudonym");
+  await test.step("export ZIP: indexed placeholders, true redaction + replacement, JSON key file", async () => {
+    analysed = await docDataAll(page, ready!, "indexed");
     await page.getByRole("button", { name: /^Export$/ }).click();
     const dialog = page.getByRole("dialog", { name: "Export" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("combobox", { name: "Output mode" }).click();
-    await page.getByRole("option", { name: "Pseudonym", exact: true }).click();
+    await page.getByRole("option", { name: "Indexed", exact: true }).click();
     await dialog.getByRole("radio", { name: /Replacement text/ }).click();
     await dialog.getByRole("radio", { name: "JSON" }).click();
     await dialog.locator("#x-txt").click();
@@ -291,7 +290,7 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
     zip = unzipSync(new Uint8Array(readFileSync(zipPath)));
   });
 
-  await test.step("exported files: no applied GT mention left, pseudonyms present, key file", async () => {
+  await test.step("exported files: no applied GT mention left, placeholders present, key file", async () => {
     const names = Object.keys(zip);
     for (const f of FILES) {
       const base = f.split("/")[1].replace(/\.(pdf|docx)$/, "");
@@ -300,11 +299,11 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
       expect(names).toContain(`${base}.anon.txt`);
     }
     expect(names).toContain("report.json");
-    expect(names).toContain("pseudonymization-key.json");
+    expect(names).toContain("restoration-key.json");
 
     const report: Record<
       string,
-      { applied: number; leaked: number; missed: number; coverage: number; pseudonyms: string }
+      { applied: number; leaked: number; missed: number; coverage: number; placeholders: string }
     > = {};
     // Synthetic corpus data only: the detailed lists go to the (git-ignored) test output folder for debugging.
     const details: Record<string, unknown> = {};
@@ -322,21 +321,21 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
         leaked: check.leaked.length,
         missed: check.missed.length,
         coverage: Math.round(check.coverage * 1000) / 1000,
-        pseudonyms: `${present.found}+${present.truncated}/${present.distinct}`,
+        placeholders: `${present.found}+${present.truncated}/${present.distinct}`,
       };
-      details[d.doc.name] = { ...check, pseudonyms: present };
+      details[d.doc.name] = { ...check, placeholders: present };
       writeFileSync(testInfo.outputPath("gt-check.json"), JSON.stringify(details, null, 1));
       // Count only: the leaked strings are personal data.
       expect(check.leaked.length, `${d.doc.name}: applied GT mentions still in the export`).toBe(0);
       expect(check.applied, `${d.doc.name}: applied GT texts`).toBeGreaterThan(10);
       expect(check.coverage, `${d.doc.name}: GT core coverage`).toBeGreaterThan(0.85);
-      // DOCX is rewritten as text, so every pseudonym must be there. PDF draws them into the original glyph boxes
+      // DOCX is rewritten as text, so every placeholder must be there. PDF draws them into the original glyph boxes
       // (shrunk or truncated when longer, first box only for multi-line mentions), so a sanity threshold suffices.
-      if (ext === "docx") expect(present.found, `${d.doc.name}: pseudonyms in the export`).toBe(present.distinct);
+      if (ext === "docx") expect(present.found, `${d.doc.name}: placeholders in the export`).toBe(present.distinct);
       else
         expect(
           (present.found + present.truncated) / Math.max(1, present.distinct),
-          `${d.doc.name}: pseudonyms drawn in the export`,
+          `${d.doc.name}: placeholders drawn in the export`,
         ).toBeGreaterThanOrEqual(0.9);
       // The manual mark from the viewer is replaced too.
       for (const m of d.mentions.filter((x) => x.source === "manual")) {
@@ -354,31 +353,23 @@ test("collection workflow: upload, review, search, export", async ({ page, backe
     }
     testInfo.annotations.push({ type: "export-check", description: JSON.stringify(report) });
 
-    const key = JSON.parse(strFromU8(zip["pseudonymization-key.json"])) as {
+    const key = JSON.parse(strFromU8(zip["restoration-key.json"])) as {
       kind: string;
       data: {
         mode?: string;
-        entities: Array<{ canonical: string; variants: string[]; pseudonym: string }>;
         mappings: Array<{ original: string; replacement: string }>;
       };
     };
     expect(key.kind).toBe("pseudoano.key");
-    // The key follows the export's mode override (Pseudonym on an Indexed collection): its replacements are the
-    // realistic stand-ins written into the documents, not the collection's [LABEL_n] tokens.
-    expect(key.data.mode).toBe("pseudonym");
+    expect(key.data.mode).toBe("indexed");
     const mainMappings = key.data.mappings.filter((m) => mainParty.forms.includes(m.original));
     expect(mainMappings.length, "key maps the main party").toBeGreaterThan(0);
-    for (const m of mainMappings)
-      expect(m.replacement, "a pseudonym, not an indexed token").not.toMatch(/^\[[A-Z_]+_\d+\]$/);
+    for (const m of mainMappings) expect(m.replacement, "an indexed token").toMatch(/^\[[A-Z_]+_\d+\]$/);
     const exportedNoWs = exportedTexts.map((t) => noWsIndex(t).s);
     expect(
       mainMappings.some((m) => exportedNoWs.some((t) => t.includes(noWsIndex(m.replacement).s))),
       "a key replacement appears in the exported documents",
     ).toBe(true);
-    const ents = await projectEntities(page);
-    const main = ents.find((e) => e.label === "PERSON_NAME" && e.canonical === mainParty.canonical)!;
-    const keyMain = key.data.entities.find((e) => e.canonical === mainParty.canonical);
-    expect(keyMain?.pseudonym).toBe(main.pseudonym);
     const inflectedOriginal = mainParty.forms.find((f) =>
       key.data.mappings.some((m) => m.original === f && f !== mainParty.canonical),
     );

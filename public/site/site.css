@@ -189,8 +189,7 @@ select {
   border-color: var(--control-line);
   background: var(--panel);
 }
-.btn-outline:hover,
-.landing .btn-paper:hover {
+.btn-outline:hover {
   background: #eeebff;
   border-color: var(--accent);
 }
@@ -285,41 +284,18 @@ select {
     radial-gradient(ellipse at 98% 9%, #ffcfaa 0%, transparent 42%),
     linear-gradient(124deg, #c1b4ff 2%, #dad6ff 50%, #c7ceff 86%);
 }
-.demo-caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  padding: 0 0.1rem 0.9rem;
-  color: #29263d;
-}
-.demo-caption h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.52rem;
+.terminal-entry {
+  margin-top: 1rem;
+  color: var(--muted);
   font-size: 0.95rem;
-  line-height: 1.35;
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  line-height: 1.6;
+  text-align: center;
 }
-.live-dot {
-  display: inline-grid;
-  place-items: center;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: #ffffff91;
-}
-.live-dot::after {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: inherit;
-  background: #5441c9;
-}
-.demo-caption p {
-  font-size: 0.82rem;
-  font-weight: 480;
+.terminal-entry a {
+  display: inline-block;
+  color: var(--accent-hover);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
 }
 @media (max-width: 60rem) {
   .hero {
@@ -358,14 +334,8 @@ select {
   }
   .workspace-section.wrap {
     width: calc(100% - 1.25rem);
-    padding: 0.75rem 0.5rem 0.5rem;
+    padding: 0.5rem;
     border-radius: 14px;
-  }
-  .demo-caption {
-    padding: 0 0.35rem 0.7rem;
-  }
-  .demo-caption p {
-    display: none;
   }
 }
 .section-top {
@@ -532,7 +502,8 @@ select {
   --card-art: #75bdad;
   --card-art-accent: #205e53;
 }
-.cover-chat svg {
+.cover-chat svg,
+.cover-terminal svg {
   display: block;
   width: 1em;
   height: 1em;
@@ -819,6 +790,7 @@ select {
   text-decoration: underline;
 }
 .article-credit {
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 1.35rem;
   font-size: 0.88rem;
@@ -1171,8 +1143,7 @@ html:has(.screenshot-viewer[open]) {
     align-items: center;
     min-height: 2.75rem;
   }
-  .site-nav .nav-source,
-  .site-nav .nav-demo {
+  .site-nav .nav-source {
     display: none;
   }
   .word-name {

@@ -93,9 +93,3 @@ export function inkSnap(read: ReadPixels, box: Box, canvasW: number, canvasH: nu
   }
   return vertical ? [box[0], na0, box[2], na1] : [na0, box[1], na1, box[3]];
 }
-
-/** Adapter for a 2D canvas context. */
-export const readFromContext =
-  (ctx: { getImageData(x: number, y: number, w: number, h: number): { data: Uint8ClampedArray } }): ReadPixels =>
-  (x, y, w, h) =>
-    ctx.getImageData(x, y, w, h).data;

@@ -207,25 +207,35 @@ async function replacementsFor(doc: DocumentRecord, opts: ExportOptions): Promis
   return out.sort((a, b) => a.start - b.start || a.end - b.end);
 }
 
-async function exportOne(doc: DocumentRecord, opts: ExportOptions, zip: ExportSink): Promise<DocReport> {
-  const t0 = performance.now();
+/** Use the same document writer and geometry for the native workspace and the launcher. */
+export async function writeNativeDocument(
+  doc: DocumentRecord,
+  replacements: ExportReplacement[],
+  opts: Pick<ExportOptions, "pdfStyle" | "includeText" | "docxAcceptRevisions" | "docxRemoveComments">,
+  reviewedCopy = false,
+) {
   const [file, content] = await Promise.all([db.files.get(doc.id), db.contents.get(doc.id)]);
   if (!file) throw new Error("The original file is missing from browser storage.");
   if (!content) throw new Error("The extracted text is missing. Reprocess the document.");
-  const replacements = await replacementsFor(doc, opts);
   const areas = doc.format === "pdf" ? (doc.areaRedactions ?? []) : [];
   // Text under a box is masked in the plain-text copy (added for area redaction); computed before the geometry is
   // transferred to the worker.
   let areaRanges: Array<[number, number]> = [];
+  let imagePages: number[] = [];
   const req: ExportRequest = {
     format: doc.format,
     bytes: await file.blob.arrayBuffer(),
     text: content.text,
     replacements,
     scrubMetadata: true,
+    ...(reviewedCopy ? { reviewedCopy: true } : {}),
   };
   if (doc.format === "pdf") {
     const pages = await db.pages.where("[docId+index]").between([doc.id, -Infinity], [doc.id, Infinity]).toArray();
+    if (reviewedCopy)
+      imagePages = pages
+        .filter((p) => p.imageCoverage > 0 && !doc.redactFullPages?.includes(p.index))
+        .map((p) => p.index + 1);
     req.pdf = {
       style: opts.pdfStyle,
       pages: pages.map((p) => ({
@@ -245,7 +255,15 @@ async function exportOne(doc: DocumentRecord, opts: ExportOptions, zip: ExportSi
   }
   // Bytes and the freshly loaded page geometry are transferred (detached) — nothing else holds them.
   const res = await exportDocumentTransfer(req);
+  if (imagePages.length)
+    res.warnings.push(`Images remain on page(s) ${imagePages.join(", ")}. Check their contents in the original.`);
+  return { res, content, areaRanges };
+}
 
+async function exportOne(doc: DocumentRecord, opts: ExportOptions, zip: ExportSink): Promise<DocReport> {
+  const t0 = performance.now();
+  const replacements = await replacementsFor(doc, opts);
+  const { res, content, areaRanges } = await writeNativeDocument(doc, replacements, opts);
   const base = baseName(doc.name);
   // A Markdown file comes back as Markdown (same extension); other text files as .txt.
   const md = doc.format === "txt" ? markdownExtension(doc.name) : null;
@@ -267,7 +285,7 @@ async function exportOne(doc: DocumentRecord, opts: ExportOptions, zip: ExportSi
     pages: doc.pageCount,
     ok: true,
     replaced: replacements.length,
-    areas: areas.length,
+    areas: doc.areaRedactions?.length ?? 0,
     byLabel,
     leaked: res.verify.leaked,
     warnings: [...res.warnings],
@@ -361,22 +379,12 @@ export function buildReport(
 /**
  * Human-readable key: every applied surface form -> its replacement under the project's output policy, or under the
  * export's mode override (`mode`) so it matches the exported documents (KeyFileData.mappings from the entity
- * service), plus the entity's base pseudonym.
+ * service).
  */
 export async function buildKeyCsv(projectId: string, mode?: OutputMode): Promise<string> {
   const data = await exportKeyData(projectId, mode);
-  const pseudonyms = new Map(data.entities.map((e) => [e.id, e.pseudonym] as const));
   const rows = [
-    csvLine([
-      "original",
-      "replacement",
-      "label",
-      "entity_id",
-      "entity_pseudonym",
-      "documents",
-      "restore_status",
-      "restore_as",
-    ]),
+    csvLine(["original", "replacement", "label", "entity_id", "documents", "restore_status", "restore_as"]),
   ];
   for (const m of data.mappings) {
     const status = typeof m.restoreAs === "string" ? "matched" : m.restoreAs === null ? "ambiguous" : "irreversible";
@@ -385,7 +393,6 @@ export async function buildKeyCsv(projectId: string, mode?: OutputMode): Promise
       m.replacement,
       m.label,
       m.entityId,
-      pseudonyms.get(m.entityId),
       m.documents,
       status,
       typeof m.restoreAs === "string" ? m.restoreAs : "",
@@ -480,11 +487,7 @@ export async function exportDocuments(
     const content =
       format === "csv" ? await buildKeyCsv(projectId, opts.mode) : await keyFileJson(projectId, opts.mode);
     const { bytes, encrypted } = await seal(content, passphrase);
-    zip.add(
-      zip.uniqueName("pseudonymization-key", encrypted ? `.${format}.encrypted.json` : `.${format}`),
-      bytes,
-      true,
-    );
+    zip.add(zip.uniqueName("restoration-key", encrypted ? `.${format}.encrypted.json` : `.${format}`), bytes, true);
   }
 
   const blob = zip.finish();

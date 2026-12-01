@@ -1,18 +1,5 @@
-// Output policy: which replacement each mention gets.
-//
-//   mode "redact"    → "████████" (same length by default, whitespace/newlines kept so layout survives)
-//   mode "label"     → "[PERSON_NAME]"        (labelTemplate; "{label}" is the label id)
-//   mode "indexed"   → "[PERSON_NAME_3]"      (entity.index: stable per entity across the project)
-//   mode "pseudonym" → realistic surrogate    (PseudonymRegistry; labels without a realistic surrogate fall back)
-//   "keep"           → original text (per-label opt-out, e.g. generic dates/amounts)
-//
-// Dates: optional consistent shift per project (same offset for every date → intervals kept, optional weekday
-// preservation). Amounts: optional consistent scaling. Both are deterministic from the project secret.
-
-import { formatAmount, formatDate, parseAmount, parseDate, shiftDate } from "../resolve/values.ts";
-import type { OutputMode, PiiLabel } from "../types.ts";
-import { rngFor } from "./prng.ts";
-import type { PseudonymRegistry, SurrogateSubject } from "./surrogates.ts";
+// Output policy for masking values or replacing them with placeholders.
+import { type OutputMode, PII_LABELS, type PiiLabel } from "../types.ts";
 
 export type LabelAction = OutputMode | "keep";
 
@@ -26,14 +13,20 @@ export interface PseudoSettings {
   labelTemplate: string;
   /** "{label}" and "{n}" (entity index within its label). */
   indexedTemplate: string;
-  dates: { shift: boolean; minDays: number; maxDays: number; keepWeekday: boolean };
-  amounts: { mode: "keep" | "scale" | "mask"; minFactor: number; maxFactor: number };
-  /** Used in "pseudonym" mode for labels without a realistic surrogate (health data, secrets...). */
-  pseudonymFallback: "label" | "indexed" | "redact";
 }
 
-/** Labels that never get a realistic surrogate (masked with `pseudonymFallback`). */
-export const NO_SURROGATE: ReadonlySet<PiiLabel> = new Set<PiiLabel>([
+type LegacyAction = LabelAction | "pseudonym";
+interface StoredOutput extends Omit<Partial<PseudoSettings>, "mode" | "perLabel"> {
+  mode?: OutputMode | "pseudonym";
+  perLabel?: Partial<Record<PiiLabel, LegacyAction>>;
+  dates?: { shift?: boolean };
+  amounts?: { mode?: string };
+  pseudonymFallback?: string;
+  labelNames?: unknown;
+}
+
+// These categories used the user's fallback mask even with realistic replacements selected.
+const LEGACY_MASKED_LABELS = new Set<PiiLabel>([
   "PERSON_ATTRIBUTE",
   "PERSON_ROLE_OR_TITLE",
   "AUTH_SECRET",
@@ -52,78 +45,61 @@ export const NO_SURROGATE: ReadonlySet<PiiLabel> = new Set<PiiLabel>([
   "CONTACT_HANDLE",
 ]);
 
-/**
- * Keys older builds stored in the output settings that no longer exist: `labelNames` (Polish label names, removed).
- * Stored collections may still have them: readers ignore them (makeSettings, stripRemovedSettings) and the next
- * settings write drops them (src/services/project.ts mergeSettings).
- */
-const REMOVED_SETTINGS_KEYS: readonly string[] = ["labelNames"];
+/** Preserve irreversible masks and explicit overrides while retiring name generation. */
+export function stripRemovedSettings(input: PseudoSettings): PseudoSettings;
+export function stripRemovedSettings(input: StoredOutput): Partial<PseudoSettings>;
+export function stripRemovedSettings(input: StoredOutput): Partial<PseudoSettings> {
+  const { dates, amounts, pseudonymFallback, labelNames: _names, mode, perLabel, ...rest } = input;
+  const settings: Partial<PseudoSettings> = { ...rest };
+  if (mode) settings.mode = mode === "pseudonym" ? "indexed" : mode;
+  if (!perLabel && mode !== "pseudonym") return settings;
 
-/** Stored output settings without the keys that no longer exist. Never mutates; returns `s` when it has none. */
-export function stripRemovedSettings<T extends object>(s: T): T {
-  if (!s || !REMOVED_SETTINGS_KEYS.some((k) => Object.hasOwn(s, k))) return s;
-  const out = { ...s } as Record<string, unknown>;
-  for (const k of REMOVED_SETTINGS_KEYS) delete out[k];
-  return out as T;
+  const fallback = pseudonymFallback === "indexed" || pseudonymFallback === "redact" ? pseudonymFallback : "label";
+  const overrides: PseudoSettings["perLabel"] = {};
+  for (const label of PII_LABELS) {
+    const previous = perLabel?.[label];
+    // The old shift and scale switches took precedence over the default keep for generic dates and amounts.
+    const transformed =
+      mode === "pseudonym" &&
+      (!previous || previous === "keep") &&
+      ((label === "DATE_TIME" && dates?.shift) || (label === "FINANCIAL_AMOUNT" && amounts?.mode === "scale"));
+    if (!transformed && previous !== "pseudonym" && (previous || mode !== "pseudonym")) {
+      if (previous) overrides[label] = previous;
+      continue;
+    }
+    if (label === "FINANCIAL_AMOUNT" && (!amounts?.mode || amounts.mode === "keep")) overrides[label] = "keep";
+    else if (!previous && !transformed && (label === "PERSON_ROLE_OR_TITLE" || label === "DATE_TIME"))
+      overrides[label] = "keep";
+    // An unparseable date or amount also used the fallback. Preserve it for the entire category.
+    else if (
+      LEGACY_MASKED_LABELS.has(label) ||
+      label === "DATE_OF_BIRTH" ||
+      label === "DATE_TIME" ||
+      label === "FINANCIAL_AMOUNT"
+    )
+      overrides[label] = fallback;
+    else if (previous === "pseudonym") overrides[label] = "indexed";
+  }
+  settings.perLabel = overrides;
+  return settings;
 }
 
-/**
- * Default output of a new collection: "indexed" ("[PERSON_NAME_1]", one token per entity, consistent across every
- * document of the collection). Realistic surrogates stay available as mode "pseudonym". Until v3 of the app DB the
- * default was "pseudonym"; src/services/db.ts migrates projects that still had the untouched old default.
- */
 export const DEFAULT_SETTINGS: Readonly<PseudoSettings> = Object.freeze({
   mode: "indexed",
   perLabel: { DATE_TIME: "keep", FINANCIAL_AMOUNT: "keep", PERSON_ROLE_OR_TITLE: "keep" },
   redact: { char: "█", preserveLength: true, fixedLength: 6, keepWhitespace: true },
   labelTemplate: "[{label}]",
   indexedTemplate: "[{label}_{n}]",
-  dates: { shift: false, minDays: 30, maxDays: 365, keepWeekday: true },
-  amounts: { mode: "keep", minFactor: 0.6, maxFactor: 1.4 },
-  pseudonymFallback: "label",
 }) as PseudoSettings;
 
-/** Merge partial or stored settings over the defaults (nested objects one level deep; removed keys dropped). */
-export function makeSettings(partial: Partial<PseudoSettings> = {}): PseudoSettings {
+export function makeSettings(partial: StoredOutput = {}): PseudoSettings {
   const d = DEFAULT_SETTINGS;
   const p = stripRemovedSettings(partial);
-  return {
-    ...d,
-    ...p,
-    perLabel: { ...d.perLabel, ...p.perLabel },
-    redact: { ...d.redact, ...p.redact },
-    dates: { ...d.dates, ...p.dates },
-    amounts: { ...d.amounts, ...p.amounts },
-  };
+  return { ...d, ...p, perLabel: { ...d.perLabel, ...p.perLabel }, redact: { ...d.redact, ...p.redact } };
 }
 
-/** Effective action for a label. Dates/amounts follow their own options in pseudonym mode. */
 export function actionFor(label: PiiLabel, s: PseudoSettings): LabelAction {
-  const o = s.perLabel[label];
-  if (label === "DATE_TIME" && s.dates.shift && s.mode === "pseudonym" && (o === undefined || o === "keep"))
-    return "pseudonym";
-  if (
-    label === "FINANCIAL_AMOUNT" &&
-    s.mode === "pseudonym" &&
-    s.amounts.mode === "scale" &&
-    (o === undefined || o === "keep")
-  )
-    return "pseudonym";
-  return o ?? s.mode;
-}
-
-/** Project-wide date offset in days (deterministic, |offset| in [minDays, maxDays], multiple of 7 if keepWeekday). */
-export function dateShiftDays(secret: string, s: PseudoSettings): number {
-  const rng = rngFor(secret, "date-shift");
-  let d = rng.int(s.dates.minDays, s.dates.maxDays);
-  if (s.dates.keepWeekday) d = Math.max(7, Math.round(d / 7) * 7);
-  return rng.chance(0.5) ? -d : d;
-}
-
-/** Project-wide amount factor (deterministic). */
-export function amountFactor(secret: string, s: PseudoSettings): number {
-  const rng = rngFor(secret, "amount-factor");
-  return Math.round((s.amounts.minFactor + rng.float() * (s.amounts.maxFactor - s.amounts.minFactor)) * 1000) / 1000;
+  return s.perLabel[label] ?? s.mode;
 }
 
 export function redactText(text: string, s: PseudoSettings): string {
@@ -139,25 +115,18 @@ export function labelText(label: PiiLabel, s: PseudoSettings, n?: number): strin
 }
 
 /** Entity data a replacement needs (ResolvedEntity / Entity satisfy it). */
-export interface PolicyEntity extends SurrogateSubject {
+export interface PolicyEntity {
   index?: number;
-  pseudonym?: string;
-  pseudonymLocked?: boolean;
   ignored?: boolean;
 }
 
 export interface RenderContext {
   text: string;
   label: PiiLabel;
-  before?: string;
   entity?: PolicyEntity;
 }
 
-/**
- * Replacement for one mention, or null to keep the original. Requires a registry for "pseudonym" mode; the
- * project secret must be the registry's.
- */
-export function renderReplacement(ctx: RenderContext, s: PseudoSettings, registry?: PseudonymRegistry): string | null {
+export function renderReplacement(ctx: RenderContext, s: PseudoSettings): string | null {
   if (ctx.entity?.ignored) return null;
   const action = actionFor(ctx.label, s);
   switch (action) {
@@ -169,29 +138,5 @@ export function renderReplacement(ctx: RenderContext, s: PseudoSettings, registr
       return labelText(ctx.label, s);
     case "indexed":
       return labelText(ctx.label, s, ctx.entity?.index ?? 0);
-    case "pseudonym":
-      return pseudonymFor(ctx, s, registry);
   }
-}
-
-function fallback(ctx: RenderContext, s: PseudoSettings): string {
-  return s.pseudonymFallback === "redact"
-    ? redactText(ctx.text, s)
-    : labelText(ctx.label, s, s.pseudonymFallback === "indexed" ? (ctx.entity?.index ?? 0) : undefined);
-}
-
-function pseudonymFor(ctx: RenderContext, s: PseudoSettings, reg?: PseudonymRegistry): string {
-  const secret = reg?.opts.projectSecret ?? "";
-  if (ctx.label === "DATE_TIME" || ctx.label === "DATE_OF_BIRTH") {
-    if (!s.dates.shift) return fallback(ctx, s);
-    const d = parseDate(ctx.text);
-    return d ? formatDate(shiftDate(d, dateShiftDays(secret, s))) : fallback(ctx, s);
-  }
-  if (ctx.label === "FINANCIAL_AMOUNT") {
-    if (s.amounts.mode !== "scale") return s.amounts.mode === "keep" ? ctx.text : fallback(ctx, s);
-    const a = parseAmount(ctx.text);
-    return a ? formatAmount(a.value * amountFactor(secret, s), a) : fallback(ctx, s);
-  }
-  if (NO_SURROGATE.has(ctx.label) || !reg || !ctx.entity) return fallback(ctx, s);
-  return reg.render(ctx.entity, ctx.text, ctx.before);
 }
