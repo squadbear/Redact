@@ -1,3 +1,4 @@
+import { commandBlock } from "./guide-example.mjs";
 import { screenshot } from "./guide-screenshot.mjs";
 
 export const terminalGuide = {
@@ -21,7 +22,7 @@ export const terminalGuide = {
       id: "start-redact",
       heading: "Open a review and add both documents",
       html: `<p>Download the fictional <a href="/site/walkthrough/Agreement.txt" download>Agreement.txt</a> and <a href="/site/walkthrough/Amendment.txt" download>Amendment.txt</a>. With Node.js 22.13 or later installed, run this command in your terminal.</p>
-        <pre><code>npx @squadbear/redact files</code></pre>
+        ${commandBlock("npx @squadbear/redact files")}
         <p>Redact opens a local review in your browser. Add the agreement first, then its amendment to the same review. The first review downloads a 343 MB detection model and caches it for later.</p>`,
     },
     {
@@ -36,7 +37,7 @@ export const terminalGuide = {
       id: "ask-your-agent",
       heading: "Ask your agent to compare the approved files",
       html: `<p>Open the folder printed by Redact as your agent’s workspace. Give it access only to the approved copies. Keep your originals and Redact’s private data folder outside that workspace.</p>
-        <pre><code>Compare Source-01.txt and Source-02.txt. Who sends the draft to whom, which deadline changed, and when are comments due? Cite the clauses and keep each placeholder exactly as written. Save your answer as reply.md.</code></pre>`,
+        ${commandBlock("Compare Source-01.txt and Source-02.txt. Who sends the draft to whom, which deadline changed, and when are comments due? Cite the clauses and keep each placeholder exactly as written. Save your answer as reply.md.", "Copy prompt")}`,
     },
     {
       id: "restore-the-reply",
@@ -48,12 +49,12 @@ export const terminalGuide = {
     {
       id: "claude-code",
       heading: "Use /redact in Claude Code",
-      html: `<p>If you already work in Claude Code, you can start the review from a conversation. With Node.js 22.13 or later, run this once from your project directory to install its Redact skill.</p>
-        <pre><code>npx @squadbear/redact skill</code></pre>
-        <p>Open Claude Code in that project and enter your request.</p>
-        <pre><code>/redact Compare the two documents I select. Which deadline changed?</code></pre>
-        <p>Choose the originals in the Redact browser window. Once you approve the copies, the skill directs Claude to read them and save its answer as <code>reply.md</code>. Open the local review using the command Claude gives you to read the answer with the names restored.</p>
-        <p>The skill uses Claude Code’s existing file permissions. If the originals must stay outside its reach, run the review yourself and give Claude a workspace containing only the approved copies. Keep Redact’s private data folder outside that workspace too.</p>`,
+      html: `<p>Install the skill once from your project directory with Node.js 22.13 or later.</p>
+        ${commandBlock("npx @squadbear/redact skill")}
+        <p>In Claude Code, ask your question.</p>
+        ${commandBlock("/redact Compare the two documents I select. Which deadline changed?")}
+        <p>Choose and approve your files in Redact. Claude reads the reviewed copies and saves <code>reply.md</code>. Run the command Claude gives you to restore names locally.</p>
+        <p>The skill uses Claude Code’s existing permissions. To keep originals out of reach, run the review yourself and give Claude a workspace containing only the approved copies.</p>`,
     },
   ],
 };

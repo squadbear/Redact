@@ -72,6 +72,7 @@ function layout({ path, title, description, body, schema, pl = false, article = 
     <link rel="describedby" href="/llms.txt">${home ? '<link rel="help" type="text/markdown" href="/agent-guide.md">' : `<link rel="alternate" type="text/markdown" href="${path}index.md">`}
     <link rel="icon" href="/site/bear.png" type="image/png"><link rel="stylesheet" href="/site/site.css">
     ${home ? '<link rel="stylesheet" href="/site/demo.css"><script type="module" src="/site/demo.js"></script>' : ""}
+    ${body.includes("data-copy-block") ? '<script type="module" src="/site/copy-control.js"></script>' : ""}
     <meta property="og:type" content="${article ? "article" : "website"}"><meta property="og:site_name" content="SquadBear Redact">
     <meta property="og:locale" content="${pl ? "pl_PL" : "en_US"}"><meta property="og:url" content="${origin + path}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:image" content="${sharedImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

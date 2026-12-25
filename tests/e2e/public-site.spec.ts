@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures/app";
 
 async function openSample(page: Page, filename: string) {
@@ -6,6 +6,24 @@ async function openSample(page: Page, filename: string) {
   const document = page.getByRole("region", { name: filename, exact: true });
   await expect(document).toBeVisible();
   return document;
+}
+
+const installCommand = "npx @squadbear/redact skill";
+const slashCommand = "/redact Compare the two documents I select. Which deadline changed?";
+
+async function captureClipboard(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => sessionStorage.setItem("copied-command", text) },
+    });
+  });
+}
+
+async function copyExample(page: Page, block: Locator, expected: string) {
+  const copy = block.locator("[data-copy-button]");
+  await copy.press("Enter");
+  await expect(copy).toHaveAttribute("data-copied", /.*/);
+  expect(await page.evaluate(() => sessionStorage.getItem("copied-command"))).toBe(expected);
 }
 
 test.describe("agent documentation", () => {
@@ -37,6 +55,8 @@ test.describe("agent documentation", () => {
       const markdown = `${path}index.md`;
       expect(contents).toContain(`(https://redact.squadbear.com${markdown})`);
       await page.goto(path);
+      await expect(page.locator("[data-copy-button]:visible")).toHaveCount(0);
+      if (path.startsWith("/guides/")) await expect(page.getByText(installCommand, { exact: true })).toBeVisible();
       await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute("href", markdown);
       await expect(page.getByRole("link", { name: /View as Markdown|Wersja Markdown/ })).toHaveAttribute(
         "href",
@@ -207,14 +227,8 @@ test("a visitor can approve the two terminal files, review them with an agent an
   await expect(terminal.getByRole("button", { name: "Run example" })).toHaveCount(0);
   await expect(add).toBeVisible();
   await expect(terminal.getByText(command, { exact: true })).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: (text: string) => sessionStorage.setItem("copied-command", text) },
-    });
-  });
-  await terminal.getByRole("button", { name: "Copy command" }).click();
-  await expect(terminal.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem("copied-command"))).toBe(command);
+  await captureClipboard(page);
+  await copyExample(page, terminal.locator("[data-copy-block]").filter({ hasText: command }), command);
 
   await add.press("Enter");
   const amendment = terminal.getByRole("tab", { name: "Amendment.docx" });
@@ -269,6 +283,54 @@ test("a visitor can approve the two terminal files, review them with an agent an
   await expect(demo.getByRole("heading", { name: "Sample agent reply" })).toBeVisible();
 });
 
+test("the /redact skill waits for approval and returns a reply to restore locally", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#demo");
+  const demo = page.locator("#demo");
+  const browser = demo.getByRole("tab", { name: "Browser", exact: true });
+  const terminalTab = demo.getByRole("tab", { name: /^Terminal/ });
+  const skillTab = demo.getByRole("tab", { name: /^Skill.*slash command/i });
+  const skill = demo.getByRole("tabpanel", { name: /^Skill/ });
+  const approve = skill.getByRole("button", { name: "Approve and save files" });
+  const reply = skill.getByRole("heading", { name: "Sample agent reply · reply.md" });
+  const answer = skill.locator("#rd-answer-text");
+
+  await expect(browser).toHaveAttribute("aria-selected", "true");
+  await browser.press("ArrowRight");
+  await terminalTab.press("ArrowRight");
+  await expect(skillTab).toBeFocused();
+  await expect(skill).toContainText("Claude Code");
+  const install = skill.getByText(installCommand, { exact: true });
+  await expect(install).toBeVisible();
+  await captureClipboard(page);
+  await copyExample(page, skill.locator("[data-copy-block]").first(), installCommand);
+  await copyExample(page, skill.locator("[data-copy-block]").filter({ hasText: slashCommand }), slashCommand);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await skill.getByRole("button", { name: "Try /redact" }).press("Enter");
+  await expect(install).toBeVisible();
+  await expect(skill.getByRole("tab", { name: "Agreement.pdf" })).toBeVisible();
+  await expect(reply).toBeHidden();
+  await approve.click();
+  await expect(reply).toBeVisible();
+  await expect(install).toBeVisible();
+  await expect(answer).toContainText("[PERSON_NAME_1] must send the draft to [PERSON_NAME_3]");
+  await skill.getByRole("button", { name: "Restore names locally" }).click();
+  await expect(answer).toContainText("Robin Ellis must send the draft to Mika Hart");
+  await skill.getByRole("button", { name: "Edit review" }).click();
+  await expect(answer).toBeHidden();
+  await approve.click();
+  await expect(reply).toBeVisible();
+  await expect(answer).not.toContainText("Robin Ellis");
+
+  await terminalTab.click();
+  const terminal = demo.getByRole("tabpanel", { name: /^Terminal/ });
+  await terminal.getByRole("button", { name: "Add sample documents" }).click();
+  await terminal.getByRole("button", { name: "Accept", exact: true }).click();
+  await skillTab.click();
+  await expect(approve).toBeVisible();
+  await expect(answer).toBeHidden();
+});
+
 test("changing a replacement in Browser requires approval again before an agent can review the copies", async ({
   page,
 }) => {
@@ -279,6 +341,11 @@ test("changing a replacement in Browser requires approval again before an agent 
   const terminal = demo.getByRole("tabpanel", { name: /^Terminal\b/i });
   const approve = terminal.getByRole("button", { name: "Approve and save files" });
   const review = terminal.getByRole("button", { name: "Review with agent" });
+  const skillTab = demo.getByRole("tab", { name: /^Skill/ });
+  const skill = demo.getByRole("tabpanel", { name: /^Skill/ });
+  await skillTab.click();
+  await skill.getByRole("button", { name: "Try /redact" }).click();
+  await skill.getByRole("button", { name: "Approve and save files" }).click();
   await terminalTab.click();
   await terminal.getByRole("button", { name: "Add sample documents" }).click();
   await approve.click();
@@ -288,6 +355,9 @@ test("changing a replacement in Browser requires approval again before an agent 
   await browser.click();
   await demo.getByRole("tab", { name: "Entities", exact: true }).click();
   await demo.getByRole("checkbox", { name: "Replace Mika Hart" }).uncheck();
+  await skillTab.click();
+  await expect(skill.getByRole("button", { name: "Approve and save files" })).toBeVisible();
+  await expect(skill.getByRole("button", { name: "Restore names locally" })).toBeHidden();
   await terminalTab.click();
   await expect(review).toBeHidden();
   await expect(approve).toBeVisible();
@@ -336,7 +406,11 @@ test("the terminal guide offers a working Claude Code deep link on a phone", asy
     .getByRole("link", { name: /Claude Code/ })
     .click();
   await expect(page).toHaveURL(/\/guides\/redact-documents-from-your-terminal\/#claude-code$/);
-  await expect(page.locator(":target")).toContainText("npx @squadbear/redact skill");
+  await captureClipboard(page);
+  for (const command of [installCommand, slashCommand]) {
+    const example = page.locator(":target [data-copy-block]").filter({ hasText: command });
+    await copyExample(page, example, command);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

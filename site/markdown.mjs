@@ -32,7 +32,7 @@ function sectionMarkdown(template, html, page) {
 
   function convert(node) {
     if (node.nodeType === 3) return node.textContent.replace(/\s+/g, " ");
-    if (node.nodeType !== 1) return "";
+    if (node.nodeType !== 1 || node.hasAttribute("data-copy-button")) return "";
     switch (node.localName) {
       case "strong":
         return `**${children(node)}**`;
@@ -47,7 +47,7 @@ function sectionMarkdown(template, html, page) {
         return `${ticks}${padding}${value}${padding}${ticks}`;
       }
       case "pre": {
-        const value = node.textContent.replace(/\n$/, "");
+        const value = (node.querySelector("code") ?? node).textContent.replace(/\n$/, "");
         const ticks = backticks(value, 3);
         return `${ticks}\n${value}\n${ticks}`;
       }

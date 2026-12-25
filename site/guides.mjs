@@ -1,3 +1,4 @@
+import { promptQuote } from "./guide-example.mjs";
 import { hostedAgentGuide } from "./hosted-agent-guide.mjs";
 import { terminalGuide } from "./terminal-guide.mjs";
 
@@ -75,7 +76,7 @@ export const guides = [
         id: "send-the-reviewed-excerpt",
         heading: "Give the assistant the reviewed copy",
         html: `<p>Choose <strong>Plain-text copies (.txt)</strong> in Export if the assistant only needs words. Open the result, read exactly what you will paste, and keep the bracketed tokens intact. Ask the assistant to preserve them in its answer.</p>
-          <blockquote>Compare the notice clauses in these two excerpts. For each change, state which party must act, the deadline, and the clause that supports your answer. Keep the placeholders as written.</blockquote>
+          ${promptQuote("Compare the notice clauses in these two excerpts. For each change, state which party must act, the deadline, and the clause that supports your answer. Keep the placeholders as written.")}
           <p>If you requested a key file, extract the reviewed document from the download before attaching it. The ZIP can contain the key alongside the document. Keep the key in a separate location under your control.</p>`,
       },
       {

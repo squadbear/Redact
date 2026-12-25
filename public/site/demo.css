@@ -38,7 +38,6 @@
   background: #ffffffa8;
 }
 .rd-mode-tabs button,
-.rd-console-bar button,
 .rd-edit-review,
 .rd-terminal-action {
   display: inline-flex;
@@ -68,7 +67,7 @@
   border-color: #bbb2d3;
   box-shadow: 0 1px 3px #42326217;
 }
-#rd-terminal-panel:not([hidden]) {
+:is(#rd-terminal-panel, #rd-skill-panel):not([hidden]) {
   display: grid;
   gap: 0.85rem;
 }
@@ -126,17 +125,34 @@
   justify-content: space-between;
   color: #565165;
 }
-.rd-console-bar button {
-  padding: 0.3rem 0.35rem;
-  color: inherit;
-  background: transparent;
-  font-size: 0.74rem;
-}
-.rd-console-bar button:hover {
-  background: #eae6f4;
-}
 .rd-console-body {
   padding: 1rem;
+}
+.rd-console-body .rd-terminal-action {
+  margin-top: 1rem;
+}
+.rd-skill-install {
+  padding-block: clamp(1rem, 2vw, 1.65rem);
+}
+.rd-skill-install .rd-copy-row {
+  padding: 0.6rem 0.8rem;
+}
+.rd-skill-guide {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: #5141aa;
+  font-size: 0.82rem;
+  text-underline-offset: 0.16em;
+}
+.rd-skill-message {
+  padding: 0.75rem 1rem;
+  color: var(--rd-muted);
+}
+.rd-copy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.65rem;
 }
 .rd-command,
 .rd-transcript {
@@ -145,6 +161,7 @@
 }
 .rd-command {
   display: flex;
+  align-self: center;
   gap: 0.5rem;
   color: #30264b;
 }
@@ -159,10 +176,6 @@
   margin-top: 0.7rem;
   font-size: 0.78rem;
   color: #465e58;
-}
-.rd-copy-hint {
-  padding: 0 1rem 0.8rem;
-  color: var(--rd-muted);
 }
 .rd-terminal-action {
   padding: 0.5rem 0.85rem;
@@ -236,17 +249,20 @@
 .rd-agent-prompt > p {
   color: var(--rd-muted);
 }
-.rd-agent-prompt blockquote {
+.rd-prompt-block {
   margin: 0.75rem 0;
   background: #f5f3fc;
   border-left: 2px solid #a99bdb;
   padding: 0.6rem 0.8rem;
   line-height: 1.55;
 }
-.rd-demo[data-mode="terminal"] :is(.rd-output, .rd-question) {
+.rd-prompt-block blockquote {
+  margin: 0;
+}
+.rd-demo:is([data-mode="terminal"], [data-mode="skill"]) :is(.rd-output, .rd-question) {
   display: none;
 }
-.rd-demo[data-mode="terminal"] .rd-chat {
+.rd-demo:is([data-mode="terminal"], [data-mode="skill"]) .rd-chat {
   grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 700px) {
@@ -410,31 +426,6 @@
   padding: 0.08rem 0.34rem;
   font: 0.69rem / 1.35 var(--rd-mono);
   border-radius: 4px;
-}
-.rd-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--rd-line);
-  margin: 0;
-}
-.rd-stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  padding: 0.52rem 0.12rem;
-  border-right: 1px solid var(--rd-line);
-}
-.rd-stats div:last-child {
-  border: 0;
-}
-.rd-stats dt {
-  font-size: 0.62rem;
-  color: var(--rd-muted);
-}
-.rd-stats dd {
-  margin: 0;
-  font-size: 0.83rem;
-  font-weight: 650;
 }
 .rd-file-tabs {
   display: grid;
@@ -994,8 +985,7 @@
     border-right: 0;
     border-bottom: 1px solid var(--rd-line);
   }
-  .rd-files .rd-pane-heading,
-  .rd-stats {
+  .rd-files .rd-pane-heading {
     display: none;
   }
   .rd-file-tabs {
@@ -1025,6 +1015,22 @@
   }
 }
 @media (max-width: 560px) {
+  .rd-mode-tabs {
+    display: flex;
+  }
+  .rd-mode-tabs button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.05rem;
+    min-height: 2.8rem;
+    padding: 0.2rem 0.35rem;
+  }
+  .rd-mode-tabs button svg {
+    display: none;
+  }
+  .rd-mode-tabs button span {
+    font-size: 0.69rem;
+  }
   .rd-shell {
     border-radius: 8px;
   }
@@ -1037,7 +1043,7 @@
   }
   .rd-collection svg,
   .rd-sample,
-  .rd-demo[data-mode="terminal"] :is(.rd-collection, .rd-slash) {
+  .rd-demo:is([data-mode="terminal"], [data-mode="skill"]) :is(.rd-collection, .rd-slash) {
     display: none;
   }
   .rd-bear {
@@ -1105,7 +1111,7 @@
   .rd-statusbar > span {
     font-size: 0.68rem;
   }
-  .rd-demo[data-phone]:not([data-mode="terminal"]) .rd-phone-output {
+  .rd-demo[data-phone][data-mode="browser"] .rd-phone-output {
     display: block;
     padding: 0.35rem 0.65rem;
     border-bottom: 1px solid var(--rd-line);

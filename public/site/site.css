@@ -1004,6 +1004,66 @@ html:has(.screenshot-viewer[open]) {
   background: none;
   padding: 0;
 }
+.copy-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.copy-button[hidden],
+.copy-button .copy-check,
+.copy-button[data-copied] .copy-icon {
+  display: none;
+}
+.copy-button[data-copied] .copy-check {
+  display: block;
+}
+.copy-button:hover,
+.copy-button:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.prose [data-copy-block] {
+  position: relative;
+  padding-inline-end: 3.75rem;
+}
+.prose [data-copy-block] .copy-button {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.45rem;
+}
+.prose pre .copy-button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 0;
+}
+.copy-notice:not([data-manual]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.copy-notice[data-manual] {
+  position: fixed;
+  inset-block-end: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  color: white;
+  background: #292637;
+  font-size: 0.875rem;
+}
 .guide-disclosure {
   margin-top: 0.65rem;
   border: 1px solid var(--line);

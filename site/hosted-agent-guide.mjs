@@ -1,3 +1,4 @@
+import { promptQuote } from "./guide-example.mjs";
 import { screenshot } from "./guide-screenshot.mjs";
 
 const files = "/site/walkthrough/";
@@ -47,11 +48,11 @@ export const hostedAgentGuide = {
       heading: "Attach the two files in a new chat",
       html: `<p>Start a new chat in a service your agreement permits, such as ChatGPT, Claude or Gemini. Drag the two reviewed exports into the message box, or use the attachment button. Here they’re <code>Agreement.anon.txt</code> and <code>Amendment.anon.txt</code>. If you exported a PDF or Word document, attach the reviewed <code>.anon.pdf</code> or <code>.anon.docx</code> copy.</p>
         <p>Type your question alongside the attachments. You can use this one.</p>
-        <blockquote><p>Who sends the draft to whom? What deadline changed, and when are comments due? Answer in two bullets, cite the clauses, and keep the placeholders exactly as written.</p></blockquote>
+        ${promptQuote("Who sends the draft to whom? What deadline changed, and when are comments due? Answer in two bullets, cite the clauses, and keep the placeholders exactly as written.")}
         <p>Before sending, check the two attachment names. Both should be the reviewed copies.</p>
         <details class="guide-disclosure"><summary>Already using Codex or Claude Code?</summary>
           <p>Put just the two reviewed exports in the folder you open with your agent. Keep the originals and private key outside its reach. Type <code>@</code> to select each reviewed copy and ask your question in the same message.</p>
-          <blockquote><p>Compare <code>@Agreement.anon.txt</code> and <code>@Amendment.anon.txt</code>. Which deadline changed, and when are comments due? Cite both clauses and keep the placeholders exactly as written.</p></blockquote>
+          ${promptQuote("Compare <code>@Agreement.anon.txt</code> and <code>@Amendment.anon.txt</code>. Which deadline changed, and when are comments due? Cite both clauses and keep the placeholders exactly as written.")}
           <p>You can also <a href="/guides/redact-documents-from-your-terminal/#claude-code">start a review in Claude Code with the /redact skill</a>.</p></details>`,
     },
     {

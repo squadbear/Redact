@@ -1,7 +1,7 @@
 {
   "name": "squadbear-redact",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Remove personal data from PDF and DOCX collections in the browser: redaction and reversible indexed placeholders, with the bards.ai EU PII model",
   "license": "Apache-2.0",

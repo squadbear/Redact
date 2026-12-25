@@ -38,6 +38,8 @@ function connectLaunchDemo(demo, status, updateMarks) {
   const modes = demo.querySelector(".rd-mode-tabs");
   const browser = demo.querySelector("#rd-browser-panel");
   const terminal = demo.querySelector("#rd-terminal-panel");
+  const skill = demo.querySelector("#rd-skill-panel");
+  const panels = { browser, terminal, skill };
   const workspace = demo.querySelector("[data-rd-workspace]");
   const shell = workspace.querySelector(".rd-shell");
   const chat = workspace.querySelector(".rd-chat");
@@ -48,43 +50,63 @@ function connectLaunchDemo(demo, status, updateMarks) {
   const agent = handoff.querySelector("[data-rd-agent]");
   const localStart = terminal.querySelector("[data-rd-local-start]");
   const add = terminal.querySelector("[data-rd-add-samples]");
-  const copy = terminal.querySelector("[data-rd-copy]");
-  const command = terminal.querySelector("[data-rd-command]");
-  const copyHint = terminal.querySelector("[data-rd-copy-hint]");
-  let stage = "choose";
+  const stages = { terminal: "choose", skill: "choose" };
+  let mode = "browser";
 
   function render(newReply = false) {
-    const inTerminal = !terminal.hidden;
-    const saved = stage === "saved" || stage === "reply";
-    const panel = inTerminal ? terminal : browser;
+    const panel = panels[mode];
+    const localReview = mode !== "browser";
+    const terminalSaved = stages.terminal === "saved" || stages.terminal === "reply";
     if (workspace.parentElement !== panel) panel.append(workspace);
-    demo.dataset.mode = inTerminal ? "terminal" : "browser";
-    terminal.querySelector(".rd-launch").hidden = saved;
-    localStart.hidden = stage !== "choose";
-    handoff.hidden = !saved;
-    agent.hidden = stage === "reply";
-    shell.hidden = inTerminal && stage !== "review";
-    chat.hidden = inTerminal && stage !== "reply";
+    demo.dataset.mode = mode;
+    terminal.querySelector(".rd-launch").hidden = terminalSaved;
+    localStart.hidden = stages.terminal !== "choose";
+    handoff.hidden = !terminalSaved;
+    agent.hidden = stages.terminal === "reply";
+    skill.querySelector("[data-rd-skill-start-area]").hidden = stages.skill !== "choose";
+    skill.querySelector("[data-rd-skill-waiting]").hidden = stages.skill !== "review";
+    skill.querySelector("[data-rd-skill-done]").hidden = stages.skill !== "reply";
+    shell.hidden = localReview && stages[mode] !== "review";
+    chat.hidden = localReview && stages[mode] !== "reply";
     workspace.hidden = shell.hidden && chat.hidden;
-    approve.hidden = !inTerminal;
-    exportSample.hidden = inTerminal;
+    approve.hidden = !localReview;
+    exportSample.hidden = localReview;
     updateMarks(newReply);
   }
   function focusDocument() {
     workspace.querySelector('.rd-file-tabs [aria-selected="true"]').focus();
   }
-  connectTabs(demo, modes, () => render());
+  connectTabs(demo, modes, (tab) => {
+    mode = tab.dataset.rdMode;
+    render();
+  });
+  function showReview(message) {
+    stages[mode] = "review";
+    render();
+    focusDocument();
+    status.textContent = message;
+  }
+  function showReply(message) {
+    stages[mode] = "reply";
+    render(true);
+    chat.querySelector("h3").focus();
+    status.textContent = message;
+  }
+  skill.querySelector("[data-rd-skill-start]").addEventListener("click", () => {
+    showReview("The two sample documents are open. Claude Code is waiting for your approval.");
+  });
   add.addEventListener("click", () => {
     const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("");
     handoff.querySelector("[data-rd-folder]").textContent = `.redact/r_${id.toUpperCase()}/`;
-    stage = "review";
-    render();
-    focusDocument();
-    status.textContent = "The agreement and amendment are open for review.";
+    showReview("The agreement and amendment are open for review.");
   });
   approve.addEventListener("click", () => {
+    if (mode === "skill") {
+      showReply("You approved the sample copies. The simulated Claude Code reply is ready.");
+      return;
+    }
     for (const excerpt of handoff.querySelectorAll("[data-rd-saved-doc]")) {
       const article = workspace.querySelector(
         `#rd-panel-${excerpt.dataset.rdSavedDoc} [data-rd-surface="shared"] article`,
@@ -92,44 +114,24 @@ function connectLaunchDemo(demo, status, updateMarks) {
       excerpt.textContent = reviewedText(article);
       excerpt.closest("details").open = false;
     }
-    stage = "saved";
+    stages.terminal = "saved";
     render();
     agent.focus();
     status.textContent = "Sample copies approved. The agent can now review the new folder.";
   });
   agent.addEventListener("click", () => {
-    stage = "reply";
-    render(true);
-    chat.querySelector("h3").focus();
-    status.textContent = "The sample agent reviewed the approved copies. Its reply is ready.";
+    showReply("The sample agent reviewed the approved copies. Its reply is ready.");
   });
-  edit.addEventListener("click", () => {
-    stage = "review";
-    render();
-    focusDocument();
-    status.textContent = "Review the documents and approve the copies again when ready.";
-  });
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(command.textContent);
-      copyHint.hidden = true;
-      copy.querySelector("span").textContent = "Copied";
-      status.textContent = "Command copied to clipboard.";
-    } catch {
-      copyHint.hidden = false;
-      status.textContent = copyHint.textContent;
-    }
-  });
-  copy.addEventListener("blur", () => {
-    copy.querySelector("span").textContent = "Copy command";
-  });
+  for (const button of [edit, skill.querySelector("[data-rd-skill-edit]")]) {
+    button.addEventListener("click", () => showReview("Review the documents and approve the copies again when ready."));
+  }
   modes.hidden = false;
   render();
   return function invalidateApproval() {
-    if (stage === "saved" || stage === "reply") {
-      stage = "review";
-      render();
+    for (const flow of Object.keys(stages)) {
+      if (stages[flow] !== "choose") stages[flow] = "review";
     }
+    render();
   };
 }
 
@@ -152,7 +154,7 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   let activeFile = tablist.querySelector('[aria-selected="true"]');
   let phoneView = "shared";
   let decision = "pending";
-  const restoredByMode = { browser: false, terminal: false };
+  const restoredByMode = { browser: false, terminal: false, skill: false };
 
   function updateExportPreview() {
     if (preview.hidden) return;
@@ -172,10 +174,10 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   });
 
   function updateMarks(newReply = false) {
-    if (newReply) restoredByMode.terminal = false;
-    const inTerminal = demo.dataset.mode === "terminal";
+    if (newReply) restoredByMode[demo.dataset.mode] = false;
+    const localReview = demo.dataset.mode !== "browser";
     const restored = restoredByMode[demo.dataset.mode];
-    const boxes = !inTerminal && output.value === "boxes";
+    const boxes = !localReview && output.value === "boxes";
     let hasReplyNames = false;
     for (const field of fields) {
       const { rdField, original, group, role, mergeWith } = field.dataset;
@@ -207,22 +209,21 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
         }
       }
     }
-    demo.querySelector("[data-rd-entity-count]").textContent = fields.filter((field) => !field.disabled).length;
-    if (inTerminal && !preview.hidden) setExportOpen(false);
+    if (localReview && !preview.hidden) setExportOpen(false);
     updateExportPreview();
     demo.querySelector("[data-rd-answer-title]").textContent = restored
       ? "Restored reply · local copy"
-      : inTerminal
+      : localReview
         ? "Sample agent reply · reply.md"
         : "Sample agent reply";
     restore.hidden = boxes || !hasReplyNames;
-    restore.classList.toggle("rd-next", inTerminal && !restored);
+    restore.classList.toggle("rd-next", localReview && !restored);
     restore.querySelector("span").textContent = restored ? "Show agent reply" : "Restore names locally";
     note.hidden = !boxes && hasReplyNames && !restored;
     if (!hasReplyNames) note.textContent = "The names in this reply are already visible in the reviewed copies.";
     else if (boxes) note.textContent = "Black boxes leave no placeholder for Redact to match back to a name.";
     else if (restored)
-      note.textContent = inTerminal
+      note.textContent = localReview
         ? "Redact matched these placeholders using the saved review on your device."
         : "Redact matched these names using the collection on your device.";
     else note.textContent = "";
@@ -275,7 +276,6 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   for (const button of decisions) {
     button.addEventListener("click", () => {
       decision = button.dataset.rdDecision;
-      restoredByMode.terminal = false;
       invalidateApproval();
       const pending = decision === "pending";
       review.dataset.decision = decision;
@@ -297,12 +297,13 @@ for (const demo of document.querySelectorAll("[data-redact-demo]")) {
   }
   demo.addEventListener("change", () => {
     restoredByMode.browser = false;
-    restoredByMode.terminal = false;
     invalidateApproval();
     updateMarks();
     const activeFields = fields.filter((field) => !field.disabled);
     const count = activeFields.filter((field) => field.checked).length;
-    status.textContent = `${count} of ${activeFields.length} entities selected. Both documents and the sample reply now use ${output.selectedOptions[0].textContent.toLowerCase()}.`;
+    const style =
+      demo.dataset.mode === "browser" ? output.selectedOptions[0].textContent.toLowerCase() : "indexed placeholders";
+    status.textContent = `${count} of ${activeFields.length} entities selected. Both documents and the sample reply now use ${style}.`;
   });
   restore.addEventListener("click", () => {
     const mode = demo.dataset.mode;

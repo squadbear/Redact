@@ -1,9 +1,9 @@
 import {
   ArrowLeftRight,
+  Bot,
   Check,
   CheckCheck,
   ClipboardCheck,
-  Copy,
   Eye,
   FileText,
   FolderClosed,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { copyButton } from "./copy-control.mjs";
 
 const shortForm = {
   id: "short-form",
@@ -123,12 +124,10 @@ function terminalPanel() {
       <div class="rd-launch-intro"><h3>Prepare files for your agent</h3>
         <p>With Node.js 22.13 or later, this command opens Redact in your browser. Approve the copies, then give your agent the new folder printed in your terminal.</p></div>
       <div class="rd-console">
-        <div class="rd-console-bar"><span>${icon(SquareTerminal, 15)} Simulated terminal</span>
-          <button type="button" data-rd-copy>${icon(Copy, 14)} <span>Copy command</span></button></div>
-        <div class="rd-console-body"><div class="rd-command"><span aria-hidden="true">$</span><code data-rd-command>npx @squadbear/redact files</code></div>
+        <div class="rd-console-bar"><span>${icon(SquareTerminal, 15)} Simulated terminal</span></div>
+        <div class="rd-console-body"><div class="rd-copy-row" data-copy-block><div class="rd-command"><span aria-hidden="true">$</span><code data-copy-text>npx @squadbear/redact files</code></div>${copyButton("Copy command")}</div>
           <p class="rd-transcript">Opening Redact in your browser. Waiting for your review.</p>
         </div>
-        <p class="rd-copy-hint" data-rd-copy-hint hidden>Select the command and use your device’s copy action.</p>
       </div>
     </div>
     <div class="rd-local-start" data-rd-local-start>
@@ -148,10 +147,43 @@ function terminalPanel() {
         </div>
         <div class="rd-agent-prompt"><h3>Ask your agent</h3>
           <p>Try the sample prompt below. For a real review, give your agent access to just the approved folder.</p>
-          <blockquote>Read @Reviewed.md and @Source-02.docx. Who sends the draft to whom, and which deadline changed? Keep the placeholders and save your answer as reply.md.</blockquote>
+          <div class="rd-copy-row rd-prompt-block" data-copy-block><blockquote data-copy-text>Read @Reviewed.md and @Source-02.docx. Who sends the draft to whom, and which deadline changed? Keep the placeholders and save your answer as reply.md.</blockquote>${copyButton("Copy agent prompt")}</div>
           <button type="button" class="rd-terminal-action rd-next" data-rd-agent>${icon(MessageSquareText)} Review with agent</button>
         </div>
       </div>
+    </div>
+  </div>`;
+}
+
+function skillPanel() {
+  return `<div id="rd-skill-panel" role="tabpanel" aria-labelledby="rd-skill-tab" hidden>
+    <div class="rd-launch rd-skill-install">
+      <div class="rd-launch-intro"><h3>Install the skill in your project</h3>
+        <p>Run once in your project terminal with Node.js 22.13 or later.</p></div>
+      <div class="rd-console rd-copy-row" data-copy-block>
+        <div class="rd-command"><span aria-hidden="true">$</span><code data-copy-text>npx @squadbear/redact skill</code></div>${copyButton("Copy install command")}
+      </div>
+    </div>
+    <div class="rd-launch" data-rd-skill-start-area>
+      <div class="rd-launch-intro"><h3>Start a review in Claude Code</h3>
+        <p>Open Claude Code in that project. Use <code>/redact</code> to review the files you select.</p>
+        <a class="rd-skill-guide" href="/guides/redact-documents-from-your-terminal/#claude-code">Claude Code walkthrough</a>
+      </div>
+      <div class="rd-console">
+        <div class="rd-console-bar"><span>${icon(MessageSquareText, 15)} Claude Code · sample conversation</span></div>
+        <div class="rd-console-body"><div class="rd-copy-row" data-copy-block><p class="rd-command"><span aria-hidden="true">›</span><code data-copy-text><strong>/redact</strong> Compare the two documents I select. Which deadline changed?</code></p>${copyButton("Copy slash command")}</div>
+          <button type="button" class="rd-terminal-action rd-next" data-rd-skill-start>${icon(Bot, 15)} Try /redact</button>
+        </div>
+      </div>
+    </div>
+    <div class="rd-local-start" data-rd-skill-waiting hidden>
+      <div class="rd-local-title"><span class="rd-bear" aria-hidden="true"></span> Local review</div>
+      <p class="rd-skill-message">Check the names in both documents. Claude will read the copies you approve.</p>
+    </div>
+    <div class="rd-handoff" data-rd-skill-done hidden>
+      <div class="rd-local-title">${icon(MessageSquareText, 15)} Claude Code
+        <button type="button" class="rd-edit-review" data-rd-skill-edit>Edit review</button></div>
+      <p class="rd-skill-message">Claude compared the approved copies and saved <code>reply.md</code>.</p>
     </div>
   </div>`;
 }
@@ -175,10 +207,12 @@ export function renderDemo() {
 
   return `<div class="rd-demo" data-redact-demo>
     <div class="rd-mode-tabs" role="tablist" aria-label="How to start Redact" hidden>
-      <button type="button" role="tab" id="rd-browser-tab" aria-controls="rd-browser-panel" aria-selected="true">${icon(PanelsTopLeft, 16)} Browser</button>
-      <button type="button" role="tab" id="rd-terminal-tab" aria-controls="rd-terminal-panel" aria-selected="false" tabindex="-1">${icon(SquareTerminal, 16)} Terminal <span>(npx)</span></button>
+      <button type="button" role="tab" id="rd-browser-tab" data-rd-mode="browser" aria-controls="rd-browser-panel" aria-selected="true">${icon(PanelsTopLeft, 16)} Browser</button>
+      <button type="button" role="tab" id="rd-terminal-tab" data-rd-mode="terminal" aria-controls="rd-terminal-panel" aria-selected="false" tabindex="-1">${icon(SquareTerminal, 16)} Terminal <span>(npx)</span></button>
+      <button type="button" role="tab" id="rd-skill-tab" data-rd-mode="skill" aria-controls="rd-skill-panel" aria-selected="false" tabindex="-1">${icon(Bot, 16)} Skill <span>(slash command)</span></button>
     </div>
     ${terminalPanel()}
+    ${skillPanel()}
     <div role="tabpanel" id="rd-browser-panel" aria-labelledby="rd-browser-tab"><div data-rd-workspace>
     <div class="rd-shell">
       <div class="rd-appbar"><div class="rd-app-name"><span class="rd-bear" aria-hidden="true"></span><strong>SquadBear<small>Redact</small></strong></div>
@@ -189,7 +223,6 @@ export function renderDemo() {
       </div>
       <div class="rd-workbench">
         <div class="rd-files"><div class="rd-pane-heading">${icon(PanelLeft, 15)} <strong>Documents</strong><span class="rd-count">2</span></div>
-          <dl class="rd-stats"><div><dt>Docs</dt><dd>2</dd></div><div><dt>Pages</dt><dd>2</dd></div><div><dt>Entities</dt><dd data-rd-entity-count>${entities.length}</dd></div><div><dt>Mentions</dt><dd>${documents.reduce((sum, doc) => sum + doc.mentions, 0)}</dd></div></dl>
           <div class="rd-file-tabs" role="tablist" aria-label="Sample documents" aria-orientation="vertical">${tabs.join("")}</div>
         </div>
         <div class="rd-viewer"><div class="rd-phone-output"></div><div class="rd-viewbar"><span class="rd-filename">${icon(FileText, 15)}<strong data-rd-filename>Agreement.pdf</strong></span>
@@ -234,7 +267,7 @@ export function renderDemo() {
       </div>
     </div>
     <div class="rd-chat">
-      <div class="rd-question"><span class="rd-chat-label">${icon(MessageSquareText)} Your question</span><p>Compare the agreement and amendment. Who sends the draft, to whom, and when?</p></div>
+      <div class="rd-question" data-copy-block><div class="rd-copy-row"><span class="rd-chat-label">${icon(MessageSquareText)} Your question</span>${copyButton("Copy sample question")}</div><p data-copy-text>Compare the agreement and amendment. Who sends the draft, to whom, and when?</p></div>
       <div class="rd-answer"><div class="rd-answer-head"><h3 tabindex="-1">${icon(CheckCheck)} <span data-rd-answer-title>Sample agent reply</span></h3>
         <button type="button" class="rd-restore" data-rd-restore aria-controls="rd-answer-text">${icon(ArrowLeftRight, 14)} <span>Restore names locally</span></button></div>
         <p id="rd-answer-text">${mention("consultant", "reply")} must send the draft to ${mention("editor", "reply")} by <strong>19 June</strong>, seven days later than the original 12 June deadline. The editor still has five working days to comment.</p>
