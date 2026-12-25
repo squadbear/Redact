@@ -1,6 +1,6 @@
 {
   "name": "@squadbear/redact",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Review documents locally and restore AI replies from approved requests",
   "type": "module",
   "license": "Apache-2.0",
