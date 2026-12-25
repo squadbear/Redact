@@ -14,16 +14,7 @@ const P = (...runs: string[]) => `<w:p>${runs.join("")}</w:p>`;
 const AUTH = (id: number, who: string) => `w:id="${id}" w:author="${who}" w:date="2024-03-01T10:00:00Z"`;
 
 export type FixtureStory =
-  | "body"
-  | "header"
-  | "footer"
-  | "footnotes"
-  | "endnotes"
-  | "comments"
-  | "fields"
-  | "links"
-  | "alt"
-  | "metadata";
+  "body" | "header" | "footer" | "footnotes" | "endnotes" | "comments" | "fields" | "links" | "alt" | "metadata";
 
 export interface TortureFixture {
   bytes: Uint8Array;
