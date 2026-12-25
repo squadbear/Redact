@@ -43,16 +43,7 @@ export const PII_LABELS = [
 export type PiiLabel = (typeof PII_LABELS)[number];
 
 export type LabelGroup =
-  | "person"
-  | "contact"
-  | "address"
-  | "id"
-  | "financial"
-  | "org"
-  | "secret"
-  | "sensitive"
-  | "datetime"
-  | "other";
+  "person" | "contact" | "address" | "id" | "financial" | "org" | "secret" | "sensitive" | "datetime" | "other";
 
 export const LABEL_GROUP: Record<PiiLabel, LabelGroup> = {
   PERSON_NAME: "person",
